@@ -1,7 +1,8 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { createRequest, type Fetch, type GetToken } from '@/lib/api'
 import { getSessionToken } from '@/lib/sessionToken'
-import type { Energy, TaskContext, TaskSize } from '@/features/tasks/model/types'
+import { toTask } from '@/features/tasks/api/client'
+import type { Energy, Task, TaskContext, TaskSize } from '@/features/tasks/model/types'
 import type { Confidence, DateKey, InboxItem, ItemType } from '../model/types'
 
 export { ApiError, isApiError } from '@/lib/api'
@@ -25,6 +26,14 @@ interface InboxItemDto {
   readonly dueDate: DateKey | null
   readonly snoozedUntil: DateKey | null
   readonly createdAt: string
+}
+
+/** Overrides applied on accept; mirrors `TaskEdits` in `api/app/inbox/schemas.py`. */
+export type TaskEdits = Partial<Pick<Task, 'title' | 'size' | 'energy' | 'context' | 'doDate' | 'dueDate' | 'firstStep'>>
+
+export interface Accepted {
+  readonly item: InboxItem
+  readonly task: Task
 }
 
 /** Pure: narrow the flat DTO to its variant; drops `status` and `snoozedUntil` (the list only holds visible items). */
@@ -68,6 +77,13 @@ export const createInboxApi = (
     postDump: async (rawText: string): Promise<readonly InboxItem[]> =>
       (await request<readonly InboxItemDto[]>('POST', '/inbox/dumps', { rawText, source: 'web' })).map(toInboxItem),
     listInbox: async (): Promise<readonly InboxItem[]> => (await request<readonly InboxItemDto[]>('GET', '/inbox')).map(toInboxItem),
+    /** Creates the task; `409` when the item is already triaged or can't become a task. */
+    acceptItem: async (id: string, edits?: TaskEdits): Promise<Accepted> => {
+      const res = await request<{ readonly item: InboxItemDto; readonly task: Parameters<typeof toTask>[0] }>('POST', `/inbox/${id}/accept`, edits)
+      return { item: toInboxItem(res.item), task: toTask(res.task) }
+    },
+    /** Idempotent; `409` when the item was already accepted. */
+    discardItem: async (id: string): Promise<InboxItem> => toInboxItem(await request<InboxItemDto>('POST', `/inbox/${id}/discard`)),
   }
 }
 

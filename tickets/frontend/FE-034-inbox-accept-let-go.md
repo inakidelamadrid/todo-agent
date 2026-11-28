@@ -1,6 +1,6 @@
 # FE-034: Accept and Let go in the Inbox
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 5 · Milestone M6 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -74,3 +74,5 @@ Capture "buy cat food" with `/`, go to `#inbox`, Accept → toast, click View �
 - Edit before accept → FE-042; snooze → FE-043; accept all → FE-044.
 
 ## Notes / log
+
+- 2026-11-28: Store actions return `'done' | 'gone'`; a `409` reloads the list and shows no toast. Rollback puts the card back at its old index (`restoreItems(items, item, index)`). After an accept, the tasks store reloads if it has loaded before, so `#tasks` shows the new task. Checked in the browser against a stubbed `fetch` (the API in this workspace has no `API_KEYS`), so the M6 demo against the real API is still open.
