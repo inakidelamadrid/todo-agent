@@ -1,6 +1,6 @@
 # FE-041: Wire the Inbox screen (read-only)
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.3 · Milestone M5 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -68,3 +68,5 @@ Open `#inbox`, press `/`, capture "buy cat food", save: the card appears with "Y
 - Accept / Let go → FE-034.
 
 ## Notes / log
+
+- 2026-11-28: Step 3 (refresh after Quick add in `QuickAddContainer.tsx`) waits for FE-037, which is held until BE-114 merges; FE-037 should call `useInboxStore.getState().load()` after a successful dump. The screen reloads the list each time `#inbox` mounts, and a refresh keeps the cards on screen instead of flashing the skeleton. `#dev-inbox` and `InboxPreview.tsx` are removed.

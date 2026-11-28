@@ -70,3 +70,5 @@ None new.
 - The Inbox screen → FE-041.
 
 ## Notes / log
+
+- 2026-11-28: Held: BE-114 is not merged. FE-033/035/036/038/039/041 landed on `epic003-M5-quick-add-and-inbox-in-browser`. When wiring, also do FE-041's step 3: call `useInboxStore.getState().load()` after a successful dump.
