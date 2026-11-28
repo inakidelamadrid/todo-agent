@@ -1,0 +1,85 @@
+import { describe, expect, it, vi } from 'vitest'
+import { createInboxApi, isApiError } from './client'
+
+const empty = {
+  status: 'new',
+  size: null,
+  energy: null,
+  context: null,
+  firstStep: null,
+  body: null,
+  amountCents: null,
+  currency: null,
+  doDate: null,
+  dueDate: null,
+  snoozedUntil: null,
+  createdAt: '2026-11-28T10:00:00Z',
+}
+
+const taskDto = {
+  ...empty,
+  id: 'i1',
+  dumpId: 'd1',
+  type: 'task',
+  summary: 'Call dentist',
+  confidence: 'high',
+  size: 'S',
+  energy: 'low',
+  context: 'phone',
+  firstStep: 'Find the number',
+  doDate: '2026-12-01',
+}
+
+const expenseDto = { ...empty, id: 'i2', dumpId: 'd1', type: 'expense', summary: 'Gym', confidence: 'medium', amountCents: 60000, currency: 'MXN' }
+
+const json = (status: number, body: unknown) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
+
+const setup = (response: Response) => {
+  const fetchMock = vi.fn(async () => response)
+  return { api: createInboxApi(fetchMock as unknown as typeof fetch, '/api', async () => 'tok'), fetchMock }
+}
+
+const call = (fetchMock: ReturnType<typeof vi.fn>) => {
+  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+  return { url, method: init.method, body: init.body ? JSON.parse(init.body as string) : undefined }
+}
+
+describe('inbox client', () => {
+  it('postDump sends source web', async () => {
+    const { api, fetchMock } = setup(json(201, [taskDto]))
+    const items = await api.postDump('call dentist')
+    expect(call(fetchMock)).toEqual({ url: '/api/inbox/dumps', method: 'POST', body: { rawText: 'call dentist', source: 'web' } })
+    expect(items.map((i) => i.id)).toEqual(['i1'])
+  })
+
+  it('listInbox maps items', async () => {
+    const { api, fetchMock } = setup(json(200, [taskDto, expenseDto]))
+    const [task, expense] = await api.listInbox()
+    expect(call(fetchMock)).toMatchObject({ url: '/api/inbox', method: 'GET' })
+    expect(task).toEqual({
+      id: 'i1',
+      dumpId: 'd1',
+      type: 'task',
+      summary: 'Call dentist',
+      confidence: 'high',
+      createdAt: '2026-11-28T10:00:00Z',
+      size: 'S',
+      energy: 'low',
+      context: 'phone',
+      doDate: '2026-12-01',
+      dueDate: null,
+      firstStep: 'Find the number',
+    })
+    expect(expense).toMatchObject({ type: 'expense', amountCents: 60000, currency: 'MXN' })
+    expect(expense).not.toHaveProperty('status')
+    expect(expense).not.toHaveProperty('size')
+  })
+
+  it('422 on postDump exposes field errors', async () => {
+    const { api } = setup(json(422, { detail: [{ loc: ['body', 'rawText'], msg: 'String should have at least 1 character' }] }))
+    const error = await api.postDump(' ').catch((e: unknown) => e)
+    expect(isApiError(error) && error.status).toBe(422)
+    expect(isApiError(error) && error.fieldErrors).toEqual({ rawText: 'String should have at least 1 character' })
+  })
+})

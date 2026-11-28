@@ -1,6 +1,6 @@
 # FE-033: Inbox types and API client (dump, list)
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2, §5.3 · Milestone M5 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -91,3 +91,5 @@ Returns the M4 item.
 - Accept/discard → FE-034; snooze → FE-043; accept all → FE-044.
 
 ## Notes / log
+
+- 2026-11-28: Types follow the merged backend, not the sketch above. `InboxItemOut` is flat (`summary`, nullable per-type fields) with `confidence` as `high | medium | low`, and has no `sourceSpan` or `rawText`; `toInboxItem` narrows it into a union on `type`. `POST /inbox/dumps` returns the item list (no `parsed` flag), so `postDump` returns `readonly InboxItem[]`.
