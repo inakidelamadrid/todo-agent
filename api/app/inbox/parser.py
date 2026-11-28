@@ -16,3 +16,11 @@ DumpParser = Callable[[str, date], Awaitable[ParseDumpResult]]
 async def unconfigured_parser(raw_text: str, today: date) -> ParseDumpResult:
     """Default adapter: refuses to parse, forcing a fallback item."""
     raise RuntimeError("No dump parser is configured")
+
+
+def get_parser() -> DumpParser:
+    """Return the currently configured dump parser.
+
+    Overridden in tests to inject a fake parser or the dev splitter.
+    """
+    return unconfigured_parser
