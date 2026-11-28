@@ -1,5 +1,6 @@
-import { FlaskConical, ListChecks, PencilLine, ReceiptText } from 'lucide-react'
+import { FlaskConical, Inbox, ListChecks, PencilLine, ReceiptText } from 'lucide-react'
 import { BillsMonthView } from '@/features/bills/components/BillsMonthView'
+import { InboxPreview } from '@/features/inbox/components/InboxPreview'
 import { QuickAddPreview } from '@/features/inbox/components/QuickAddPreview'
 import { PlaygroundScreen } from '@/features/playground/PlaygroundScreen'
 import { TasksScreen } from '@/features/tasks/TasksScreen'
@@ -22,5 +23,12 @@ export const screens: readonly ScreenDef[] = [
     icon: <PencilLine className="size-4" aria-hidden="true" />,
     devOnly: true,
     render: () => <QuickAddPreview />,
+  },
+  {
+    id: 'dev-inbox',
+    label: 'Inbox preview',
+    icon: <Inbox className="size-4" aria-hidden="true" />,
+    devOnly: true,
+    render: () => <InboxPreview />,
   },
 ]
