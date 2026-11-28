@@ -63,6 +63,20 @@ class DumpIn(_CamelModel):
     context: TaskContext | None = None
 
 
+class TaskEdits(_CamelModel):
+    """Optional overrides applied when accepting an inbox item."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    title: Annotated[str, AfterValidator(_strip), Field(min_length=1, max_length=SUMMARY_MAX)] | None = None
+    size: TaskSize | None = None
+    energy: Energy | None = None
+    context: TaskContext | None = None
+    do_date: date | None = None
+    due_date: date | None = None
+    first_step: Annotated[str, AfterValidator(_strip), Field(max_length=200)] | None = None
+
+
 class TaskCandidate(_CamelModel):
     model_config = ConfigDict(extra="forbid")
 
