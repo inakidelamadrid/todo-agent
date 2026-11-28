@@ -1,6 +1,5 @@
 """Integration tests for /inbox routes (BE-095, BE-096)."""
 
-import asyncio
 from datetime import date
 
 import pytest
@@ -9,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.inbox.parser import get_parser
 from app.inbox.parsers.fake import fake_parser
 from app.inbox.schemas import (
+    SUMMARY_MAX,
     Confidence,
     Energy,
     ItemType,
@@ -46,6 +46,8 @@ def _fake_multi_item():
 @pytest.fixture(autouse=True)
 def _clean_inbox(migrated_test_db: str) -> None:
     """Isolation per test: worker DB is shared, inbox tables start empty."""
+    import asyncio
+
     from tests.conftest import _admin_exec
 
     settings = Settings(api_keys="test-suite")
@@ -127,6 +129,8 @@ def test_list_inbox_newest_first(db_client: TestClient) -> None:
 
 
 def test_list_inbox_hides_future_snoozed_items(db_client: TestClient, monkeypatch, migrated_test_db: str) -> None:
+    import asyncio
+
     from tests.conftest import _admin_exec
 
     db_client.app.dependency_overrides[get_parser] = lambda: fake_parser(
@@ -145,3 +149,35 @@ def test_list_inbox_hides_future_snoozed_items(db_client: TestClient, monkeypatc
     response = db_client.get("/inbox", headers=AUTH)
     assert response.status_code == 200
     assert response.json() == []
+
+
+def test_long_dump_without_parser_returns_201_and_saves_dump(db_client: TestClient, migrated_test_db: str) -> None:
+    raw_text = ("call the dentist about the crown" * 35).strip()  # 1750 chars, no trailing space
+    items = _create_dump(db_client, rawText=raw_text)
+    assert len(items) == 1
+    assert items[0]["type"] == "task"
+    assert items[0]["confidence"] == "low"
+    assert len(items[0]["summary"]) <= SUMMARY_MAX
+    assert items[0]["summary"].endswith("…")
+
+    # The full raw text is preserved in the dump row.
+    from sqlalchemy import select
+    from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
+
+    from app.inbox.models import Dump
+    from app.settings import Settings
+
+    async def _check():
+        engine = create_async_engine(
+            Settings(api_keys="test-suite", postgres_db=migrated_test_db).database_url
+        )
+        async with AsyncSession(engine, expire_on_commit=False) as session:
+            result = await session.execute(select(Dump).order_by(Dump.created_at.desc()))
+            dump = result.scalars().first()
+            assert dump is not None
+            assert dump.raw_text == raw_text
+        await engine.dispose()
+
+    import asyncio
+
+    asyncio.run(_check())
