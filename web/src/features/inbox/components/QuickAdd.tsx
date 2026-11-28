@@ -56,6 +56,7 @@ export const QuickAdd = ({ open, value, status, errorMessage, onChange, onSubmit
               aria-invalid={status === 'error' || undefined}
               aria-describedby={status === 'error' ? 'quick-add-error' : undefined}
               onChange={(e) => onChange(e.target.value)}
+              onFocus={(e) => e.currentTarget.setSelectionRange(value.length, value.length)}
               onKeyDown={(e) => {
                 if (!isSubmitKey(e)) return
                 e.preventDefault()

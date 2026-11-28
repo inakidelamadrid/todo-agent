@@ -62,7 +62,7 @@ const ChipView = ({ chip }: { readonly chip: Chip }) => {
 export const InboxItemCard = ({ item, today, busy = false, onAccept, onEdit, onSnooze, onLetGo }: InboxItemCardProps) => {
   const view = itemView(item, today)
   const hasActions = !!(onAccept || onEdit || onSnooze || onLetGo)
-  const action = 'max-md:h-11 max-md:flex-1'
+  const action = 'max-md:h-11'
 
   return (
     <article
@@ -98,7 +98,7 @@ export const InboxItemCard = ({ item, today, busy = false, onAccept, onEdit, onS
 
       {hasActions && (
         <footer className="flex flex-col gap-2 border-t pt-3">
-          <div className="flex flex-wrap gap-2">
+          <div className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
             {onAccept && (
               <Button variant="outline" disabled={busy || !view.canAccept} onClick={onAccept} className={action}>
                 <Check aria-hidden="true" />
