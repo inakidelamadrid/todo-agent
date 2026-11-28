@@ -1,6 +1,6 @@
 # EPIC-003 Phase 1 outline: core loop
 
-Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (56 files: BE-080–113, FE-031–052); this outline is their map. Finished tickets move to `tickets/archived/`.
+Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (57 files: BE-080–114, FE-031–052); this outline is their map. Finished tickets move to `tickets/archived/`.
 
 ## How this is chunked
 
@@ -20,7 +20,7 @@ Rules:
 | 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` | ✅ merged (PR #46) |
 | 2 | Tasks through the API | BE-080–088 | In `/docs`: create a task, list it, complete it, reopen it | ✅ merged (PRs #47, #48) |
 | 3 | Tasks in the browser | FE-040, FE-031, FE-032, FE-051, FE-052 | `#tasks` shows your tasks; Done and Let go work | ✅ merged (PR #49) |
-| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | 🟡 merged except BE-113 (PRs #50, #51); fix the long-dump fallback first (see M4) |
+| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113, BE-114 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | 🟡 merged except BE-113 and BE-114 (PRs #50, #51); BE-114 fixes the long-dump fallback |
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | todo |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | todo |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | todo |
@@ -75,7 +75,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 **Demo:** with n8n **not** configured: `curl -X POST /inbox/dumps -d '{"rawText":"call dentist, buy cat food","source":"web"}'` → `201` with one fallback item holding your text; `GET /inbox` lists it. The raw dump is saved.
 
-**Status (review 6f1a06a):** BE-089, BE-090 and BE-092–096 are merged; BE-113 is still todo. Known bug: with no parser configured, a dump longer than 120 characters returns `500` and is not saved, because the fallback item puts the whole `rawText` (up to 4000) into `summary` (max 120). The demo above works only for short text. Needs a fix ticket before M5 (Quick add sends multi-line dumps).
+**Status (review 6f1a06a):** BE-089, BE-090 and BE-092–096 are merged; BE-113 and BE-114 are still todo. Known bug: with no parser configured, a dump longer than 120 characters returns `500` and is not saved, because the fallback item puts the whole `rawText` (up to 4000) into `summary` (max 120). The demo above works only for short text until **BE-114** lands. BE-114 must land before M5, because Quick add sends multi-line dumps.
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
@@ -87,6 +87,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 | 23 | BE-095 | `POST /inbox/dumps` (keeps the raw text as a fallback item when the parser fails or isn't configured) | BE-093, BE-094 | Pipeline | — | 110 | `curl` from the demo → `201`; no credentials → `401` |
 | 24 | BE-096 | `GET /inbox` (newest first, hides snoozed) | BE-094 | Thin controller | — | 60 | M4 demo |
 | 24a | BE-113 | Dev-only splitter parser behind `DUMP_PARSER=dev` (refused in production), so M5–M7 show several confident items without n8n | BE-090, BE-095 | Ports and adapters (second adapter) | — | 70 | `DUMP_PARSER=dev`, then the M4 `curl` with `call dentist, also buy cat food and also pay gym 600` → three items |
+| 24b | BE-114 | Fix: the fallback item shortens `summary` to 120 characters with `…` (pure `shorten`), so dumps of 121–4000 characters return `201` and the full text stays on the dump (found in review `6f1a06a`) | BE-093, BE-095 | Plain function | — | 50 | With no parser, the M4 `curl` with ~300 characters → `201`, one item whose summary ends with `…` |
 
 ## M5: Quick add and Inbox in the browser
 
@@ -97,7 +98,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 | 25 | FE-033 | Inbox types plus API client (`postDump`, `listInbox`) | BE-096 | Discriminated union | — | 90 | Named client tests pass; `listInbox()` in the console returns the M4 item |
 | 26 | FE-035 | Pure `shouldHandleShortcut` plus `useShortcut` hook | none | Custom hook | — | 60 | Tests show `/` is ignored while typing in an input |
 | 27 | FE-036 | Quick add field (presentational, multi-line, all states), fixture data | FE-040 | Presentational | — | 110 | Fixture route: idle, typing, sending, error, focus ring at desktop and phone width |
-| 28 | FE-037 | Wire Quick add: `/` shortcut, `POST /inbox/dumps`, toast | FE-033, FE-035, FE-036 | Connected component | — | 80 | Press `/`, send a dump, then `GET /inbox` in `/docs` shows it |
+| 28 | FE-037 | Wire Quick add: `/` shortcut, `POST /inbox/dumps`, toast | FE-033, FE-035, FE-036, BE-114 | Connected component | — | 80 | Press `/`, send a dump, then `GET /inbox` in `/docs` shows it |
 | 29 | FE-038 | Inbox item card: confidence, original text; action buttons shown only when handlers are passed | FE-033, FE-040 | Presentational | — | 140 | Fixture route: high- and low-confidence cards, each item type, hover and focus |
 | 30 | FE-039 | Inbox list: loading, error and calm inbox-zero states | FE-038 | Presentational | — | 110 | Fixture route: all four states |
 | 31 | FE-041 | Wire the Inbox screen (read-only) plus its `#inbox` nav item | FE-033, FE-039, FE-040 | Connected component | — | 80 | M5 demo |

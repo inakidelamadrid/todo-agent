@@ -5,7 +5,7 @@
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 4, §5.1 · Milestone M5 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
-- **Depends on:** FE-033, FE-035, FE-036
+- **Depends on:** FE-033, FE-035, FE-036, BE-114
 - **Can run in parallel with:** FE-038, FE-039
 - **Review size:** ~80 lines, 3 files, ~8 min
 
