@@ -1,6 +1,6 @@
 # EPIC-003 Phase 1 outline: core loop
 
-Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (56 files: BE-080–113, FE-031–052); this outline is their map.
+Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (56 files: BE-080–113, FE-031–052); this outline is their map. Finished tickets move to `tickets/archived/`.
 
 ## How this is chunked
 
@@ -15,19 +15,21 @@ Rules:
 
 ## Milestones at a glance
 
-| M | Milestone | Tickets | Demo |
-|---|---|---|---|
-| 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` |
-| 2 | Tasks through the API | BE-080–088 | In `/docs`: create a task, list it, complete it, reopen it |
-| 3 | Tasks in the browser | FE-040, FE-031, FE-032, FE-051, FE-052 | `#tasks` shows your tasks; Done and Let go work |
-| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item |
-| 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` |
-| 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` |
-| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all |
-| 8 | Real AI splitting | BE-091, BE-112 | `call dentist next week, also buy cat food` → two task items in `#inbox` |
-| 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* |
-| 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today |
-| 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done |
+| M | Milestone | Tickets | Demo | Progress |
+|---|---|---|---|---|
+| 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` | ✅ merged (PR #46) |
+| 2 | Tasks through the API | BE-080–088 | In `/docs`: create a task, list it, complete it, reopen it | ✅ merged (PRs #47, #48) |
+| 3 | Tasks in the browser | FE-040, FE-031, FE-032, FE-051, FE-052 | `#tasks` shows your tasks; Done and Let go work | ✅ merged (PR #49) |
+| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | 🟡 merged except BE-113 (PRs #50, #51); fix the long-dump fallback first (see M4) |
+| 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | todo |
+| 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | todo |
+| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | todo |
+| 8 | Real AI splitting | BE-091, BE-112 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
+| 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
+| 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
+| 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
+
+Progress as of review `6f1a06a` (2026-11-28).
 
 M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't need it.
 
@@ -37,7 +39,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
-| 1 | BE-109 | n8n service in `docker-compose.yml`: pinned `n8nio/n8n` image (2.48.7 checked on Docker Hub 2026-11-22; check again when building), `n8n` compose profile, bound to `127.0.0.1:5678`, `n8n_data` volume, SQLite, healthcheck, `.env.n8n.example` (`N8N_ENCRYPTION_KEY`, `GENERIC_TIMEZONE=America/Mexico_City`, telemetry off, env access blocked in Code nodes) | none | — | Docker image `n8nio/n8n` | 60 | `docker compose --profile n8n up -d n8n` → healthy in `docker compose ps`; `make db-up` alone doesn't start it |
+| 1 | BE-109 | n8n service in `docker-compose.yml`: pinned `n8nio/n8n` image (shipped as 2.49.8; check Docker Hub when bumping), `n8n` compose profile, bound to `127.0.0.1:5678`, `n8n_data` volume, SQLite, healthcheck, `.env.n8n.example` (`N8N_ENCRYPTION_KEY`, `GENERIC_TIMEZONE=America/Mexico_City`, telemetry off, env access blocked in Code nodes) | none | — | Docker image `n8nio/n8n` | 60 | `docker compose --profile n8n up -d n8n` → healthy in `docker compose ps`; `make db-up` alone doesn't start it |
 | 2 | BE-110 | Make targets: `n8n-up` (env guard, waits until healthy), `n8n-down`, `n8n-status`, `n8n-logs`, `n8n-check` (`/healthz` + `/healthz/readiness`, plus whether `N8N_BASE_URL` in `api/.env` points at it; prints ✓/✗, never a secret) | BE-109 | — | — | 70 | `make n8n-up`, `make n8n-check` ✓; `make n8n-down` then `make n8n-check` ✗ with a hint |
 | 3 | BE-111 | `RUNBOOK-n8n-setup.md`: first-run owner account, HMAC secret as an n8n credential, import/export of `integrations/n8n/workflows/`, backup with `n8n export:*`, upgrade steps, licence note | BE-110 | — | — | 120 (docs) | Follow it start to finish on a clean volume; you end signed in with the credential created |
 
@@ -72,6 +74,8 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 ## M4: Brain dump through the API
 
 **Demo:** with n8n **not** configured: `curl -X POST /inbox/dumps -d '{"rawText":"call dentist, buy cat food","source":"web"}'` → `201` with one fallback item holding your text; `GET /inbox` lists it. The raw dump is saved.
+
+**Status (review 6f1a06a):** BE-089, BE-090 and BE-092–096 are merged; BE-113 is still todo. Known bug: with no parser configured, a dump longer than 120 characters returns `500` and is not saved, because the fallback item puts the whole `rawText` (up to 4000) into `summary` (max 120). The demo above works only for short text. Needs a fix ticket before M5 (Quick add sends multi-line dumps).
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
@@ -193,7 +197,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 ## Blocked
 
-- M8 only: BE-091 waits on BE-038 and BE-041; BE-112 waits on BE-041. Those EPIC-008 tickets aren't built yet.
+- M8 only: BE-091 waits on BE-038, BE-041 and BE-113 (BE-090 and BE-110 are merged); BE-112 waits on BE-041 and BE-091. BE-038 and BE-041 (EPIC-008) aren't built yet.
 
 Every other milestone is unblocked.
 
