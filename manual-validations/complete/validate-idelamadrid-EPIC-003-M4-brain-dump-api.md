@@ -1,7 +1,7 @@
 # Manual validation: EPIC-003 M4 — Brain dump through the API
 
 Branch: `idelamadrid/EPIC-003-M4-brain-dump-api`
-Tickets: BE-089, BE-090, BE-092
+Tickets: BE-089, BE-090, BE-092, BE-093, BE-094, BE-095, BE-096
 
 ## How to validate
 
@@ -56,28 +56,75 @@ key from `api/.env` (`API_KEYS`).
 - [ ] `tests/test_inbox/test_parser.py` passes.
 - [ ] `fake_parser(...)` returns the canned items regardless of input.
 
-### drafts_from_result
+### Unconfigured parser
+
+- [ ] `unconfigured_parser(...)` raises so the route falls back to a raw-text
+  item.
+
+---
+
+## BE-093: Pure mapping from parse result to item drafts
 
 - [ ] `tests/test_inbox/test_domain.py` passes.
-- [ ] For a `task` candidate, the draft contains `size`, `energy`,
-  `context`, `doDate`, `dueDate`, and `firstStep`.
-- [ ] For a `reminder` candidate, the draft contains `doDate`.
-- [ ] For a `note` candidate, the draft contains `body`.
-- [ ] For an `expense` candidate, the draft contains `amountCents` and
-  `currency`.
+- [ ] `today_in("America/Mexico_City", <UTC 03:00>)` returns yesterday's date.
+- [ ] For a `task` candidate, `drafts_from_result` emits `size`, `energy`,
+  `context`, `do_date`, `due_date`, and `first_step`.
+- [ ] For a `reminder` candidate, it emits `do_date`.
+- [ ] For a `note` candidate, it emits `body`.
+- [ ] For an `expense` candidate, it emits `amount_cents` and `currency`.
 - [ ] Every key in every draft is an `InboxItem` column.
+- [ ] `fallback_result(raw_text)` returns one low-confidence `task` holding the
+  original text.
 
-### Unconfigured parser (fallback behaviour)
+---
 
-- [ ] With no parser configured, `POST /inbox/dumps` stores the dump and
-  creates exactly one low-confidence fallback `task` item holding the
-  original `rawText`.
-- [ ] The fallback item appears in `GET /inbox` with
-  `confidence: "low"` and `type: "task"`.
+## BE-094: Inbox repository
 
-> Note: the wiring routes (BE-095/BE-096) are not in this branch, so test
-> the fallback behaviour with a direct Python snippet against the
-> repository if needed, or wait for the next slice.
+- [ ] `tests/test_inbox/test_repository.py` passes.
+- [ ] `save_dump_with_items(session, DumpIn, ParseDumpResult)` persists a dump
+  and its items.
+- [ ] `list_new_items(session, today)` returns newest-first new items.
+- [ ] `list_new_items(session, today)` hides items snoozed past today.
+- [ ] `list_new_items(session, today)` shows snoozed items whose
+  `snoozed_until` is today or earlier.
+- [ ] `list_new_items(session, today)` hides accepted and discarded items.
+- [ ] `get_item(session, id)` returns the item or `None`.
+
+---
+
+## BE-095: `POST /inbox/dumps`
+
+With the API running and an API key in the `X-API-Key` header:
+
+```bash
+curl -X POST http://127.0.0.1:8000/inbox/dumps \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: $API_KEY" \
+  -d '{"rawText":"call dentist, buy cat food","source":"web"}'
+```
+
+- [ ] No `X-API-Key` header returns `401`.
+- [ ] A valid request with no parser configured returns `201` and one item
+  with `type: "task"`, `summary` equal to the raw text, and
+  `confidence: "low"`.
+- [ ] The response `Location` header points at `/inbox/dumps/{dumpId}`.
+- [ ] Empty/whitespace `rawText` returns `422`.
+
+---
+
+## BE-096: `GET /inbox`
+
+After posting a few dumps with the unconfigured parser:
+
+```bash
+curl http://127.0.0.1:8000/inbox -H "X-API-Key: $API_KEY"
+```
+
+- [ ] Returns `200` with a list of items.
+- [ ] Items are newest-first.
+- [ ] Only `new` items (and `snoozed` items whose `snoozed_until` is today or
+  earlier) appear.
+- [ ] No credentials returns `401`.
 
 ---
 
@@ -176,4 +223,5 @@ Date: ___________
 Validator: ___________
 
 - [ ] I completed every section above and the branch is ready for the next
-  slice (BE-093 / BE-094 / BE-095).
+  slice (M5: FE-033 and the Quick add / Inbox browser work, or BE-113 if
+  you want the dev splitter parser first).

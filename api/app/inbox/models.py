@@ -5,7 +5,7 @@ from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, Index, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.inbox.schemas import Confidence, DumpSource, ItemStatus, ItemType
@@ -32,6 +32,13 @@ class Dump(Base):
         DateTime(timezone=True), server_default=func.now()
     )
 
+    items: Mapped[list["InboxItem"]] = relationship(
+        "InboxItem",
+        back_populates="dump",
+        cascade="all, delete-orphan",
+        lazy="selectin",
+    )
+
     __table_args__ = (
         CheckConstraint(
             f"source IN {tuple(s.value for s in DumpSource)}",
@@ -52,6 +59,7 @@ class InboxItem(Base):
     dump_id: Mapped[UUID] = mapped_column(
         ForeignKey("dumps.id", ondelete="CASCADE"), nullable=False
     )
+    dump: Mapped["Dump"] = relationship("Dump", back_populates="items")
     type: Mapped[str] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(String(ITEM_STATUS_MAX), default=ItemStatus.NEW.value)
     summary: Mapped[str] = mapped_column(String(SUMMARY_MAX))
