@@ -61,3 +61,18 @@ async def list_new_items(
 
 async def get_item(session: AsyncSession, item_id: UUID) -> InboxItem | None:
     return await session.get(InboxItem, item_id)
+
+
+async def set_item_status(
+    session: AsyncSession,
+    item: InboxItem,
+    status: ItemStatus,
+    *,
+    snoozed_until: date | None = None,
+) -> InboxItem:
+    """Update an inbox item status. Caller must commit."""
+    item.status = status.value
+    item.snoozed_until = snoozed_until
+    await session.flush()
+    await session.refresh(item)
+    return item
