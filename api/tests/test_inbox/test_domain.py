@@ -3,9 +3,15 @@
 from datetime import UTC, date
 from uuid import uuid4
 
-from app.inbox.domain import drafts_from_result, fallback_result, today_in
+from app.inbox.domain import (
+    drafts_from_result,
+    fallback_result,
+    shorten,
+    today_in,
+)
 from app.inbox.models import InboxItem
 from app.inbox.schemas import (
+    SUMMARY_MAX,
     Confidence,
     Energy,
     ExpenseCandidate,
@@ -17,6 +23,45 @@ from app.inbox.schemas import (
     TaskContext,
     TaskSize,
 )
+
+
+def test_shorten_keeps_text_at_limit():
+    text = "x" * SUMMARY_MAX
+    assert shorten(text) == text
+
+
+def test_shorten_cuts_on_word_boundary_with_ellipsis():
+    text = "word " * 40  # 240 characters
+    result = shorten(text)
+    assert result.endswith("…")
+    assert len(result) <= SUMMARY_MAX
+    assert "word" in result
+
+
+def test_shorten_hard_cuts_a_single_long_word():
+    text = "a" * 200
+    result = shorten(text)
+    assert result.endswith("…")
+    assert len(result) == SUMMARY_MAX
+
+
+def test_shorten_collapses_newlines():
+    text = "line1\n\nline2 extra words to push past the one hundred and twenty character boundary"
+    result = shorten(text)
+    assert "  " not in result
+    assert "\n" not in result
+    assert len(result) <= SUMMARY_MAX
+
+
+def test_fallback_result_accepts_max_raw_text():
+    raw_text = "x " * 2000  # 4000 characters
+    result = fallback_result(raw_text)
+    assert len(result.items) == 1
+    item = result.items[0]
+    assert isinstance(item, TaskCandidate)
+    assert len(item.summary) <= SUMMARY_MAX
+    assert item.summary.endswith("…")
+    assert item.confidence == Confidence.LOW
 
 
 def test_today_in_respects_timezone():
