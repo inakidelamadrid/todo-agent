@@ -83,6 +83,16 @@ One model, shared by frontend and backend. Change both sides together.
 - **Outbound & templates** (PRs #38, #40, #41, #42): `TelegramSender` port (`api/app/telegram/sender.py`) with one adapter (`aiogram_sender.py`, the only module importing `aiogram.Bot`, opened in app lifespan; falls back to `unconfigured_sender` when `TELEGRAM_BOT_TOKEN` is unset). All outbound message text is rendered through `templates.render` (`templates.py`) with central `html.escape` and a 4096-character guard.
 - **Admin debugger playground** (`/admin/telegram/*`, `include_in_schema=False`, PRs #33, #34, #42, #43): behind `require_admin` and `require_playground` (`404` unless `TELEGRAM_PLAYGROUND_ENABLED=true` and `APP_ENV != "production"`; startup refuses `true` in production). Merged endpoints: `GET /playground`, `GET /templates`, `POST /templates/preview`, `POST /test-message` (immediate send via `service.reply` to `TELEGRAM_ALLOWED_USER_ID` only, capped at 10 `ok` sends/hour). Every attempt is audited in `playground_actions` (metadata only). Frontend (`web/src/features/playground/`) renders previews via pure `parseTelegramHtml` (no `dangerouslySetInnerHTML`) and keeps playground `403`s scoped to the playground screen. Setup: `RUNBOOK-telegram-playground.md`.
 
+## Tasks & Inbox (EPIC-003)
+
+Phase 1 map and progress: `outlines/Phase_1_outline_EPIC-003.md`.
+
+- **Tasks** (`api/app/tasks/`, PRs #47, #48): `GET`/`POST /tasks` (default lists top-level `active` + `snoozed`; `?status=`, `?parentId=`), `GET`/`PATCH`/`DELETE /tasks/{id}` (delete cascades to subtasks), `POST /tasks/{id}/complete|snooze|drop|reopen`. Status changes go through the pure state machine `transition()` in `domain.py` (illegal → `409`). Subtasks are one level deep (`422` otherwise). Sizes `XS`/`S`/`M`/`L`/`XL` map to 5/15/45/120/none minutes (`SIZE_MINUTES`).
+- **Inbox** (`api/app/inbox/`, PRs #50, #51): `POST /inbox/dumps` saves the raw dump (`rawText` 1–4000) plus parsed items; `GET /inbox` lists `new` items newest first, plus snoozed items that wake today or earlier. "Today" is computed in `America/Mexico_City` (`today_in`). Item types: `task` | `reminder` | `note` | `expense` (a discriminated union on `type`, `extra="forbid"`).
+- **Parser port:** `DumpParser = (raw_text, today) -> ParseDumpResult` (`parser.py`), injected with `Depends(get_parser)`. Today only `unconfigured_parser` (always raises) and a test fake exist; any parser failure falls back to one low-confidence task item. The n8n adapter (BE-091) and dev splitter (BE-113) are not merged yet.
+- **n8n** (PR #46): self-hosted `n8nio/n8n` in `docker-compose.yml` behind the `n8n` profile, bound to `127.0.0.1:5678`; `make n8n-up|down|status|logs|check`; setup in `RUNBOOK-n8n-setup.md`.
+- **Web** (PR #49): `web/src/features/tasks/` (model, client, Zustand store with optimistic Done / Let go, `#tasks` screen). Screens are declared once in `web/src/screens.tsx` via the `ScreenDef` registry (`web/src/lib/screen.ts`; `adminOnly`, `devOnly`).
+
 ## Agents
 
 Work flows through epics, tickets, two builder workspaces and a reviewer: see `AGENT-DEV-PIPELINE.md`. In `todo-agent-reviewer` you are **Signal**: review what merged since `reviews/CURSOR`, write a report under `reviews/`, update this file to match the code, never edit `api/` or `web/`, and ask before committing or pushing.
