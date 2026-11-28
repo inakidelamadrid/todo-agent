@@ -21,11 +21,14 @@ export const AppShell = ({
   children,
   items,
   status,
+  actions,
   account,
 }: {
   readonly children: ReactNode
   readonly items: readonly NavItem[]
   readonly status?: ReactNode
+  /** Global actions under the nav, such as Quick add. */
+  readonly actions?: ReactNode
   readonly account?: ReactNode
 }) => (
   <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
@@ -53,6 +56,7 @@ export const AppShell = ({
           </a>
         ))}
       </nav>
+      {actions && <div className="flex shrink-0 md:flex-col">{actions}</div>}
       <div className="hidden flex-col gap-6 md:flex">
         {status}
         <p className="text-xs leading-relaxed text-[#A9B6DA]">

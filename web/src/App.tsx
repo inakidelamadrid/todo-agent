@@ -4,6 +4,7 @@ import { AccountControl } from '@/features/auth/AccountControl'
 import { AuthGate } from '@/features/auth/AuthGate'
 import { isAdmin } from '@/features/auth/session'
 import { useSessionStore } from '@/features/auth/useSessionStore'
+import { QuickAddContainer } from '@/features/inbox/QuickAddContainer'
 import { RailStatus } from '@/features/bills/components/RailStatus'
 import { useHashScreen, visibleNav } from '@/lib/screen'
 import { screens } from '@/screens'
@@ -14,7 +15,7 @@ const SignedInApp = () => {
   const screen = useHashScreen(screens, ctx)
 
   return (
-    <AppShell items={visibleNav(screens, ctx, screen.id)} status={<RailStatus />} account={<AccountControl />}>
+    <AppShell items={visibleNav(screens, ctx, screen.id)} status={<RailStatus />} actions={<QuickAddContainer />} account={<AccountControl />}>
       {screen.render()}
     </AppShell>
   )

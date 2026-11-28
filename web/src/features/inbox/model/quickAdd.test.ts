@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { canSubmit, counterText, isSubmitKey, submitModifier } from './quickAdd'
+import { ApiError } from '@/lib/api'
+import { fixtureInbox } from '../fixtures'
+import { canSubmit, counterText, isSubmitKey, quickAddError, submitModifier, toastFor } from './quickAdd'
 
 describe('quick add helpers', () => {
   it('canSubmit is false for whitespace', () => {
@@ -29,5 +31,29 @@ describe('quick add helpers', () => {
     expect(submitModifier('MacIntel')).toBe('⌘')
     expect(submitModifier('iPhone')).toBe('⌘')
     expect(submitModifier('Win32')).toBe('Ctrl')
+  })
+})
+
+describe('toastFor', () => {
+  const [task, reminder, , , fallback] = fixtureInbox('2026-11-28')
+
+  it('one item says item', () => {
+    expect(toastFor([task])).toBe('In your inbox · 1 item')
+    expect(toastFor([task, reminder])).toBe('In your inbox · 2 items')
+  })
+
+  it('parsed false says as is', () => {
+    expect(toastFor([fallback])).toBe('Saved to your inbox as is.')
+  })
+})
+
+describe('quickAddError', () => {
+  it('an unreachable or failing API keeps the text', () => {
+    expect(quickAddError(new ApiError(0, 'Can’t reach the bills API'))).toMatch(/still here/)
+    expect(quickAddError(new ApiError(500, 'Request failed (500)'))).toMatch(/still here/)
+  })
+
+  it('a 422 shows the field message', () => {
+    expect(quickAddError(new ApiError(422, 'Some fields are invalid', { rawText: 'Too long' }))).toBe('Too long')
   })
 })

@@ -49,7 +49,7 @@ export const QuickAdd = ({ open, value, status, errorMessage, onChange, onSubmit
             <Textarea
               ref={field}
               value={value}
-              readOnly={sending}
+              readOnly={sending || !open}
               maxLength={RAW_TEXT_MAX}
               placeholder="Anything on your mind. One thought or ten."
               aria-label="What’s on your mind"

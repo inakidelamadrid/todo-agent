@@ -1,6 +1,6 @@
 # FE-037: Wire Quick add: the / shortcut, POST /inbox/dumps and a toast
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 4, §5.1 · Milestone M5 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -72,3 +72,4 @@ None new.
 ## Notes / log
 
 - 2026-11-28: Held: BE-114 is not merged. FE-033/035/036/038/039/041 landed on `epic003-M5-quick-add-and-inbox-in-browser`. When wiring, also do FE-041's step 3: call `useInboxStore.getState().load()` after a successful dump.
+- 2026-11-28: BE-114 merged; wired. The API returns no `parsed` flag, so `toastFor` treats exactly one low-confidence task (what `fallback_result` returns) as "saved as is". Also refreshes the inbox after a save (FE-041 step 3), removes `#dev-quick-add`, and makes the field read-only while the dialog closes so a fast `/` after Esc can't type into it. The rail button is icon-only on phones, where there is no `/` key.
