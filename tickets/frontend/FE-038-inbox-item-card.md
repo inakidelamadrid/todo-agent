@@ -1,6 +1,6 @@
 # FE-038: Inbox item card (presentational)
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 5, §5.3, §6 · Milestone M5 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -93,3 +93,5 @@ The repo has no component-test library, so logic lives in pure helpers that are 
 - The list and its states → FE-039.
 
 ## Notes / log
+
+- 2026-11-28: `InboxItemOut` has no `sourceSpan` or `rawText`, and confidence is a `high | medium | low` enum, so the card shows `summary` as the title and maps the enum straight to 3/2/1 dots. The "You said" line and **Show full dump** toggle are left out until the API exposes the item's span and the dump's text (needs a backend ticket). For the fallback item the summary is the dump's own words, so M5's demo still shows the original text. The dev preview lives in `InboxPreview.tsx` (`#dev-inbox`, registered with FE-039).
