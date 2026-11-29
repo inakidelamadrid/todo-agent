@@ -1,8 +1,10 @@
 import { useEffect } from 'react'
+import { toast } from 'sonner'
 import { toDateKey } from '@/features/bills/model/schedule'
 import { InboxItemCard } from './components/InboxItemCard'
 import { InboxList } from './components/InboxList'
-import { type LoadError, useInboxStore } from './store/useInboxStore'
+import { useTasksStore } from '@/features/tasks/store/useTasksStore'
+import { type LoadError, type Outcome, useInboxStore } from './store/useInboxStore'
 
 const errorMessage = (error: LoadError | null): string | undefined =>
   error && (error.status === 0 || error.status >= 500)
@@ -12,12 +14,40 @@ const errorMessage = (error: LoadError | null): string | undefined =>
 const summary = (count: number): string =>
   count === 0 ? 'Nothing to sort.' : `${count} ${count === 1 ? 'thing' : 'things'} to sort`
 
-/** `#inbox`: read-only until M6 passes the card's action handlers. */
+const viewTasks = { label: 'View', onClick: () => void (window.location.hash = '#tasks') }
+
+/** `#tasks` loads once; refresh it if it already has, so an accepted task shows up there. */
+const refreshTasks = () => {
+  if (useTasksStore.getState().status !== 'idle') void useTasksStore.getState().load()
+}
+
+/** `#inbox`: Accept and Let go act at once; the store puts a card back if the API fails. */
 export const InboxScreen = () => {
   const items = useInboxStore((s) => s.items)
   const status = useInboxStore((s) => s.status)
   const error = useInboxStore((s) => s.error)
-  const { load } = useInboxStore.getState()
+  const busyIds = useInboxStore((s) => s.busyIds)
+  const { load, accept, letGo } = useInboxStore.getState()
+
+  const onAccept = (id: string) => {
+    accept(id).then(
+      (outcome: Outcome) => {
+        if (outcome !== 'done') return
+        refreshTasks()
+        toast('Added to your tasks.', { action: viewTasks })
+      },
+      () => toast.error('Couldn’t accept that. It’s back in your inbox.'),
+    )
+  }
+
+  const onLetGo = (id: string) => {
+    letGo(id).then(
+      (outcome: Outcome) => {
+        if (outcome === 'done') toast('Let go.')
+      },
+      () => toast.error('Couldn’t let that go. It’s back in your inbox.'),
+    )
+  }
 
   useEffect(() => {
     void load()
@@ -38,7 +68,15 @@ export const InboxScreen = () => {
         errorMessage={errorMessage(error)}
         items={items}
         onRetry={() => void load()}
-        renderItem={(item) => <InboxItemCard item={item} today={today} />}
+        renderItem={(item) => (
+          <InboxItemCard
+            item={item}
+            today={today}
+            busy={busyIds.has(item.id)}
+            onAccept={() => onAccept(item.id)}
+            onLetGo={() => onLetGo(item.id)}
+          />
+        )}
       />
     </div>
   )

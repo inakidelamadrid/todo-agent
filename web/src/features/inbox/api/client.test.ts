@@ -82,4 +82,25 @@ describe('inbox client', () => {
     expect(isApiError(error) && error.status).toBe(422)
     expect(isApiError(error) && error.fieldErrors).toEqual({ rawText: 'String should have at least 1 character' })
   })
+
+  it('acceptItem posts edits when given', async () => {
+    const task = { id: 't1', title: 'Call the dentist', notes: '', size: 'M', energy: 'low', context: 'phone', doDate: null, dueDate: null, firstStep: '', parentId: null, status: 'active', snoozedUntil: null, createdAt: 'x' }
+    const { api, fetchMock } = setup(json(200, { item: { ...taskDto, status: 'accepted' }, task }))
+    const result = await api.acceptItem('i1', { title: 'Call the dentist', size: 'M' })
+    expect(call(fetchMock)).toEqual({ url: '/api/inbox/i1/accept', method: 'POST', body: { title: 'Call the dentist', size: 'M' } })
+    expect(result.task).not.toHaveProperty('createdAt')
+    expect(result.item.id).toBe('i1')
+  })
+
+  it('acceptItem without edits sends no body', async () => {
+    const { api, fetchMock } = setup(json(200, { item: taskDto, task: { id: 't1' } }))
+    await api.acceptItem('i1')
+    expect(call(fetchMock)).toEqual({ url: '/api/inbox/i1/accept', method: 'POST', body: undefined })
+  })
+
+  it('discardItem posts to /inbox/{id}/discard', async () => {
+    const { api, fetchMock } = setup(json(200, { ...taskDto, status: 'discarded' }))
+    await api.discardItem('i1')
+    expect(call(fetchMock)).toMatchObject({ url: '/api/inbox/i1/discard', method: 'POST' })
+  })
 })
