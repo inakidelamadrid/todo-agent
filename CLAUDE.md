@@ -110,6 +110,7 @@ Work flows through epics, tickets, two builder workspaces and a reviewer: see `A
 ## Communication
 
 - Keep responses **shorter than usual**: lead with the result, skip filler and long recaps.
+- Do not use the webdev tools unless the user explicitly asks.
 
 ## Ticket work: start ritual
 

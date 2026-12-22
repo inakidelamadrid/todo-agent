@@ -1,9 +1,12 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { toDateKey } from '@/features/bills/model/schedule'
+import { useTasksStore } from '@/features/tasks/store/useTasksStore'
+import type { TaskEdits } from './api/client'
+import { EditItemSheet } from './components/EditItemSheet'
 import { InboxItemCard } from './components/InboxItemCard'
 import { InboxList } from './components/InboxList'
-import { useTasksStore } from '@/features/tasks/store/useTasksStore'
+import type { EditableItem } from './model/editForm'
 import { type LoadError, type Outcome, useInboxStore } from './store/useInboxStore'
 
 const errorMessage = (error: LoadError | null): string | undefined =>
@@ -28,16 +31,25 @@ export const InboxScreen = () => {
   const error = useInboxStore((s) => s.error)
   const busyIds = useInboxStore((s) => s.busyIds)
   const { load, accept, letGo } = useInboxStore.getState()
+  const [editing, setEditing] = useState<EditableItem | null>(null)
+  const [editOpen, setEditOpen] = useState(false)
+
+  const acceptAndNotify = async (id: string, edits?: TaskEdits): Promise<Outcome> => {
+    const outcome = await accept(id, edits)
+    if (outcome === 'done') {
+      refreshTasks()
+      toast('Added to your tasks.', { action: viewTasks })
+    }
+    return outcome
+  }
 
   const onAccept = (id: string) => {
-    accept(id).then(
-      (outcome: Outcome) => {
-        if (outcome !== 'done') return
-        refreshTasks()
-        toast('Added to your tasks.', { action: viewTasks })
-      },
-      () => toast.error('Couldn’t accept that. It’s back in your inbox.'),
-    )
+    void acceptAndNotify(id).catch(() => toast.error('Couldn’t accept that. It’s back in your inbox.'))
+  }
+
+  const onEdit = (item: EditableItem) => {
+    setEditing(item)
+    setEditOpen(true)
   }
 
   const onLetGo = (id: string) => {
@@ -74,10 +86,19 @@ export const InboxScreen = () => {
             today={today}
             busy={busyIds.has(item.id)}
             onAccept={() => onAccept(item.id)}
+            onEdit={item.type === 'task' || item.type === 'reminder' ? () => onEdit(item) : undefined}
             onLetGo={() => onLetGo(item.id)}
           />
         )}
       />
+      {editing && (
+        <EditItemSheet
+          open={editOpen}
+          item={editing}
+          onOpenChange={setEditOpen}
+          onSave={async (edits) => { await acceptAndNotify(editing.id, edits) }}
+        />
+      )}
     </div>
   )
 }
