@@ -30,6 +30,7 @@ interface InboxItemDto {
 
 /** Overrides applied on accept; mirrors `TaskEdits` in `api/app/inbox/schemas.py`. */
 export type TaskEdits = Partial<Pick<Task, 'title' | 'size' | 'energy' | 'context' | 'doDate' | 'dueDate' | 'firstStep'>>
+export type SnoozeOption = 'later-today' | 'tomorrow' | 'next-week' | 'date'
 
 export interface Accepted {
   readonly item: InboxItem
@@ -84,6 +85,8 @@ export const createInboxApi = (
     },
     /** Idempotent; `409` when the item was already accepted. */
     discardItem: async (id: string): Promise<InboxItem> => toInboxItem(await request<InboxItemDto>('POST', `/inbox/${id}/discard`)),
+    snoozeItem: async (id: string, option: SnoozeOption, date?: DateKey): Promise<InboxItem> =>
+      toInboxItem(await request<InboxItemDto>('POST', `/inbox/${id}/snooze`, { option, ...(date === undefined ? {} : { date }) })),
   }
 }
 

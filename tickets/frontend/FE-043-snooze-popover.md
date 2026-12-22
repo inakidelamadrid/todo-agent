@@ -1,6 +1,6 @@
 # FE-043: Snooze an inbox item
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.3 · Milestone M7 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -71,3 +71,5 @@ Snooze an item to Tomorrow → gone; `GET /inbox` in `/docs` doesn't show it; th
 - Snoozing tasks from the task list → later.
 
 ## Notes / log
+
+- 2026-12-22: Added the snooze API call, accessible popover, Mexico City display hints, optimistic removal and rollback, toasts, and tests. Web tests (218), build and lint pass. Browser checks at desktop/mobile widths and the delayed-reappearance check remain for human verification. The implementation follows FE-034's shared optimistic transition; its diff is larger than the review estimate because the popover includes keyboard and custom-date behavior.
