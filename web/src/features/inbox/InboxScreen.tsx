@@ -2,11 +2,12 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { toDateKey } from '@/features/bills/model/schedule'
 import { useTasksStore } from '@/features/tasks/store/useTasksStore'
-import type { TaskEdits } from './api/client'
+import type { SnoozeOption, TaskEdits } from './api/client'
 import { EditItemSheet } from './components/EditItemSheet'
 import { InboxItemCard } from './components/InboxItemCard'
 import { InboxList } from './components/InboxList'
 import type { EditableItem } from './model/editForm'
+import type { DateKey } from './model/types'
 import { type LoadError, type Outcome, useInboxStore } from './store/useInboxStore'
 
 const errorMessage = (error: LoadError | null): string | undefined =>
@@ -19,6 +20,13 @@ const summary = (count: number): string =>
 
 const viewTasks = { label: 'View', onClick: () => void (window.location.hash = '#tasks') }
 
+const snoozeMessage = (option: SnoozeOption, date?: DateKey): string => {
+  if (option === 'tomorrow') return 'Snoozed until tomorrow.'
+  if (option === 'later-today') return 'Snoozed for three hours.'
+  if (option === 'next-week') return 'Snoozed until next week.'
+  return `Snoozed until ${date ?? 'the chosen date'}.`
+}
+
 /** `#tasks` loads once; refresh it if it already has, so an accepted task shows up there. */
 const refreshTasks = () => {
   if (useTasksStore.getState().status !== 'idle') void useTasksStore.getState().load()
@@ -30,7 +38,7 @@ export const InboxScreen = () => {
   const status = useInboxStore((s) => s.status)
   const error = useInboxStore((s) => s.error)
   const busyIds = useInboxStore((s) => s.busyIds)
-  const { load, accept, letGo } = useInboxStore.getState()
+  const { load, accept, letGo, snooze } = useInboxStore.getState()
   const [editing, setEditing] = useState<EditableItem | null>(null)
   const [editOpen, setEditOpen] = useState(false)
 
@@ -61,6 +69,13 @@ export const InboxScreen = () => {
     )
   }
 
+  const onSnooze = (id: string, option: SnoozeOption, date?: DateKey) => {
+    snooze(id, option, date).then(
+      (outcome) => { if (outcome === 'done') toast(snoozeMessage(option, date)) },
+      () => toast.error('Couldn’t snooze that. It’s back in your inbox.'),
+    )
+  }
+
   useEffect(() => {
     void load()
   }, [load])
@@ -87,6 +102,7 @@ export const InboxScreen = () => {
             busy={busyIds.has(item.id)}
             onAccept={() => onAccept(item.id)}
             onEdit={item.type === 'task' || item.type === 'reminder' ? () => onEdit(item) : undefined}
+            onSnooze={(option, date) => onSnooze(item.id, option, date)}
             onLetGo={() => onLetGo(item.id)}
           />
         )}

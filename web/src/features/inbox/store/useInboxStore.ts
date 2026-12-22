@@ -1,7 +1,7 @@
 import { create } from 'zustand'
-import { type InboxApi, inboxApi, isApiError, type TaskEdits } from '../api/client'
+import { type InboxApi, inboxApi, isApiError, type SnoozeOption, type TaskEdits } from '../api/client'
 import { removeItem, restoreItems } from '../model/transitions'
-import type { InboxItem } from '../model/types'
+import type { DateKey, InboxItem } from '../model/types'
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error'
 
@@ -27,6 +27,8 @@ export interface InboxActions {
   readonly accept: (id: string, edits?: TaskEdits) => Promise<Outcome>
   /** Optimistic; restores the item and rejects on failure. */
   readonly letGo: (id: string) => Promise<Outcome>
+  /** Optimistic; restores the item and rejects on failure. */
+  readonly snooze: (id: string, option: SnoozeOption, date?: DateKey) => Promise<Outcome>
 }
 
 const initial: InboxState = { items: [], status: 'idle', error: null, busyIds: new Set() }
@@ -78,6 +80,7 @@ export const createInboxStore = (api: InboxApi) =>
       load,
       accept: (id, edits) => optimisticRemove((itemId) => api.acceptItem(itemId, edits))(id),
       letGo: optimisticRemove(api.discardItem),
+      snooze: (id, option, date) => optimisticRemove((itemId) => api.snoozeItem(itemId, option, date))(id),
     }
   })
 

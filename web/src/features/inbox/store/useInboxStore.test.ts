@@ -11,6 +11,7 @@ const fakeApi = (overrides: Partial<InboxApi> = {}): InboxApi =>
     postDump: vi.fn(),
     acceptItem: vi.fn(async (id: string) => ({ item: items.find((i) => i.id === id)!, task: { id: 't1' } })),
     discardItem: vi.fn(async (id: string) => items.find((i) => i.id === id)!),
+    snoozeItem: vi.fn(async (id: string) => items.find((i) => i.id === id)!),
     ...overrides,
   }) as unknown as InboxApi
 
@@ -65,6 +66,17 @@ describe('useInboxStore', () => {
     const store = await loaded(fakeApi({ discardItem: vi.fn(async () => Promise.reject(new ApiError(500, 'boom'))) }))
     await expect(store.getState().letGo('i1')).rejects.toThrow('boom')
     expect(ids(store)).toEqual(['i1', 'i2', 'i3', 'i4', 'i5'])
+  })
+
+  it('snooze rolls back on failure', async () => {
+    const api = fakeApi({ snoozeItem: vi.fn(async () => Promise.reject(new ApiError(0, 'down'))) })
+    const store = await loaded(api)
+    const pending = store.getState().snooze('i2', 'tomorrow')
+    expect(ids(store)).not.toContain('i2')
+    await expect(pending).rejects.toThrow('down')
+    expect(api.snoozeItem).toHaveBeenCalledWith('i2', 'tomorrow', undefined)
+    expect(store.getState().items).toEqual(items)
+    expect(store.getState().busyIds.size).toBe(0)
   })
 
   it('409 reloads instead of rolling back', async () => {

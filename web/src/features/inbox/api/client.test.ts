@@ -103,4 +103,10 @@ describe('inbox client', () => {
     await api.discardItem('i1')
     expect(call(fetchMock)).toMatchObject({ url: '/api/inbox/i1/discard', method: 'POST' })
   })
+
+  it('snoozeItem sends option and date', async () => {
+    const { api, fetchMock } = setup(json(200, { ...taskDto, status: 'snoozed', snoozedUntil: '2026-12-04' }))
+    await api.snoozeItem('i1', 'date', '2026-12-04')
+    expect(call(fetchMock)).toEqual({ url: '/api/inbox/i1/snooze', method: 'POST', body: { option: 'date', date: '2026-12-04' } })
+  })
 })

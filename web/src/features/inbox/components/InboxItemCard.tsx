@@ -1,8 +1,10 @@
-import { Check, Clock, Globe, Home, type LucideIcon, Monitor, Pencil, Phone, ShoppingBag } from 'lucide-react'
+import { Check, Globe, Home, type LucideIcon, Monitor, Pencil, Phone, ShoppingBag } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { TaskContext } from '@/features/tasks/model/types'
 import { cn } from '@/lib/utils'
+import type { SnoozeOption } from '../api/client'
 import { type Chip, itemView } from '../model/itemView'
+import { SnoozePopover } from './SnoozePopover'
 import type { DateKey, InboxItem } from '../model/types'
 
 export interface InboxItemCardProps {
@@ -11,7 +13,7 @@ export interface InboxItemCardProps {
   readonly busy?: boolean
   readonly onAccept?: () => void
   readonly onEdit?: () => void
-  readonly onSnooze?: () => void
+  readonly onSnooze?: (option: SnoozeOption, date?: DateKey) => void
   readonly onLetGo?: () => void
 }
 
@@ -112,12 +114,7 @@ export const InboxItemCard = ({ item, today, busy = false, onAccept, onEdit, onS
                 Edit
               </Button>
             )}
-            {onSnooze && (
-              <Button variant="ghost" disabled={busy} onClick={onSnooze} className={action}>
-                <Clock aria-hidden="true" />
-                Snooze
-              </Button>
-            )}
+            {onSnooze && <SnoozePopover itemName={view.title} disabled={busy} onSnooze={onSnooze} />}
             {onLetGo && (
               <Button variant="ghost" disabled={busy} onClick={onLetGo} className={action}>
                 Let go
