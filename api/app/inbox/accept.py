@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from app.inbox.schemas import (
     CandidateItem,
     ExpenseCandidate,
+    ItemType,
     NoteCandidate,
     ReminderCandidate,
     TaskCandidate,
@@ -69,6 +70,8 @@ def task_from_item(
             return NotAcceptable.NOTE
         case ExpenseCandidate():
             return NotAcceptable.EXPENSE
+        case _:
+            raise ValueError(f"unknown payload type: {type(payload).__name__}")
 
     edits_dict = _edits_dict(edits)
     if edits_dict:
@@ -78,3 +81,15 @@ def task_from_item(
         return TaskCreate.model_validate(base)
     except ValidationError as exc:
         return TaskCreateError(exc)
+
+
+def is_auto_acceptable(item_type: ItemType, confidence_value: float, threshold: float) -> bool:
+    """True if an item can be auto-accepted at the given confidence threshold.
+
+    Fallback items (confidence == 0.0) are never auto-accepted.
+    """
+    if item_type not in (ItemType.TASK, ItemType.REMINDER):
+        return False
+    if confidence_value <= 0.0:
+        return False
+    return confidence_value >= threshold

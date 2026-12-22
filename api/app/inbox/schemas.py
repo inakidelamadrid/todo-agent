@@ -3,7 +3,10 @@
 Frozen Pydantic models, snake_case internally, camelCase on the wire.
 """
 
-from datetime import date, datetime
+from __future__ import annotations
+
+from datetime import date as date_type
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
@@ -45,6 +48,13 @@ class ItemStatus(StrEnum):
     SNOOZED = "snoozed"
 
 
+class SnoozeOption(StrEnum):
+    LATER_TODAY = "later-today"
+    TOMORROW = "tomorrow"
+    NEXT_WEEK = "next-week"
+    DATE = "date"
+
+
 class _CamelModel(BaseModel):
     model_config = ConfigDict(
         alias_generator=to_camel,
@@ -72,9 +82,22 @@ class TaskEdits(_CamelModel):
     size: TaskSize | None = None
     energy: Energy | None = None
     context: TaskContext | None = None
-    do_date: date | None = None
-    due_date: date | None = None
+    do_date: date_type | None = None
+    due_date: date_type | None = None
     first_step: Annotated[str, AfterValidator(_strip), Field(max_length=200)] | None = None
+
+
+class SnoozeIn(_CamelModel):
+    """Request body for snoozing an inbox item."""
+
+    option: SnoozeOption
+    date: date_type | None = None
+
+    @model_validator(mode="after")
+    def _date_required_for_date_option(self):
+        if self.option == SnoozeOption.DATE and self.date is None:
+            raise ValueError("date is required when option is 'date'")
+        return self
 
 
 class TaskCandidate(_CamelModel):
@@ -85,8 +108,8 @@ class TaskCandidate(_CamelModel):
     size: TaskSize = TaskSize.S
     energy: Energy = Energy.MEDIUM
     context: TaskContext = TaskContext.ANYWHERE
-    do_date: date | None = None
-    due_date: date | None = None
+    do_date: date_type | None = None
+    due_date: date_type | None = None
     first_step: Annotated[str, AfterValidator(_strip), Field(max_length=200)] = ""
     confidence: Confidence = Confidence.MEDIUM
 
@@ -96,7 +119,7 @@ class ReminderCandidate(_CamelModel):
 
     type: Literal[ItemType.REMINDER] = ItemType.REMINDER
     summary: Annotated[str, AfterValidator(_strip), Field(min_length=1, max_length=SUMMARY_MAX)]
-    do_date: date
+    do_date: date_type
     confidence: Confidence = Confidence.MEDIUM
 
 
@@ -153,9 +176,9 @@ class InboxItemOut(_CamelModel):
     body: str | None
     amount_cents: int | None
     currency: str | None
-    do_date: date | None
-    due_date: date | None
-    snoozed_until: date | None
+    do_date: date_type | None
+    due_date: date_type | None
+    snoozed_until: date_type | None
     created_at: datetime
 
 

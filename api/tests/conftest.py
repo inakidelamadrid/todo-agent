@@ -184,12 +184,17 @@ def migrated_test_db(worker_id: str) -> str:
 
 @pytest.fixture()
 def db_client(monkeypatch: pytest.MonkeyPatch, migrated_test_db: str) -> TestClient:
-    """App client wired to this worker's migrated test database."""
+    """App client wired to this worker's migrated test database.
+
+    Exposes the test DB name on ``client._db_name`` so tests can open a
+    matching raw SQLAlchemy session when needed.
+    """
     monkeypatch.setenv("API_KEYS", KEY_ONE)
     monkeypatch.setenv("POSTGRES_DB", migrated_test_db)
     get_settings.cache_clear()
     try:
         with TestClient(create_app()) as test_client:  # lifespan: engine up/down
+            test_client._db_name = migrated_test_db
             yield test_client
     finally:
         get_settings.cache_clear()
