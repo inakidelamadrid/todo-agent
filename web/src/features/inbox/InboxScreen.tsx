@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { CheckCheck, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import { toDateKey } from '@/features/bills/model/schedule'
 import { useTasksStore } from '@/features/tasks/store/useTasksStore'
 import type { SnoozeOption, TaskEdits } from './api/client'
@@ -7,6 +9,7 @@ import { EditItemSheet } from './components/EditItemSheet'
 import { InboxItemCard } from './components/InboxItemCard'
 import { InboxList } from './components/InboxList'
 import type { EditableItem } from './model/editForm'
+import { autoAcceptableCount } from './model/acceptAll'
 import type { DateKey } from './model/types'
 import { type LoadError, type Outcome, useInboxStore } from './store/useInboxStore'
 
@@ -38,9 +41,11 @@ export const InboxScreen = () => {
   const status = useInboxStore((s) => s.status)
   const error = useInboxStore((s) => s.error)
   const busyIds = useInboxStore((s) => s.busyIds)
-  const { load, accept, letGo, snooze } = useInboxStore.getState()
+  const { load, accept, letGo, snooze, acceptAll } = useInboxStore.getState()
   const [editing, setEditing] = useState<EditableItem | null>(null)
   const [editOpen, setEditOpen] = useState(false)
+  const [acceptingAll, setAcceptingAll] = useState(false)
+  const acceptableCount = autoAcceptableCount(items)
 
   const acceptAndNotify = async (id: string, edits?: TaskEdits): Promise<Outcome> => {
     const outcome = await accept(id, edits)
@@ -76,6 +81,20 @@ export const InboxScreen = () => {
     )
   }
 
+  const onAcceptAll = async () => {
+    if (acceptingAll) return
+    setAcceptingAll(true)
+    try {
+      const result = await acceptAll()
+      refreshTasks()
+      toast(`${result.accepted.length} added to your tasks.`)
+    } catch {
+      toast.error('Couldn’t accept them. Nothing changed.')
+    } finally {
+      setAcceptingAll(false)
+    }
+  }
+
   useEffect(() => {
     void load()
   }, [load])
@@ -95,6 +114,19 @@ export const InboxScreen = () => {
         errorMessage={errorMessage(error)}
         items={items}
         onRetry={() => void load()}
+        header={acceptableCount > 0 ? (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={acceptingAll}
+            aria-busy={acceptingAll || undefined}
+            onClick={() => void onAcceptAll()}
+            className="max-md:h-11"
+          >
+            {acceptingAll ? <Loader2 className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <CheckCheck aria-hidden="true" />}
+            {acceptingAll ? 'Accepting…' : `Accept all (${acceptableCount})`}
+          </Button>
+        ) : undefined}
         renderItem={(item) => (
           <InboxItemCard
             item={item}
