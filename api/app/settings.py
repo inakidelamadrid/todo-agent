@@ -56,6 +56,7 @@ class Settings(BaseSettings):
     api_keys: str = ""
     app_version: str = "0.1.0"
     app_env: Literal["development", "production"] = "development"
+    dump_parser: Literal["off", "dev", "n8n"] = "off"
     telegram_playground_enabled: bool = False
 
     postgres_user: str = "todo_agent"

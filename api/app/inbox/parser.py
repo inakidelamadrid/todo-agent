@@ -8,6 +8,8 @@ this port.
 from collections.abc import Awaitable, Callable
 from datetime import date
 
+from fastapi import Request
+
 from app.inbox.schemas import ParseDumpResult
 
 DumpParser = Callable[[str, date], Awaitable[ParseDumpResult]]
@@ -18,9 +20,6 @@ async def unconfigured_parser(raw_text: str, today: date) -> ParseDumpResult:
     raise RuntimeError("No dump parser is configured")
 
 
-def get_parser() -> DumpParser:
-    """Return the currently configured dump parser.
-
-    Overridden in tests to inject a fake parser or the dev splitter.
-    """
-    return unconfigured_parser
+def get_parser(request: Request) -> DumpParser:
+    """Return the parser selected once in the application lifespan."""
+    return request.app.state.dump_parser
