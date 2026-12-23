@@ -1,6 +1,6 @@
 """Async persistence for dumps and inbox items."""
 
-from datetime import date
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select
@@ -39,9 +39,9 @@ async def items_for_dump(session: AsyncSession, dump_id) -> list[InboxItem]:
 
 async def list_new_items(
     session: AsyncSession,
-    today: date,
+    now: datetime,
 ) -> list[InboxItem]:
-    """Newest-first new items, plus snoozed items that wake up today or earlier."""
+    """Newest-first new items, plus snoozed items whose wake time has passed."""
     stmt = (
         select(InboxItem)
         .where(
@@ -49,7 +49,7 @@ async def list_new_items(
                 InboxItem.status == ItemStatus.NEW.value,
                 and_(
                     InboxItem.status == ItemStatus.SNOOZED.value,
-                    InboxItem.snoozed_until <= today,
+                    InboxItem.snoozed_until <= now,
                 ),
             )
         )
@@ -68,7 +68,7 @@ async def set_item_status(
     item: InboxItem,
     status: ItemStatus,
     *,
-    snoozed_until: date | None = None,
+    snoozed_until: datetime | None = None,
 ) -> InboxItem:
     """Update an inbox item status. Caller must commit."""
     item.status = status.value

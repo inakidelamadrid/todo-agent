@@ -190,6 +190,7 @@ def db_client(monkeypatch: pytest.MonkeyPatch, migrated_test_db: str) -> TestCli
     matching raw SQLAlchemy session when needed.
     """
     monkeypatch.setenv("API_KEYS", KEY_ONE)
+    monkeypatch.setenv("DUMP_PARSER", "off")
     monkeypatch.setenv("POSTGRES_DB", migrated_test_db)
     get_settings.cache_clear()
     try:

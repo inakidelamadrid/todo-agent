@@ -1,10 +1,12 @@
 """Integration tests for /inbox/accept-all (BE-100)."""
 
 import asyncio
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
 
+from app.inbox import router as inbox_routes
 from app.inbox.parser import get_parser
 from app.inbox.parsers.fake import fake_parser
 from app.inbox.schemas import (
@@ -88,6 +90,31 @@ def test_accept_all_nothing_qualifies(db_client: TestClient) -> None:
     body = response.json()
     assert body["accepted"] == []
     assert body["skipped"] == 2
+
+
+def test_accept_all_skips_item_snoozed_for_later_today(
+    db_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    now = datetime(2026, 12, 1, 15, 0, tzinfo=UTC)  # 09:00 in Mexico City
+    monkeypatch.setattr(inbox_routes, "_today", lambda: now)
+    items = _create_items(
+        db_client,
+        TaskCandidate(type=ItemType.TASK, summary="Later", confidence=Confidence.HIGH),
+    )
+    response = db_client.post(
+        f"/inbox/{items[0]['id']}/snooze",
+        json={"option": "later-today"},
+        headers=AUTH,
+    )
+    assert response.status_code == 200
+
+    later = datetime(2026, 12, 1, 15, 1, tzinfo=UTC)
+    monkeypatch.setattr(inbox_routes, "_today", lambda: later)
+    response = db_client.post("/inbox/accept-all", headers=AUTH)
+
+    assert response.status_code == 200
+    assert response.json() == {"accepted": [], "skipped": 0}
+    assert db_client.get("/inbox", headers=AUTH).json() == []
 
 
 def test_accept_all_requires_credentials(db_client: TestClient) -> None:

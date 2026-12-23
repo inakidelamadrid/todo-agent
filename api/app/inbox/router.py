@@ -88,8 +88,7 @@ async def create_dump(
     summary="List new inbox items (newest first, hides snoozed)",
 )
 async def list_inbox(session: Session) -> list[InboxItem]:
-    today = today_in(_TIMEZONE, _today())
-    return await repository.list_new_items(session, today)
+    return await repository.list_new_items(session, _today())
 
 
 @inbox_router.post(
@@ -189,7 +188,7 @@ async def snooze_item(session: Session, item_id: UUID, body: SnoozeIn) -> InboxI
             detail=str(exc),
         ) from exc
 
-    await repository.set_item_status(session, item, ItemStatus.SNOOZED, snoozed_until=until.date())
+    await repository.set_item_status(session, item, ItemStatus.SNOOZED, snoozed_until=until)
     return InboxItemOut.model_validate(item)
 
 
@@ -202,8 +201,7 @@ async def accept_all(
     session: Session,
     min_confidence: Annotated[float, Query(ge=0.0, le=1.0, alias="minConfidence")] = 0.8,
 ) -> dict[str, list[dict[str, UUID]]]:
-    today = today_in(_TIMEZONE, _today())
-    items = await repository.list_new_items(session, today)
+    items = await repository.list_new_items(session, _today())
     accepted: list[dict[str, UUID]] = []
 
     for item in items:

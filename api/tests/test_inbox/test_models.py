@@ -1,7 +1,7 @@
 """Tests for dumps/inbox_items table structure (BE-092)."""
 
 import asyncio
-from datetime import date
+from datetime import UTC, datetime
 
 from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -28,8 +28,8 @@ def test_inbox_items_has_dump_fk_with_cascade(migrated_test_db: str):
     assert dump_fk["options"].get("ondelete") == "CASCADE"
 
 
-def test_snoozed_until_is_a_date_not_datetime(migrated_test_db: str):
-    """Regression: a non-midnight timestamp used to fail InboxItemOut validation."""
+def test_snoozed_until_is_a_timezone_aware_datetime(migrated_test_db: str):
+    """Snooze deadlines retain their time and serialize as datetimes."""
 
     async def _check():
         engine = create_async_engine(
@@ -46,16 +46,17 @@ def test_snoozed_until_is_a_date_not_datetime(migrated_test_db: str):
                 status=ItemStatus.SNOOZED.value,
                 summary="Snoozed task",
                 confidence=Confidence.LOW.value,
-                snoozed_until=date(2026, 12, 1),
+                snoozed_until=datetime(2026, 12, 1, 14, 0, tzinfo=UTC),
             )
             session.add(item)
             await session.commit()
 
             loaded = await session.get(InboxItem, item.id)
             assert loaded is not None
-            assert isinstance(loaded.snoozed_until, date)
+            assert loaded.snoozed_until == datetime(2026, 12, 1, 14, 0, tzinfo=UTC)
+            assert loaded.snoozed_until.tzinfo is not None
             out = InboxItemOut.model_validate(loaded)
-            assert out.snoozed_until.isoformat() == "2026-12-01"
+            assert out.snoozed_until == datetime(2026, 12, 1, 14, 0, tzinfo=UTC)
 
             await session.delete(loaded)
             await session.delete(dump)
