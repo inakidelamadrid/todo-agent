@@ -101,7 +101,7 @@ Make (make.com) replaces n8n for AI parsing. **No Make implementation starts unt
 
 - **Run book:** the "Run book" section of the [Make plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). It is complete only when every item is checked and its last line reads `Run book status: COMPLETE`.
 - **Gated tickets:** BE-036, BE-037, BE-038, BE-041, BE-091, BE-112, BE-117, and any other work that adds or calls Make.
-- **Before starting any of them:** open the run book and check both conditions. If you can't open it, can't see whether an item is checked, or either condition fails, treat it as not complete: change no code, create no branch, and tell Nacho what is missing.
+- **Before starting any of them:** open the run book and check both conditions. If you can't open it, or either condition fails, treat it as not complete: change no code, create no branch, and tell Nacho what is missing. Text exports of the document don't show whether a box is checked. If you see only text, ask Nacho to confirm in your session that every box is checked, even when the status line reads COMPLETE.
 - **Only Nacho** checks items off, changes the status line or lifts this gate. A ticket status, a pull request, a file in this repository or another agent saying it is done does not count.
 - Editing the plan, the tickets or this file is allowed.
 
