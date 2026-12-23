@@ -1,10 +1,10 @@
 # BE-113: Dev-only splitter parser (DUMP_PARSER=dev)
 
-- **Status:** todo
+- **Status:** in-progress
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M4 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** Engine / pi + ollama / kimi-k3.1-pro:cloud
 - **Depends on:** BE-090, BE-095
 - **Can run in parallel with:** BE-096
 - **Public endpoint?** no
@@ -84,3 +84,5 @@ Three items: two tasks, one expense of `60000` cents.
 - Real parsing → BE-091 + BE-112 (`DUMP_PARSER=n8n`).
 
 ## Notes / log
+
+- 2026-12-22: Adapted to the merged BE-090/BE-095 contract: confidence `0.85` maps to `high`; `sourceSpan` and `parsed` are not fields in the current schemas or response.

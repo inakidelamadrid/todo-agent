@@ -16,6 +16,8 @@ from fastapi import Depends, FastAPI
 
 from app.bills.router import bills_router, payments_router
 from app.db import build_engine, dispose_engine
+from app.inbox.dev_parser import dev_split_parser
+from app.inbox.parser import unconfigured_parser
 from app.inbox.router import inbox_router
 from app.routes import me, public
 from app.security import API_KEY_HEADER_NAME, require_principal, require_user
@@ -33,6 +35,10 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     engine = build_engine(settings)
     app.state.db_engine = engine
+    # n8n also uses the fallback until its adapter lands (BE-091).
+    app.state.dump_parser = (
+        dev_split_parser() if settings.dump_parser == "dev" else unconfigured_parser
+    )
     try:
         async with open_sender(settings.telegram_bot_token.get_secret_value()) as sender:
             app.state.telegram_sender = sender
@@ -74,6 +80,8 @@ def create_app() -> FastAPI:
             "CLERK_JWT_PUBLIC_KEY, CLERK_AUTHORIZED_PARTIES and "
             "CLERK_ALLOWED_USER_IDS must all be set"
         )
+    if settings.dump_parser == "dev" and settings.app_env == "production":
+        raise RuntimeError("DUMP_PARSER=dev is not allowed when APP_ENV is production")
     if settings.telegram_playground_enabled and settings.app_env == "production":
         # Names the variables, never a value.
         raise RuntimeError(
