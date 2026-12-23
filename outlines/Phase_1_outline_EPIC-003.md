@@ -23,13 +23,13 @@ Rules:
 | 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113, BE-114 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | ✅ merged (PRs #50, #51, #53, #61) |
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
-| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60); the Later today snooze needs a fix, and the edit and snooze hand checks are open |
+| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
 | 8 | Real AI splitting | BE-091, BE-112 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
-Progress as of review `ec5d050` (2026-12-23).
+Progress as of review `0d49e72` (2026-12-23).
 
 M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't need it.
 
@@ -117,7 +117,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 **Demo:** edit an item's title and size before accepting; snooze one to "Tomorrow" (it vanishes, and `GET /inbox` still hides it); dump three high-confidence items and use Accept all.
 
-**Status (review ec5d050):** all merged. Known bug: an item snoozed with Later today before 15:00 Mexico City time is back in the inbox on the next load, because `snoozed_until` stores only a date. Accept all is verified by hand; the edit and snooze parts of the demo are still open.
+**Status (review 0d49e72):** all merged. PR #63 fixed the snooze wake times: `snoozed_until` is now a timestamp, so Later today hides an item for 3 hours and the other options wake it at 08:00 Mexico City time. Accept all is verified by hand; the edit and snooze parts of the demo are still open. Follow-up: FE-054 (web type for `snoozedUntil`).
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
