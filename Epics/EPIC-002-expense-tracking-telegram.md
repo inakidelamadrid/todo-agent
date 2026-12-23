@@ -1,5 +1,7 @@
 # EPIC-002: Expense tracking via Telegram, with heat maps
 
+> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+
 - **Status:** draft
 - **Owner:** Ignacio
 - **Depends on:** F-1 User login (web), F-2 Scoped API keys (n8n), F-3 Google Drive (optional receipt storage), F-5 AI summaries (optional weekly digest). See `Epics/README.md`.

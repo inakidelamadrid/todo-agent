@@ -1,5 +1,7 @@
 # EPIC-003 Phase 1 outline: core loop
 
+> **Make replaces n8n (2026-12-23).** Where this outline says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+
 Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (57 files: BE-080–114, FE-031–052); this outline is their map. Finished tickets move to `tickets/archived/`.
 
 ## How this is chunked
@@ -24,14 +26,14 @@ Rules:
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
-| 8 | Real AI splitting | BE-091, BE-112 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
+| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
 Progress as of review `0d49e72` (2026-12-23).
 
-M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't need it.
+M1 can run any time. M8 is blocked on the Make run book (see Blocked); M9–M11 don't need it.
 
 ## M1: n8n runs locally ([n8n-io/n8n](https://github.com/n8n-io/n8n))
 
@@ -129,12 +131,15 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 ## M8: Real AI splitting
 
-**Demo:** with `make n8n-up` and the workflow imported: Quick add `call dentist next week, also buy cat food and pay gym 600` → three items in `#inbox` (two tasks, one expense) with dates resolved in Mexico City. Stop n8n → the next dump still lands as one fallback item.
+**Demo:** with `DUMP_PARSER=make` and the scenario on: Quick add `call dentist next week, also buy cat food and pay gym 600` → three items in `#inbox` (two tasks, one expense) with dates resolved in Mexico City. Switch the scenario off → the next dump still lands as one fallback item.
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
-| 40 | BE-091 | n8n adapter for `DumpParser` over the HMAC httpx client, plus the exported schema in `integrations/n8n/` | BE-038, BE-041, BE-090, BE-110, BE-113 | Adapter | — | 80 | `make n8n-schemas` shows no diff; `MockTransport` tests pass |
-| 41 | BE-112 | Build and export the `parse_dump` workflow: HMAC check node, LLM prompt (Spanish + English, dates in America/Mexico_City), strict JSON output; end-to-end check against the API (mostly human steps) | BE-041, BE-091, BE-111 | Pipeline | — | workflow JSON + 40 | M8 demo; a request with a bad signature is rejected inside n8n |
+| 39a | BE-038 | Make webhook client: key header, `.make.com` address rule, one error type | none | Functional core | `httpx2` to runtime | 110 | `make api-test` |
+| 39b | BE-041 | `integrations/make/`: exported schemas, the Claude-ready schema, secrets test | none | Generated artefact | — | 120 | `make make-schemas` shows no diff |
+| 40 | BE-091 | Make adapter for `DumpParser`, `DUMP_PARSER=make` | BE-038, BE-041 | Adapter | — | 100 | `MockTransport` tests pass; a Make failure gives one fallback item |
+| 41 | BE-112 | Build, test (20 dumps) and export the `parse_dump` scenario with Claude Haiku 5.5 (mostly human steps) | BE-041, BE-091 | Pipeline | — | blueprint JSON + 60 | M8 demo; a wrong key never starts the scenario |
+| 41a | BE-117 | Remove the local n8n container, make targets and runbook | BE-112 | Deletion | — | 250 | `make help` lists no n8n target |
 
 ## M9: What now? through the API
 
@@ -189,18 +194,18 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
   7. Parsing and bot replies in Spanish and English.
   8. No Google Calendar (non-goal).
 - **Human-verifiable chunks:** work is grouped into 11 milestones, each with a demo, and every ticket has a human check (see "How this is chunked").
-- **Parsing runs in n8n** (`parse_dump`), consistent with EPIC-008 architecture B. The API sends `today` in America/Mexico_City and validates n8n's output against a strict schema.
-- **A dev splitter (BE-113)** makes multi-item dumps and Accept all testable by hand before n8n parsing (M8) is unblocked.
+- **Parsing runs in Make** (`parse_dump`, Claude Haiku 5.5), consistent with EPIC-008 architecture B. The API sends `today` in America/Mexico_City and validates Make's output against a strict schema.
+- **A dev splitter (BE-113)** makes multi-item dumps and Accept all testable by hand before Make parsing (M8) is unblocked.
 - **Presentational tickets** show their states on dev-only `#dev-<name>` screens from the FE-040 registry; each wiring ticket removes its dev screen. Component logic lives in pure helpers because the repo has no component-test library.
-- **The inbox owns its parser port** (`DumpParser`, BE-090) instead of extending EPIC-008's `N8nClient`. The n8n adapter (BE-091) is one implementation, so M4–M7 run without n8n or BE-037, and a direct Claude adapter can replace n8n later without touching feature code.
+- **The inbox owns its parser port** (`DumpParser`, BE-090) instead of extending EPIC-008's media port. The Make adapter (BE-091) is one implementation, so M4–M7 run without Make or BE-037, and a direct Claude adapter can replace Make later without touching feature code.
 - **Auth:** every route uses `require_principal`. Telegram input reaches the API through its own webhook, so n8n never calls these routes. Scoped keys (F-2) become later hardening.
 - **The *why* line** is a fixed rule-based template; AI wording comes later.
-- **n8n is self-hosted** from the official `n8nio/n8n` Docker image in the existing `docker-compose.yml`, behind an `n8n` profile so `make db-up` doesn't start it. Local only (`127.0.0.1:5678`); the API on the host reaches it at `N8N_BASE_URL=http://127.0.0.1:5678`, which BE-038 allows for dev. SQLite in a volume for dev; Postgres for n8n is a production-hosting decision. Production hosting is still undecided.
+- **n8n was self-hosted** (M1, removed by BE-117) from the official `n8nio/n8n` Docker image in the existing `docker-compose.yml`, behind an `n8n` profile so `make db-up` doesn't start it. Local only (`127.0.0.1:5678`); the API on the host reaches it at `N8N_BASE_URL=http://127.0.0.1:5678`, which BE-038 allows for dev. SQLite in a volume for dev; Postgres for n8n is a production-hosting decision. Production hosting is still undecided.
 - **Licence:** n8n uses the Sustainable Use License (fair-code, not OSI open source). Self-hosting it for your own internal use is allowed; reselling it or offering it as a hosted service isn't.
 
 ## Blocked
 
-- M8 only: BE-091 waits on BE-038 and BE-041 (BE-090, BE-110 and BE-113 are merged); BE-112 waits on BE-041 and BE-091. BE-038 and BE-041 (EPIC-008) aren't built yet.
+- M8 only: every ticket waits for Nacho to complete the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). After that, BE-038 and BE-041 can start, then BE-091, BE-112 and BE-117.
 
 Every other milestone is unblocked.
 
@@ -211,7 +216,7 @@ Every other milestone is unblocked.
 - Presentational tickets show their states on a temporary fixture route (or a fixture toggle) that the wiring ticket removes.
 - Any Docker image that runs the API needs `tzdata` installed so `zoneinfo` works.
 - n8n's `/healthz` and `/healthz/readiness` endpoints, and `wget` inside the image for the healthcheck, are confirmed against the pinned image when BE-109 is built.
-- The LLM provider key used inside n8n is a human step (stored as an n8n credential, never in the repo).
+- The Claude key used inside Make is a human step (stored as a Make connection, never in the repo).
 
 ## Deferred (later phases)
 

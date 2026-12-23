@@ -1,5 +1,7 @@
 # n8n Setup Runbook
 
+> **Retired.** Make replaces n8n, and BE-117 removes this setup. Don't build anything new on it. Account setup now lives in the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit).
+
 How to run a self-hosted [n8n](https://github.com/n8n-io/n8n) instance on
 `127.0.0.1:5678` for brain-dump parsing. All secrets live in gitignored env
 files and n8n credentials — never in the repo.

@@ -1,5 +1,7 @@
 # EPIC-008: Telegram integration (infra)
 
+> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+
 - **Status:** in-tickets
 - **Type:** infrastructure (formalizes foundation **F-7 Telegram channel**)
 - **Owner:** Ignacio
@@ -101,15 +103,15 @@ Only one webhook can be registered per bot. Use **separate bots for dev and prod
   - buttons expire after N days.
 - **Central policies, outbox, 429 back-off and email fallback:** moved to [EPIC-010](EPIC-010-telegram-notification-policy-outbox.md).
 
-### 5.4 n8n contract (AI flows)
-- The API calls n8n with **authenticated webhooks** (shared secret or HMAC header) for:
+### 5.4 Make contract (AI flows)
+- The API calls Make with **authenticated webhooks** (the `x-make-apikey` header) for:
   - `transcribe(voice)`;
   - `ocr(image)`;
   - `parse_dump(text)`;
   - `parse_expense(text)`;
   - `extract_document(image)`.
-- n8n returns strict JSON (schemas in the repo). n8n never writes data directly in option B; under option A it uses a scoped API key per feature (F-2).
-- Workflows are exported as JSON to `integrations/n8n/` and versioned.
+- Make returns strict JSON (schemas in the repo) and never writes data.
+- Scenarios are exported as blueprints to `integrations/make/`, without keys or webhook addresses, and versioned.
 
 ### 5.5 Environments and local development
 - The dev bot plus a tunnel (cloudflared or ngrok) to the local API; a `make telegram-webhook` target registers or refreshes the webhook URL with the secret.
@@ -223,14 +225,14 @@ A screen for understanding and testing the bot. It explains decisions the code a
 - [BE-023](../tickets/backend/BE-023-inline-buttons-and-callback-verification.md): Inline buttons and verified button taps. Depends on: BE-021, BE-022
 - [BE-033](../tickets/backend/BE-033-working-on-it-edit.md): "Working on it…" then edit: service edit and delete. Depends on: BE-021, BE-050, BE-051
 
-### Media and n8n
+### Media and Make (BE-036, BE-037, BE-038 and BE-041 wait for the run book)
 
 - [BE-035](../tickets/backend/BE-035-media-download-limits.md): Download media with size and type limits. Depends on: BE-019
 - [BE-045](../tickets/backend/BE-045-keep-or-discard-media-prompt.md): Ask "Keep this file?" after media is processed. Depends on: BE-017, BE-023, BE-035
-- [BE-036](../tickets/backend/BE-036-n8n-response-schemas.md): Strict schemas for n8n transcribe and OCR responses. Depends on: none
-- [BE-037](../tickets/backend/BE-037-n8n-client-port.md): n8n client port and fake. Depends on: BE-036
-- [BE-038](../tickets/backend/BE-038-n8n-httpx-client-hmac.md): n8n httpx client with HMAC-signed requests. Depends on: BE-037
-- [BE-041](../tickets/backend/BE-041-n8n-workflows-folder-schemas.md): integrations/n8n: exported schemas and workflow folder. Depends on: BE-036
+- [BE-036](../tickets/backend/BE-036-make-response-schemas.md): Strict schemas for the Make transcribe and OCR responses. Depends on: BE-041
+- [BE-037](../tickets/backend/BE-037-make-media-port.md): Transcribe and OCR port, fake and Make adapter. Depends on: BE-036, BE-038
+- [BE-038](../tickets/backend/BE-038-make-webhook-client.md): Make webhook client. Depends on: none
+- [BE-041](../tickets/backend/BE-041-make-blueprints-folder-schemas.md): integrations/make: exported schemas and blueprint folder. Depends on: none
 
 ### Ops, observability, security
 
@@ -283,7 +285,7 @@ Not ticketed yet (later tools): callback decoder (with composing callback taps a
 ### Not ticketed here
 
 - Feature commands (`/now`, `/inbox`, `/radar`, `/vault`, …): each owning epic registers its handler in `HANDLERS` (BE-015). Until then they answer "That isn't available yet."
-- n8n contracts for `parse_dump`, `parse_expense`, `extract_document`: EPIC-003, EPIC-002, EPIC-006.
+- Make contracts for `parse_dump`, `parse_expense`, `extract_document`: EPIC-003, EPIC-002, EPIC-006.
 - Alerting on failures (§5.6) and scheduled clean-up of old updates: F-6.
 - Production hosting for the webhook: undecided; only the ngrok dev set-up is covered.
 - Spanish templates: replies are English only for now.

@@ -12,6 +12,10 @@ Work is split by side. Each side has its own folder, numbering and agent workspa
 - An agent reads and updates tickets only in its own folder.
 - Shared rules and the domain model live in the root `CLAUDE.md`.
 
+## Make gate
+
+BE-036, BE-037, BE-038, BE-041, BE-091, BE-112 and BE-117 are blocked until Nacho completes the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Don't start them, whatever their dependencies say. The full rule is in the root `CLAUDE.md`, "Make gate".
+
 ## Priority
 
 Every ticket carries a `Priority` field, 5 (highest) to 1 (lowest):
