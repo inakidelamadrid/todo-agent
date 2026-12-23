@@ -20,16 +20,16 @@ Rules:
 | 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` | ✅ merged (PR #46) |
 | 2 | Tasks through the API | BE-080–088 | In `/docs`: create a task, list it, complete it, reopen it | ✅ merged (PRs #47, #48) |
 | 3 | Tasks in the browser | FE-040, FE-031, FE-032, FE-051, FE-052 | `#tasks` shows your tasks; Done and Let go work | ✅ merged (PR #49) |
-| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113, BE-114 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | 🟡 merged except BE-113 and BE-114 (PRs #50, #51); BE-114 fixes the long-dump fallback |
-| 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | todo |
-| 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | todo |
-| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | todo |
+| 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113, BE-114 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | ✅ merged (PRs #50, #51, #53, #61) |
+| 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
+| 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
+| 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60); the Later today snooze needs a fix, and the edit and snooze hand checks are open |
 | 8 | Real AI splitting | BE-091, BE-112 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
-Progress as of review `6f1a06a` (2026-11-28).
+Progress as of review `ec5d050` (2026-12-23).
 
 M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't need it.
 
@@ -75,7 +75,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 **Demo:** with n8n **not** configured: `curl -X POST /inbox/dumps -d '{"rawText":"call dentist, buy cat food","source":"web"}'` → `201` with one fallback item holding your text; `GET /inbox` lists it. The raw dump is saved.
 
-**Status (review 6f1a06a):** BE-089, BE-090 and BE-092–096 are merged; BE-113 and BE-114 are still todo. Known bug: with no parser configured, a dump longer than 120 characters returns `500` and is not saved, because the fallback item puts the whole `rawText` (up to 4000) into `summary` (max 120). The demo above works only for short text until **BE-114** lands. BE-114 must land before M5, because Quick add sends multi-line dumps.
+**Status (review ec5d050):** all merged. BE-114 fixed the `500` on dumps longer than 120 characters: the fallback item now has a shortened `summary`, and the full text stays on the dump.
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
@@ -116,6 +116,8 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 ## M7: Edit, snooze, accept all
 
 **Demo:** edit an item's title and size before accepting; snooze one to "Tomorrow" (it vanishes, and `GET /inbox` still hides it); dump three high-confidence items and use Accept all.
+
+**Status (review ec5d050):** all merged. Known bug: an item snoozed with Later today before 15:00 Mexico City time is back in the inbox on the next load, because `snoozed_until` stores only a date. Accept all is verified by hand; the edit and snooze parts of the demo are still open.
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
@@ -198,7 +200,7 @@ M1 can run any time. M8 is blocked on EPIC-008 (see Blocked); M9–M11 don't nee
 
 ## Blocked
 
-- M8 only: BE-091 waits on BE-038, BE-041 and BE-113 (BE-090 and BE-110 are merged); BE-112 waits on BE-041 and BE-091. BE-038 and BE-041 (EPIC-008) aren't built yet.
+- M8 only: BE-091 waits on BE-038 and BE-041 (BE-090, BE-110 and BE-113 are merged); BE-112 waits on BE-041 and BE-091. BE-038 and BE-041 (EPIC-008) aren't built yet.
 
 Every other milestone is unblocked.
 
