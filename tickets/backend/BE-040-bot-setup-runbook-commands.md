@@ -94,7 +94,7 @@ Things that should *not* be in the diff: prod hosting; pairing.
 ## Out of scope
 
 - Pairing by `/start <code>` → BE-046.
-- n8n setup → BE-041.
+- Make setup → the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit).
 
 ## Notes / log
 

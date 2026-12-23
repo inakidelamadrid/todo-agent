@@ -102,7 +102,7 @@ Things that should *not* be in the diff: storing files, OCR, transcription.
 ## Out of scope
 
 - Asking whether to keep the file → BE-045.
-- Transcription and OCR → BE-036 to BE-038.
+- Transcription and OCR → BE-036, BE-037. A Make webhook takes at most 5 MB per request, so BE-037 refuses files over 3.5 MB.
 
 ## Notes / log
 

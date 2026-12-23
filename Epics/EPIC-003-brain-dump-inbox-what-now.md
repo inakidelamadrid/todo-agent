@@ -1,5 +1,7 @@
 # EPIC-003: Brain-dump inbox + "What now?"
 
+> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+
 - **Status:** draft (Phase 1 in tickets; later phases not yet ticketed)
 - **Owner:** Ignacio
 - **Depends on:**
@@ -260,10 +262,11 @@ Two halves of one loop:
 - [FE-043](../tickets/frontend/FE-043-snooze-popover.md): Snooze an inbox item. Depends on: FE-034, BE-099
 - [FE-044](../tickets/frontend/FE-044-accept-all.md): Accept all. Depends on: FE-034, BE-100 (BE-113 for the hand check)
 
-### M8 Real AI splitting (blocked on BE-038, BE-041)
+### M8 Real AI splitting (blocked on the Make run book, then BE-038 and BE-041)
 
-- [BE-091](../tickets/backend/BE-091-n8n-dump-parser-adapter.md): n8n adapter for DumpParser. Depends on: BE-038, BE-041, BE-090, BE-110, BE-113
-- [BE-112](../tickets/backend/BE-112-parse-dump-workflow.md): Build and export the parse_dump workflow. Depends on: BE-041, BE-091, BE-111
+- [BE-091](../tickets/backend/BE-091-make-dump-parser-adapter.md): Make adapter for DumpParser. Depends on: BE-038, BE-041
+- [BE-112](../tickets/backend/BE-112-parse-dump-scenario.md): Build, test and export the parse_dump scenario. Depends on: BE-041, BE-091
+- [BE-117](../tickets/backend/BE-117-remove-n8n.md): Remove the local n8n setup. Depends on: BE-112
 
 ### M9 What now? through the API
 

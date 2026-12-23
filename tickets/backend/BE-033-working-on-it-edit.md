@@ -79,11 +79,11 @@ Read the diff in this order, and check:
 1. `service.edit`.
 2. The failure path: the placeholder is always replaced.
 
-Things that should *not* be in the diff: any AI call (BE-038 and the feature epics).
+Things that should *not* be in the diff: any AI call (BE-037 and the feature epics).
 
 ## Out of scope
 
-- n8n calls inside jobs → BE-038 and EPIC-003.
+- Make calls inside jobs → BE-037 and EPIC-003.
 
 ## Notes / log
 

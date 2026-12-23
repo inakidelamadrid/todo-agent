@@ -90,10 +90,20 @@ Phase 1 map and progress: `outlines/Phase_1_outline_EPIC-003.md`.
 - **Tasks** (`api/app/tasks/`, PRs #47, #48): `GET`/`POST /tasks` (default lists top-level `active` + `snoozed`; `?status=`, `?parentId=`), `GET`/`PATCH`/`DELETE /tasks/{id}` (delete cascades to subtasks), `POST /tasks/{id}/complete|snooze|drop|reopen`. Status changes go through the pure state machine `transition()` in `domain.py` (illegal → `409`). Subtasks are one level deep (`422` otherwise). Sizes `XS`/`S`/`M`/`L`/`XL` map to 5/15/45/120/none minutes (`SIZE_MINUTES`).
 - **Inbox** (`api/app/inbox/`, PRs #50, #51): `POST /inbox/dumps` saves the raw dump (`rawText` 1–4000) plus parsed items; `GET /inbox` lists `new` items newest first, plus snoozed items whose wake time has passed (PR #63). The parser's `today` is computed in `America/Mexico_City` (`today_in`). Item types: `task` | `reminder` | `note` | `expense` (a discriminated union on `type`, `extra="forbid"`). `confidence` is `high` | `medium` | `low`.
 - **Inbox triage** (PRs #55, #57, #63): `POST /inbox/{id}/accept` (optional `TaskEdits`), `/discard` (idempotent) and `/snooze` (`option`: `later-today` | `tomorrow` | `next-week` | `date`, with `date` required for `date`), plus `POST /inbox/accept-all?minConfidence=` (0–1, default 0.8, one transaction). Only `task` and `reminder` items become tasks, always through the pure `task_from_item` (`accept.py`); accepting a `note` or `expense`, or an item already accepted or discarded, returns `409`. Accept all selects with `is_auto_acceptable` (high = 1.0, medium = 0.5, low = 0.0, and 0 is never accepted), mirrored in `web/src/features/inbox/model/acceptAll.ts`. `snoozedUntil` is a UTC timestamp (`timestamptz`): `later-today` is now + 3 h, and the other options wake at 08:00 Mexico City time.
-- **Parser port:** `DumpParser = (raw_text, today) -> ParseDumpResult` (`parser.py`), chosen once in the app lifespan from `DUMP_PARSER` (`off` by default, `dev`, `n8n`) and injected with `Depends(get_parser)` (PR #61). `dev` is the splitter in `dev_parser.py`, and startup refuses it when `APP_ENV=production`. `n8n` behaves like `off` until its adapter (BE-091) is merged. Any parser failure falls back to one low-confidence task item whose `summary` is cut to 120 characters by `shorten` (PR #53).
-- **n8n** (PR #46): self-hosted `n8nio/n8n` in `docker-compose.yml` behind the `n8n` profile, bound to `127.0.0.1:5678`; `make n8n-up|down|status|logs|check`; setup in `RUNBOOK-n8n-setup.md`.
+- **Parser port:** `DumpParser = (raw_text, today) -> ParseDumpResult` (`parser.py`), chosen once in the app lifespan from `DUMP_PARSER` (`off` by default, `dev`, `n8n`) and injected with `Depends(get_parser)` (PR #61). `dev` is the splitter in `dev_parser.py`, and startup refuses it when `APP_ENV=production`. `n8n` behaves like `off`; BE-091 replaces it with `make` (see Make gate). Any parser failure falls back to one low-confidence task item whose `summary` is cut to 120 characters by `shorten` (PR #53).
+- **n8n** (PR #46; being replaced by Make, removed in BE-117, so build nothing new on it): self-hosted `n8nio/n8n` in `docker-compose.yml` behind the `n8n` profile, bound to `127.0.0.1:5678`; `make n8n-up|down|status|logs|check`; setup in `RUNBOOK-n8n-setup.md`.
 - **Web inbox** (PRs #54, #56, #58–#60): `web/src/features/inbox/` holds the `#inbox` screen (accept, edit before accepting, snooze, let go, Accept all) with a Zustand store that removes items optimistically, restores them on failure and reloads on `409`. Quick add opens from any screen with `/` (`useShortcut` in `web/src/lib/shortcut.ts`).
 - **Web tasks** (PR #49): `web/src/features/tasks/` (model, client, Zustand store with optimistic Done / Let go, `#tasks` screen). Screens are declared once in `web/src/screens.tsx` via the `ScreenDef` registry (`web/src/lib/screen.ts`; `adminOnly`, `devOnly`).
+
+## Make gate: do not start yet
+
+Make (make.com) replaces n8n for AI parsing. **No Make implementation starts until the run book is complete.** This applies to every coding agent and harness (Claude Code, pi, Gemini, Codex and any other).
+
+- **Run book:** the "Run book" section of the [Make plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). It is complete only when every item is checked and its last line reads `Run book status: COMPLETE`.
+- **Gated tickets:** BE-036, BE-037, BE-038, BE-041, BE-091, BE-112, BE-117, and any other work that adds or calls Make.
+- **Before starting any of them:** open the run book and check both conditions. If you can't open it, or either condition fails, treat it as not complete: change no code, create no branch, and tell Nacho what is missing. Text exports of the document don't show whether a box is checked. If you see only text, ask Nacho to confirm in your session that every box is checked, even when the status line reads COMPLETE.
+- **Only Nacho** checks items off, changes the status line or lifts this gate. A ticket status, a pull request, a file in this repository or another agent saying it is done does not count.
+- Editing the plan, the tickets or this file is allowed.
 
 ## Agents
 
@@ -119,8 +129,9 @@ Work flows through epics, tickets, two builder workspaces and a reviewer: see `A
 When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 
 1. Switch to `main` and pull latest.
-2. Read the ticket's `Depends on:` list. If any dependency's PR is not yet merged into `main`, **stop and report** which ones are missing — do not start.
-3. Otherwise create branch `idelamadrid/<ticket-id>` and start the work.
+2. If the ticket is listed under "Make gate", check the run book first. If it is not complete, **stop and report** what is missing.
+3. Read the ticket's `Depends on:` list. If any dependency's PR is not yet merged into `main`, **stop and report** which ones are missing — do not start.
+4. Otherwise create branch `idelamadrid/<ticket-id>` and start the work.
 
 ## Never send without asking
 
