@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { type InboxApi, inboxApi, isApiError, type SnoozeOption, type TaskEdits } from '../api/client'
+import { type AcceptAllResult, type InboxApi, inboxApi, isApiError, type SnoozeOption, type TaskEdits } from '../api/client'
 import { removeItem, restoreItems } from '../model/transitions'
 import type { DateKey, InboxItem } from '../model/types'
 
@@ -29,6 +29,8 @@ export interface InboxActions {
   readonly letGo: (id: string) => Promise<Outcome>
   /** Optimistic; restores the item and rejects on failure. */
   readonly snooze: (id: string, option: SnoozeOption, date?: DateKey) => Promise<Outcome>
+  /** Accept on the server, then reload so the list matches the transaction. */
+  readonly acceptAll: () => Promise<AcceptAllResult>
 }
 
 const initial: InboxState = { items: [], status: 'idle', error: null, busyIds: new Set() }
@@ -75,9 +77,16 @@ export const createInboxStore = (api: InboxApi) =>
       }
     }
 
+    const acceptAll = async (): Promise<AcceptAllResult> => {
+      const result = await api.acceptAll()
+      await load()
+      return result
+    }
+
     return {
       ...initial,
       load,
+      acceptAll,
       accept: (id, edits) => optimisticRemove((itemId) => api.acceptItem(itemId, edits))(id),
       letGo: optimisticRemove(api.discardItem),
       snooze: (id, option, date) => optimisticRemove((itemId) => api.snoozeItem(itemId, option, date))(id),

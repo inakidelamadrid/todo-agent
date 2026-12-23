@@ -109,4 +109,11 @@ describe('inbox client', () => {
     await api.snoozeItem('i1', 'date', '2026-12-04')
     expect(call(fetchMock)).toEqual({ url: '/api/inbox/i1/snooze', method: 'POST', body: { option: 'date', date: '2026-12-04' } })
   })
+
+  it('acceptAll posts the confidence threshold', async () => {
+    const { api, fetchMock } = setup(json(200, { accepted: [{ itemId: 'i1', taskId: 't1' }], skipped: 2 }))
+    const result = await api.acceptAll(0.9)
+    expect(call(fetchMock)).toEqual({ url: '/api/inbox/accept-all?minConfidence=0.9', method: 'POST', body: undefined })
+    expect(result.accepted).toHaveLength(1)
+  })
 })

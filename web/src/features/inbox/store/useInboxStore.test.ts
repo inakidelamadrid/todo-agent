@@ -12,6 +12,7 @@ const fakeApi = (overrides: Partial<InboxApi> = {}): InboxApi =>
     acceptItem: vi.fn(async (id: string) => ({ item: items.find((i) => i.id === id)!, task: { id: 't1' } })),
     discardItem: vi.fn(async (id: string) => items.find((i) => i.id === id)!),
     snoozeItem: vi.fn(async (id: string) => items.find((i) => i.id === id)!),
+    acceptAll: vi.fn(async () => ({ accepted: [{ itemId: 'i1', taskId: 't1' }], skipped: 4 })),
     ...overrides,
   }) as unknown as InboxApi
 
@@ -77,6 +78,26 @@ describe('useInboxStore', () => {
     expect(api.snoozeItem).toHaveBeenCalledWith('i2', 'tomorrow', undefined)
     expect(store.getState().items).toEqual(items)
     expect(store.getState().busyIds.size).toBe(0)
+  })
+
+  it('acceptAll reloads after the server transaction', async () => {
+    const listInbox = vi.fn(async () => items)
+    const api = fakeApi({ listInbox })
+    const store = await loaded(api)
+    listInbox.mockResolvedValueOnce(items.filter((item) => item.id !== 'i1'))
+    const result = await store.getState().acceptAll()
+    expect(api.acceptAll).toHaveBeenCalledOnce()
+    expect(listInbox).toHaveBeenCalledTimes(2)
+    expect(ids(store)).not.toContain('i1')
+    expect(result.accepted).toHaveLength(1)
+  })
+
+  it('acceptAll leaves the list unchanged on failure', async () => {
+    const api = fakeApi({ acceptAll: vi.fn(async () => Promise.reject(new ApiError(0, 'down'))) })
+    const store = await loaded(api)
+    await expect(store.getState().acceptAll()).rejects.toThrow('down')
+    expect(store.getState().items).toEqual(items)
+    expect(api.listInbox).toHaveBeenCalledOnce()
   })
 
   it('409 reloads instead of rolling back', async () => {

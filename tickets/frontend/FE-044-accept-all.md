@@ -1,6 +1,6 @@
 # FE-044: Accept all
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 5 · Milestone M7 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -67,3 +67,5 @@ Set `DUMP_PARSER=dev` in `api/.env` (BE-113) and restart the API. Press `/` and 
 - Changing the threshold in Settings → deferred.
 
 ## Notes / log
+
+- 2026-12-22: Mirrored the backend confidence mapping and eligibility predicate, added the accept-all client and reload action, and wired the counted header button with loading, success, and failure states. Web tests (223), build and lint pass. The desktop/mobile browser check and three-item M7 demo remain pending; the documented demo needs BE-113 or an equivalent fake parser.

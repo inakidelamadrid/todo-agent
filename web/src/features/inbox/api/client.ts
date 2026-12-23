@@ -37,6 +37,11 @@ export interface Accepted {
   readonly task: Task
 }
 
+export interface AcceptAllResult {
+  readonly accepted: readonly { readonly itemId: string; readonly taskId: string }[]
+  readonly skipped: number
+}
+
 /** Pure: narrow the flat DTO to its variant; drops `status` and `snoozedUntil` (the list only holds visible items). */
 export const toInboxItem = (dto: InboxItemDto): InboxItem => {
   const base = { id: dto.id, dumpId: dto.dumpId, summary: dto.summary, confidence: dto.confidence, createdAt: dto.createdAt }
@@ -87,6 +92,8 @@ export const createInboxApi = (
     discardItem: async (id: string): Promise<InboxItem> => toInboxItem(await request<InboxItemDto>('POST', `/inbox/${id}/discard`)),
     snoozeItem: async (id: string, option: SnoozeOption, date?: DateKey): Promise<InboxItem> =>
       toInboxItem(await request<InboxItemDto>('POST', `/inbox/${id}/snooze`, { option, ...(date === undefined ? {} : { date }) })),
+    acceptAll: async (minConfidence = 0.8): Promise<AcceptAllResult> =>
+      request<AcceptAllResult>('POST', `/inbox/accept-all?minConfidence=${minConfidence}`),
   }
 }
 
