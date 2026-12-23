@@ -1,6 +1,6 @@
 """Integration tests for /inbox routes (BE-095, BE-096)."""
 
-from datetime import date
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -140,9 +140,11 @@ def test_list_inbox_hides_future_snoozed_items(db_client: TestClient, monkeypatc
     item_id = items[0]["id"]
 
     settings = Settings(api_keys="test-suite")
+    future = (datetime.now(UTC) + timedelta(days=1)).isoformat()
     asyncio.run(_admin_exec(
         settings,
-        f"UPDATE inbox_items SET status = 'snoozed', snoozed_until = '2027-01-01' WHERE id = '{item_id}'",
+        f"UPDATE inbox_items SET status = 'snoozed', "
+        f"snoozed_until = '{future}' WHERE id = '{item_id}'",
         database=migrated_test_db,
     ))
 

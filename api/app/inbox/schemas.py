@@ -178,7 +178,7 @@ class InboxItemOut(_CamelModel):
     currency: str | None
     do_date: date_type | None
     due_date: date_type | None
-    snoozed_until: date_type | None
+    snoozed_until: datetime | None
     created_at: datetime
 
 

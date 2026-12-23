@@ -1,7 +1,7 @@
 """Tests for the inbox repository (BE-094)."""
 
 import asyncio
-from datetime import date
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -107,7 +107,7 @@ def test_items_for_dump(migrated_test_db: str):
 
 def test_list_new_items_newest_first_and_hides_snoozed(migrated_test_db: str):
     async def scenario(session: AsyncSession):
-        today = date(2026, 12, 1)
+        now = datetime(2026, 12, 1, 15, 0, tzinfo=UTC)
 
         _dump1, items1 = await save_dump_with_items(
             session,
@@ -119,12 +119,12 @@ def test_list_new_items_newest_first_and_hides_snoozed(migrated_test_db: str):
             DumpIn(raw_text="second", source=DumpSource.WEB),
             fallback_result("second"),
         )
-        # Make the first item snoozed until tomorrow.
+        # Make the first item snoozed until tomorrow at 08:00 Mexico City time.
         items1[0].status = ItemStatus.SNOOZED.value
-        items1[0].snoozed_until = date(2026, 12, 2)
+        items1[0].snoozed_until = datetime(2026, 12, 2, 14, 0, tzinfo=UTC)
         await session.commit()
 
-        visible = await list_new_items(session, today)
+        visible = await list_new_items(session, now)
         assert len(visible) == 1
         assert visible[0].summary == "second"
 
@@ -133,7 +133,7 @@ def test_list_new_items_newest_first_and_hides_snoozed(migrated_test_db: str):
 
 def test_list_new_items_shows_snoozed_past_until(migrated_test_db: str):
     async def scenario(session: AsyncSession):
-        today = date(2026, 12, 2)
+        now = datetime(2026, 12, 2, 14, 0, tzinfo=UTC)
 
         _dump, items = await save_dump_with_items(
             session,
@@ -141,10 +141,10 @@ def test_list_new_items_shows_snoozed_past_until(migrated_test_db: str):
             fallback_result("wake"),
         )
         items[0].status = ItemStatus.SNOOZED.value
-        items[0].snoozed_until = today
+        items[0].snoozed_until = now
         await session.commit()
 
-        visible = await list_new_items(session, today)
+        visible = await list_new_items(session, now)
         assert len(visible) == 1
         assert visible[0].summary == "wake"
 
@@ -153,7 +153,7 @@ def test_list_new_items_shows_snoozed_past_until(migrated_test_db: str):
 
 def test_list_new_items_hides_accepted_and_discarded(migrated_test_db: str):
     async def scenario(session: AsyncSession):
-        today = date(2026, 12, 1)
+        now = datetime(2026, 12, 1, 15, 0, tzinfo=UTC)
 
         _dump, items = await save_dump_with_items(
             session,
@@ -163,7 +163,7 @@ def test_list_new_items_hides_accepted_and_discarded(migrated_test_db: str):
         items[0].status = ItemStatus.ACCEPTED.value
         await session.commit()
 
-        visible = await list_new_items(session, today)
+        visible = await list_new_items(session, now)
         assert visible == []
 
     asyncio.run(_with_session(migrated_test_db, scenario))
