@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -225,12 +226,13 @@ def test_snooze_rejects_past_date_422(db_client: TestClient) -> None:
 
 def test_snooze_and_complete_from_snoozed(db_client: TestClient) -> None:
     task = _create_task(db_client)
+    until = (datetime.now(UTC).date() + timedelta(days=1)).isoformat()
     snoozed = db_client.post(
-        f"/tasks/{task['id']}/snooze", json={"until": "2026-12-01"}, headers=AUTH
+        f"/tasks/{task['id']}/snooze", json={"until": until}, headers=AUTH
     )
     assert snoozed.status_code == 200
     assert snoozed.json()["status"] == "snoozed"
-    assert snoozed.json()["snoozedUntil"] == "2026-12-01"
+    assert snoozed.json()["snoozedUntil"] == until
 
     # Reopen from snoozed is illegal.
     reopen = db_client.post(f"/tasks/{task['id']}/reopen", headers=AUTH)
