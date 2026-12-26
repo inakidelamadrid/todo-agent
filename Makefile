@@ -6,7 +6,7 @@ ENV_FILE := .env.db
 N8N_ENV_FILE := .env.n8n
 COMPOSE  := docker compose --env-file $(ENV_FILE)
 
-.PHONY: help check-env check-n8n-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset api-migrate api-revision api-test api-dev n8n-up n8n-down n8n-status n8n-logs n8n-check telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
+.PHONY: help check-env check-n8n-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset api-migrate api-revision api-test make-schemas api-dev n8n-up n8n-down n8n-status n8n-logs n8n-check telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -79,6 +79,9 @@ api-revision: check-db-running ## Autogenerate an Alembic revision: make api-rev
 
 api-test: ## Run the API test suite in parallel
 	@cd api && uv run pytest -n auto
+
+make-schemas: ## Regenerate Make JSON Schemas; check=1 verifies without writing
+	@cd api && uv run python -m scripts.export_make_schemas $(if $(check),--check,)
 
 api-dev: ## Start uvicorn with reload on 127.0.0.1:8000
 	@cd api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

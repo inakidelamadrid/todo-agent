@@ -18,6 +18,7 @@ from app.bills.router import bills_router, payments_router
 from app.db import build_engine, dispose_engine
 from app.inbox.dev_parser import dev_split_parser
 from app.inbox.parser import unconfigured_parser
+from app.inbox.parsers.make import make_dump_parser
 from app.inbox.router import inbox_router
 from app.make.client import make_http_client
 from app.routes import me, public
@@ -36,13 +37,19 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     engine = build_engine(settings)
     app.state.db_engine = engine
-    # n8n also uses the fallback until its adapter lands (BE-091).
-    app.state.dump_parser = (
-        dev_split_parser() if settings.dump_parser == "dev" else unconfigured_parser
-    )
     try:
         async with make_http_client() as make_http:
             app.state.make_http = make_http
+            if settings.dump_parser == "dev":
+                app.state.dump_parser = dev_split_parser()
+            elif settings.dump_parser == "make":
+                app.state.dump_parser = make_dump_parser(
+                    make_http,
+                    settings.make_parse_dump_url.get_secret_value(),
+                    settings.make_webhook_key.get_secret_value(),
+                )
+            else:
+                app.state.dump_parser = unconfigured_parser
             async with open_sender(settings.telegram_bot_token.get_secret_value()) as sender:
                 app.state.telegram_sender = sender
                 yield
@@ -85,6 +92,17 @@ def create_app() -> FastAPI:
         )
     if settings.dump_parser == "dev" and settings.app_env == "production":
         raise RuntimeError("DUMP_PARSER=dev is not allowed when APP_ENV is production")
+    if settings.dump_parser == "make":
+        missing = [
+            name
+            for name, value in (
+                ("MAKE_WEBHOOK_KEY", settings.make_webhook_key),
+                ("MAKE_PARSE_DUMP_URL", settings.make_parse_dump_url),
+            )
+            if not value.get_secret_value()
+        ]
+        if missing:
+            raise RuntimeError(f"DUMP_PARSER=make requires {', '.join(missing)}")
     if settings.telegram_playground_enabled and settings.app_env == "production":
         # Names the variables, never a value.
         raise RuntimeError(

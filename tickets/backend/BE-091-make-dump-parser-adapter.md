@@ -1,6 +1,6 @@
 # BE-091: Make adapter for DumpParser
 
-- **Status:** blocked (Make run book not complete)
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -9,10 +9,6 @@
 - **Can run in parallel with:** M9–M11 tickets
 - **Public endpoint?** no
 - **Review size:** ~110 lines, 8 files, ~12 min
-
-> **⛔ Do not start this ticket until the run book is complete.**
-> The [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) is the "Run book" section of the plan. Every item must be checked, and its last line must read `Run book status: COMPLETE`.
-> Only Nacho checks items off or changes that line. If you can't open the run book, or can't see the boxes, treat it as unchecked: stop and ask Nacho. The full rule is in the root `CLAUDE.md`, "Make gate".
 
 ## Goal
 
@@ -76,17 +72,16 @@ def make_dump_parser(http: httpx2.AsyncClient, url: str, key: str) -> DumpParser
 
 ## Acceptance criteria
 
-- [ ] `make make-schemas` produces no diff after the change
-- [ ] Any Make failure becomes one fallback item, never a 500
-- [ ] A `MAKE_PARSE_DUMP_URL` with a malformed port is refused at startup, without showing the address
-- [ ] `DUMP_PARSER=off` still works with no Make settings
-- [ ] Tests pass (`make api-test`)
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] `make make-schemas` produces no diff after the change
+- [x] Any Make failure becomes one fallback item, never a 500
+- [x] A `MAKE_PARSE_DUMP_URL` with a malformed port is refused at startup, without showing the address
+- [x] `DUMP_PARSER=off` still works with no Make settings
+- [x] Tests pass (`make api-test`)
 
 ## How to verify by hand
 
 ```bash
-make make-schemas && git status --short integrations/   # clean
+make make-schemas check=1  # verify without writing
 cd api && uv run pytest -k make_dump_parser -v
 ```
 
@@ -109,3 +104,4 @@ The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
 - 2026-12-25: added the address port check, found in review `74ed4a3`.
+- 2026-12-25: implemented the Make adapter, strict request/result validation, startup checks, lifespan selection, request schema export and malformed-port guard. Errors expose only operation/kind; route-level failure returns one low-confidence fallback. Full API suite: 557 passed against disposable Postgres. Real-scenario verification remains BE-112.

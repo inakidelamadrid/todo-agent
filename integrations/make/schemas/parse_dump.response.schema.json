@@ -1,0 +1,255 @@
+{
+  "$defs": {
+    "Confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "Energy": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Energy",
+      "type": "string"
+    },
+    "ExpenseCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "expense",
+          "default": "expense",
+          "title": "Type",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "amountCents": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "title": "Amountcents",
+          "type": "integer"
+        },
+        "currency": {
+          "maxLength": 3,
+          "minLength": 1,
+          "title": "Currency",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "default": "medium"
+        }
+      },
+      "required": [
+        "summary",
+        "amountCents",
+        "currency"
+      ],
+      "title": "ExpenseCandidate",
+      "type": "object"
+    },
+    "NoteCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "note",
+          "default": "note",
+          "title": "Type",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "body": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Body",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "default": "medium"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "title": "NoteCandidate",
+      "type": "object"
+    },
+    "ReminderCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "reminder",
+          "default": "reminder",
+          "title": "Type",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "doDate": {
+          "format": "date",
+          "title": "Dodate",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "default": "medium"
+        }
+      },
+      "required": [
+        "summary",
+        "doDate"
+      ],
+      "title": "ReminderCandidate",
+      "type": "object"
+    },
+    "TaskCandidate": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "task",
+          "default": "task",
+          "title": "Type",
+          "type": "string"
+        },
+        "summary": {
+          "maxLength": 120,
+          "minLength": 1,
+          "title": "Summary",
+          "type": "string"
+        },
+        "size": {
+          "$ref": "#/$defs/TaskSize",
+          "default": "S"
+        },
+        "energy": {
+          "$ref": "#/$defs/Energy",
+          "default": "medium"
+        },
+        "context": {
+          "$ref": "#/$defs/TaskContext",
+          "default": "anywhere"
+        },
+        "doDate": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dodate"
+        },
+        "dueDate": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duedate"
+        },
+        "firstStep": {
+          "default": "",
+          "maxLength": 200,
+          "title": "Firststep",
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence",
+          "default": "medium"
+        }
+      },
+      "required": [
+        "summary"
+      ],
+      "title": "TaskCandidate",
+      "type": "object"
+    },
+    "TaskContext": {
+      "enum": [
+        "home",
+        "computer",
+        "phone",
+        "errand",
+        "anywhere"
+      ],
+      "title": "TaskContext",
+      "type": "string"
+    },
+    "TaskSize": {
+      "enum": [
+        "XS",
+        "S",
+        "M",
+        "L",
+        "XL"
+      ],
+      "title": "TaskSize",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "expense": "#/$defs/ExpenseCandidate",
+            "note": "#/$defs/NoteCandidate",
+            "reminder": "#/$defs/ReminderCandidate",
+            "task": "#/$defs/TaskCandidate"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TaskCandidate"
+          },
+          {
+            "$ref": "#/$defs/ReminderCandidate"
+          },
+          {
+            "$ref": "#/$defs/NoteCandidate"
+          },
+          {
+            "$ref": "#/$defs/ExpenseCandidate"
+          }
+        ]
+      },
+      "title": "Items",
+      "type": "array"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "title": "ParseDumpResult",
+  "type": "object"
+}

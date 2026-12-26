@@ -117,6 +117,14 @@ def test_url_outside_make_is_rejected(url: str) -> None:
         Settings(_env_file=None, make_parse_dump_url=url)
 
 
+@pytest.mark.parametrize("port", ["abc", "99999"])
+def test_malformed_port_is_rejected(port: str) -> None:
+    url = f"https://hook.us1.make.com:{port}/scenario"
+    with pytest.raises(ValueError) as caught:
+        Settings(_env_file=None, make_parse_dump_url=url)
+    assert url not in str(caught.value)
+
+
 @pytest.mark.parametrize("key", ["k" * 31, "k" * 513, "é" * 32])
 def test_short_key_is_rejected(key: str) -> None:
     with pytest.raises(ValueError):

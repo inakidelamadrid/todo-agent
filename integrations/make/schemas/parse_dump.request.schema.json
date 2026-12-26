@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "Payload sent to Make's parse_dump scenario.",
+  "properties": {
+    "rawText": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Rawtext",
+      "type": "string"
+    },
+    "today": {
+      "format": "date",
+      "title": "Today",
+      "type": "string"
+    },
+    "timezone": {
+      "title": "Timezone",
+      "type": "string"
+    },
+    "languages": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Languages",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rawText",
+    "today",
+    "timezone",
+    "languages"
+  ],
+  "title": "ParseDumpRequest",
+  "type": "object"
+}
