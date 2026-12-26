@@ -1,8 +1,15 @@
 """Request schemas for the "What now?" engine."""
 
+from enum import StrEnum
 from typing import Literal
 
 from app.tasks.schemas import Energy, TaskContext, _CamelModel
+
+
+class SuggestionAction(StrEnum):
+    STARTED = "started"
+    REROLLED = "rerolled"
+    NOT_TODAY = "not-today"
 
 
 class NowRequest(_CamelModel):
