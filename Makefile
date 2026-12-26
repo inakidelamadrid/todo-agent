@@ -4,8 +4,11 @@
 .DEFAULT_GOAL := help
 ENV_FILE := .env.db
 COMPOSE  := docker compose --env-file $(ENV_FILE)
+TEST_DB_NAME = $(if $(filter test,$(db)),$(or $(POSTGRES_DB),$(shell awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE)))_test,)
+POSTGRES_DB_ENV = $(if $(filter test,$(db)),POSTGRES_DB="$(TEST_DB_NAME)")
+DUMP_PARSER_ENV = $(if $(filter test,$(db)),DUMP_PARSER="$(or $(DUMP_PARSER),off)")
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset api-migrate api-revision api-test make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
+.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -42,20 +45,21 @@ db-status: check-env ## Show containers and health
 db-logs: check-env ## Follow logs for both services, or one with s=postgres / s=redis
 	@$(COMPOSE) logs -f $(s)
 
-db-psql: check-env ## Open a psql shell in the Postgres container
-	@$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+db-psql: check-db-option check-env ## Open a psql shell; db=test uses the test database
+	@$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" $(if $(filter test,$(db)),-d "$(TEST_DB_NAME)",-d "$$POSTGRES_DB")'
 
 db-redis-cli: check-env ## Open an authenticated redis-cli in the Redis container
 	@$(COMPOSE) exec redis sh -c 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli'
 
-db-backup: check-env ## Dump Postgres to backups/<timestamp>.sql
+db-backup: check-db-option check-env ## Dump Postgres to backups/<timestamp>.sql; db=test prefixes test-
 	@mkdir -p backups
-	@$(COMPOSE) exec -T postgres sh -c 'pg_dump -U "$$POSTGRES_USER" "$$POSTGRES_DB"' \
-		> backups/$$(date +%Y%m%d-%H%M%S).sql
+	@$(COMPOSE) exec -T postgres sh -c 'pg_dump -U "$$POSTGRES_USER" $(if $(filter test,$(db)),"$(TEST_DB_NAME)","$$POSTGRES_DB")' \
+		> backups/$(if $(filter test,$(db)),test-,)$$(date +%Y%m%d-%H%M%S).sql
 	@echo "✓ Backup written to backups/ (latest: $$(ls -t backups | head -1))"
 
-db-reset: check-env ## Destructive: remove containers AND volumes (asks for confirmation)
-	@read -p "Type 'reset' to delete all database data: " answer; \
+db-reset: check-db-option check-env ## Destructive: remove containers AND volumes (asks for confirmation)
+	@base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
+	read -p "Type 'reset' to delete BOTH dev ($$base_db) and test ($${base_db}_test) databases: " answer; \
 	if [ "$$answer" = "reset" ]; then \
 		$(COMPOSE) down -v; \
 		echo "✗ All database data deleted."; \
@@ -66,6 +70,26 @@ db-reset: check-env ## Destructive: remove containers AND volumes (asks for conf
 check-db-running: check-env # Internal: Postgres must be up
 	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -q '^postgres$$' || { \
 		echo "✗ Postgres is not running — run: make db-up"; exit 1; }
+
+db-psql db-backup api-migrate api-dev: DB_TEST_ALLOWED := 1
+db-reset api-revision: DB_TEST_ALLOWED := 0
+
+check-db-option: # Internal: validate db=test and require the persistent test DB
+	@case "$(db)" in ""|test) ;; *) \
+		echo "✗ Invalid db value. Use db=test or leave db empty."; exit 1 ;; \
+	esac
+	@if [ "$(db)" = "test" ] && [ "$(DB_TEST_ALLOWED)" != "1" ]; then \
+		echo "✗ db=test is not allowed for this command."; exit 1; \
+	fi
+	@if [ "$(db)" = "test" ] && [ "$(DB_TEST_ALLOWED)" = "1" ]; then \
+		$(COMPOSE) ps --status running --services 2>/dev/null | grep -q '^postgres$$' || { \
+			echo "✗ Postgres is not running — run: make db-up"; exit 1; }; \
+		if ! $(COMPOSE) exec -T postgres sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "SELECT datname FROM pg_database"' < /dev/null \
+			| grep -qx "$(TEST_DB_NAME)"; then \
+			echo "✗ Test database $(TEST_DB_NAME) not found. Run: make db-test-create"; exit 1; \
+		fi; \
+		echo "Test database: $(TEST_DB_NAME)"; \
+	fi
 
 db-test-create: check-db-running ## Create and migrate the persistent test database
 	@set -e; \
@@ -100,12 +124,12 @@ db-test-reset: check-db-running ## Destructive: rebuild only the test database (
 		createdb -U "$$POSTGRES_USER" "$$TEST_DB_NAME"'; \
 	cd api && POSTGRES_DB="$$db_name" uv run alembic upgrade head
 
-api-migrate: check-db-running ## Run alembic upgrade head (requires make db-up)
-	@output=$$(cd api && uv run alembic upgrade head 2>&1); status=$$?; \
+api-migrate: check-db-option check-db-running ## Run alembic upgrade head; db=test uses the test database
+	@output=$$(cd api && $(POSTGRES_DB_ENV) uv run alembic upgrade head 2>&1); status=$$?; \
 	printf '%s\n' "$$output"; test $$status -eq 0 || exit $$status; \
 	printf '%s' "$$output" | grep -q 'Running upgrade' || echo "✓ Migrations up-to-date"
 
-api-revision: check-db-running ## Autogenerate an Alembic revision: make api-revision m="message"
+api-revision: check-db-option check-db-running ## Autogenerate against dev: make api-revision m="message" (db=test refused)
 	@test -n "$(m)" || { echo 'Usage: make api-revision m="message"'; exit 1; }
 	@cd api && uv run alembic revision --autogenerate -m "$(m)"
 
@@ -115,8 +139,8 @@ api-test: ## Run the API test suite in parallel
 make-schemas: ## Regenerate Make JSON Schemas; check=1 verifies without writing
 	@cd api && uv run python -m scripts.export_make_schemas $(if $(check),--check,)
 
-api-dev: ## Start uvicorn with reload on 127.0.0.1:8000
-	@cd api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+api-dev: check-db-option ## Start uvicorn on 127.0.0.1:8000; db=test uses test DB, parser off
+	@cd api && $(POSTGRES_DB_ENV) $(DUMP_PARSER_ENV) uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 
 telegram-check: ## Print whether Telegram is fully configured; prints a boolean, never a secret
 	@cd api && uv run python -c \

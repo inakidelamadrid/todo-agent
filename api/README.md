@@ -73,9 +73,9 @@ Run from the repo root:
 | `make db-restart` | Stop then start both databases |
 | `make db-status` | Show containers and health |
 | `make db-logs` | Follow logs; one service via `make db-logs s=postgres` or `s=redis` |
-| `make db-psql` | Open a `psql` shell in Postgres |
+| `make db-psql` | Open a `psql` shell; `db=test` opens the test database |
 | `make db-redis-cli` | Open an authenticated `redis-cli` |
-| `make db-backup` | Dump Postgres to `backups/<timestamp>.sql` (gitignored) |
+| `make db-backup` | Dump Postgres to `backups/<timestamp>.sql`; `db=test` prefixes `test-` |
 | `make db-reset` | **Destructive**: delete containers and volumes; asks for typed confirmation |
 | `make db-test-create` | Create and migrate the empty `<dev-db>_test` database; safe to repeat |
 | `make db-test-reset` | **Destructive**: rebuild only `<dev-db>_test`; asks for typed confirmation |
@@ -83,6 +83,12 @@ Run from the repo root:
 The persistent test database is for manual API checks and stays up between
 commands. It starts without dev data. The pytest suite still uses separate,
 disposable `<dev-db>_test_<worker>` databases.
+
+Add `db=test` to `api-dev`, `api-migrate`, `db-psql` or `db-backup` to use it.
+The test API defaults to `DUMP_PARSER=off`; override with `DUMP_PARSER=dev` or
+`DUMP_PARSER=make`. **`make` spends real make.com and Claude credits.**
+`api-revision` and `db-reset` refuse `db=test`; reset always deletes both dev
+and test databases and its confirmation prompt names both.
 
 ## Migrations (Alembic)
 
@@ -102,10 +108,10 @@ Run from the repo root:
 
 | Command | Description |
 |---|---|
-| `make api-migrate` | Run `alembic upgrade head` |
-| `make api-revision m="message"` | Autogenerate a new Alembic revision |
+| `make api-migrate` | Run `alembic upgrade head`; `db=test` migrates the test database |
+| `make api-revision m="message"` | Autogenerate a new Alembic revision against dev |
 | `make api-test` | Run the test suite in parallel |
-| `make api-dev` | Start uvicorn with reload on `127.0.0.1:8000` |
+| `make api-dev` | Start uvicorn on `127.0.0.1:8000`; `db=test` uses test DB and parser off |
 
 ## Bills API
 

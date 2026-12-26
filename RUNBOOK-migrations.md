@@ -22,6 +22,21 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
   copied. `make db-test-reset` rebuilds only that database after you type
   `reset`.
 
+### Use the persistent test database
+
+Add `db=test` to `api-dev`, `api-migrate`, `db-psql` or `db-backup`. The
+command prints the test database name and stops with `Run: make db-test-create`
+if it is missing. Test backups are named `backups/test-<timestamp>.sql`.
+Without `db=test`, commands use dev as before.
+
+`make api-dev db=test` sets `DUMP_PARSER=off`, regardless of `api/.env`.
+Override it for one run with `DUMP_PARSER=dev` or `DUMP_PARSER=make`.
+**The `make` parser uses real make.com and Claude credits.**
+
+`api-revision` always targets dev and refuses `db=test`. `db-reset` also
+refuses it because deleting the volume deletes both dev and test; its prompt
+names both databases.
+
 ## Everyday workflow
 
 1. **Change the model.** Edit `api/app/bills/models.py` (or add a new module's
@@ -49,6 +64,7 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
 | Task | Command |
 |---|---|
 | Apply all pending migrations | `make api-migrate` |
+| Apply migrations to the persistent test DB | `make api-migrate db=test` |
 | Create or migrate the persistent test DB | `make db-test-create` |
 | Empty and remigrate the persistent test DB | `make db-test-reset` |
 | New revision (autogenerate) | `make api-revision m="message"` |
