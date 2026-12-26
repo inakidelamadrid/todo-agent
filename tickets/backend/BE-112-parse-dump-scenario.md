@@ -1,6 +1,6 @@
 # BE-112: Build, test and export the parse_dump scenario
 
-- **Status:** blocked (Make run book not complete)
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend (mostly human steps in Make)
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2, §9 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -83,8 +83,8 @@ The n8n version of this ticket asked for a `sourceSpan` field. `ParseDumpResult`
 - [ ] A request with a wrong key never starts the scenario, and the API stores a fallback item
 - [ ] A wrong Claude key gives one fallback item, and the scenario is still on afterwards
 - [ ] Switching the scenario off gives one fallback item
-- [ ] The run history shows no dump text
-- [ ] The exported blueprint contains no keys or webhook addresses
+- [x] The run history shows no dump text
+- [x] The exported blueprint contains no keys or webhook addresses
 - [ ] Round trip under 10 s for a three-item dump (note the time here)
 - [ ] The diff stays within the review size above, or the ticket was split
 
@@ -114,3 +114,7 @@ call dentist next week, also buy cat food and pay gym 600
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
+- 2026-12-25: prompt and README written. Open: build in Make, the 20 test dumps, end-to-end and failure checks, export. The double-escaping step in the README is untested in Make. Haiku 5.5 can vary enum capitalisation and the API is case-sensitive, so watch for it in the test dumps.
+- 2026-12-25: `parse_dump_dev` (7575039) built through Make's MCP server and left off. Two requests run by hand returned the expected items, including quotes, a backslash and line breaks, so the double escaping works. Open: the 20 test dumps, the failure checks, round-trip time, export.
+- 2026-12-25: blueprint exported and checked (no keys or addresses, secret test passes). Nacho confirmed the run history shows no dump text. Flow diagram: `integrations/make/scenario_flow.png`. Test scripts in `integrations/make/e2e/` (20 dumps, wrong key), tried against a local mock only; Nacho runs them later.
+- **For the reviewer (Signal):** create a ticket for the app-level checks deferred from BE-112: the demo dump through the web app with `DUMP_PARSER=make`; a wrong Claude key gives one fallback item and the scenario stays on; the scenario switched off gives one fallback item; a wrong webhook key stores a fallback item; a three-item round trip under 10 s.
