@@ -96,7 +96,7 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 - `why.py`: `why_line`, a fixed template of at most three calm phrases (BE-103).
 - `models.py`, `repository.py`: one `suggestions` row per main pick, with its score factors; deleting a task deletes them (BE-104).
 - `router.py`: `POST /now` returns one task, its why and up to two alternates, or `task: null`; a body is required, `{}` is enough (BE-105). `POST /now/{suggestionId}/action` records `started`, `rerolled` or `not-today` once (`409` after that); `not-today` snoozes to tomorrow, Mexico City (BE-106).
-- A reroll or not-today within 6 hours only lowers the score; it does not exclude the task.
+- A task rerolled or marked not-today within 6 hours is left out while another candidate exists (`without_recent_skips`); if all were skipped, the skip penalty ranks them.
 
 ## Naming: `make` and make.com
 

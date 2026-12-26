@@ -17,7 +17,7 @@ from app.now.repository import (
     set_action,
 )
 from app.now.schemas import ActionIn, NowRequest, SuggestionAction
-from app.now.scoring import pick, rank, score
+from app.now.scoring import pick, rank, score, without_recent_skips
 from app.now.why import why_line
 from app.tasks import repository as task_repository
 from app.tasks.domain import transition
@@ -96,7 +96,7 @@ async def post_now(session: Session, req: NowRequest) -> NowResponse:
             recent_skips=recent_skips,
             started_parents=started_parents,
         )
-        for task in candidates
+        for task in without_recent_skips(candidates, recent_skips)
     ]
     picked = pick(rank(scored))
     if picked is None:
