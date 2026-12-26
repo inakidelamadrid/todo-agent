@@ -12,6 +12,7 @@ Epics are feature-level requirements, polished by the human before they become w
 | [EPIC-004: Deadline radar](EPIC-004-deadline-radar.md) | draft | One view of everything dated in the next 14 days (bills, child support, tasks, documents, appointments), with one-tap actions and grouped, capped reminders |
 | [EPIC-005: Scheduled weekly reset](EPIC-005-weekly-reset.md) | draft | A guided 15-minute, 5-step weekly session (wins, inbox, look ahead, Big 3, money), invited by Telegram, ending in a 5-line summary |
 | [EPIC-006: Documents vault](EPIC-006-documents-vault.md) | draft | An index of important documents stored in Drive, with AI field extraction, masked numbers, renewal checklists and expiry on the radar |
+| [EPIC-012: App embellishments](EPIC-012-app-embellishments.md) | draft (logo in tickets) | Finishing touches that give the app its character, starting with the Visor logo in the navigation, the browser tab and the capture dialog |
 
 ## Infrastructure epics
 
