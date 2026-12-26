@@ -1,9 +1,9 @@
 # BE-104: suggestions table and repository
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.5, §7 · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.5, §7 · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-082, BE-101, BE-102
 - **Can run in parallel with:** BE-103
@@ -97,3 +97,4 @@ Then the same without `db=test`.
 ## Notes / log
 
 - 2026-12-26: Corrected before starting. `NowRequest` and `Scored` come from BE-101 and BE-102, so both are dependencies. `SuggestionAction` moved here from BE-106. `env.py` added to the files.
+- 2026-12-26: Reviewed in the sweep up to d959129 (PR #86).
