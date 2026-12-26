@@ -1,9 +1,9 @@
 # BE-038: Make webhook client
 
-- **Status:** blocked (Make run book not complete)
+- **Status:** review
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.4, §7
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** pi / kimi-k3.1-pro:cloud
 - **Depends on:** none (merged work only)
 - **Can run in parallel with:** BE-041
 - **Public endpoint?** no
@@ -137,3 +137,4 @@ Things that should *not* be in the diff: retries; feature schemas; calls from a 
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
+- 2026-12-25: implemented the settings, client and shared lifespan client. `make api-test`: 544 passed.

@@ -8,6 +8,7 @@ request time, and the app can never run with auth turned off.
 import re
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -42,6 +43,22 @@ def normalize_pem(raw: str) -> str:
     return raw.strip().replace("\\n", "\n")
 
 
+def _is_make_webhook_url(raw: str) -> bool:
+    """Allow only secret scenario addresses on Make-controlled HTTPS hosts."""
+    try:
+        parsed = urlsplit(raw)
+        hostname = parsed.hostname
+    except ValueError:
+        return False
+    return bool(
+        parsed.scheme == "https"
+        and hostname
+        and hostname.endswith(".make.com")
+        and parsed.username is None
+        and parsed.password is None
+    )
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         # API config from .env, database credentials from the repo-root
@@ -57,6 +74,8 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     app_env: Literal["development", "production"] = "development"
     dump_parser: Literal["off", "dev", "n8n"] = "off"
+    make_webhook_key: SecretStr = SecretStr("")
+    make_parse_dump_url: SecretStr = SecretStr("")
     telegram_playground_enabled: bool = False
 
     postgres_user: str = "todo_agent"
@@ -79,6 +98,24 @@ class Settings(BaseSettings):
     def _must_have_at_least_one_key(cls, value: str) -> str:
         if not parse_api_keys(value):
             raise ValueError("API_KEYS must define at least one API key")
+        return value
+
+    @field_validator("make_webhook_key")
+    @classmethod
+    def _make_webhook_key_must_be_strong(cls, value: SecretStr) -> SecretStr:
+        raw = value.get_secret_value()
+        if raw and not (raw.isascii() and 32 <= len(raw) <= 512):
+            raise ValueError("MAKE_WEBHOOK_KEY must be 32-512 ASCII characters")
+        return value
+
+    @field_validator("make_parse_dump_url")
+    @classmethod
+    def _make_parse_dump_url_must_be_safe(cls, value: SecretStr) -> SecretStr:
+        raw = value.get_secret_value()
+        if raw and not _is_make_webhook_url(raw):
+            raise ValueError(
+                "MAKE_PARSE_DUMP_URL must use HTTPS on a .make.com host without user info"
+            )
         return value
 
     @field_validator("telegram_webhook_secret")
