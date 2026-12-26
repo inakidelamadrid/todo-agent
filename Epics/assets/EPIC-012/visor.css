@@ -1,0 +1,27 @@
+:root {
+  --visor-top: #9A7BEA;
+  --visor-center: #5A35C8;
+  --visor-bottom: #C06BD0;
+  --visor-face: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --visor-top: #B9A2FF;
+    --visor-center: #7C58F0;
+    --visor-bottom: #E39BEB;
+  }
+}
+
+:root[data-theme="dark"] {
+  --visor-top: #B9A2FF;
+  --visor-center: #7C58F0;
+  --visor-bottom: #E39BEB;
+}
+
+/* The navigation rail is midnight in both themes, so the logo in it always uses the dark colours. */
+.visor-on-midnight {
+  --visor-top: #B9A2FF;
+  --visor-center: #7C58F0;
+  --visor-bottom: #E39BEB;
+}
