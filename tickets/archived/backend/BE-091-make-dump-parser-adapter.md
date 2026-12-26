@@ -1,9 +1,9 @@
 # BE-091: Make adapter for DumpParser
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-038, BE-041 (BE-090 and BE-113 are merged)
 - **Can run in parallel with:** M9–M11 tickets
@@ -105,3 +105,4 @@ The agent adds progress notes, decisions and open questions here.
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
 - 2026-12-25: added the address port check, found in review `74ed4a3`.
 - 2026-12-25: implemented the Make adapter, strict request/result validation, startup checks, lifespan selection, request schema export and malformed-port guard. Errors expose only operation/kind; route-level failure returns one low-confidence fallback. Full API suite: 557 passed against disposable Postgres. Real-scenario verification remains BE-112.
+- 2026-12-25: merged in PR #68 and reviewed by Signal (`reviews/2026-12-25-47302e2.md`).

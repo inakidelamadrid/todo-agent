@@ -232,7 +232,7 @@ A screen for understanding and testing the bot. It explains decisions the code a
 - [BE-036](../tickets/backend/BE-036-make-response-schemas.md): Strict schemas for the Make transcribe and OCR responses. Depends on: BE-041
 - [BE-037](../tickets/backend/BE-037-make-media-port.md): Transcribe and OCR port, fake and Make adapter. Depends on: BE-036, BE-038
 - [BE-038](../tickets/archived/backend/BE-038-make-webhook-client.md): Make webhook client. Depends on: none
-- [BE-041](../tickets/backend/BE-041-make-blueprints-folder-schemas.md): integrations/make: exported schemas and blueprint folder. Depends on: none
+- [BE-041](../tickets/archived/backend/BE-041-make-blueprints-folder-schemas.md): integrations/make: exported schemas and blueprint folder. Depends on: none
 
 ### Ops, observability, security
 

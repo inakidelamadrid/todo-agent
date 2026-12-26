@@ -1,8 +1,8 @@
 # BE-041: integrations/make: exported schemas and blueprint folder
 
-- **Status:** review
+- **Status:** done
 - **Workspace:** backend
-- **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.4 · [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2
+- **Epic:** [EPIC-008: Telegram integration](../../../Epics/EPIC-008-telegram-integration.md) §5.4 · [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2
 - **Assigned agent / harness / model:**
 - **Depends on:** none (BE-090 is merged)
 - **Can run in parallel with:** BE-038
@@ -108,3 +108,4 @@ The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
 - 2026-12-25: implemented the pure Claude-schema conversion, deterministic exporter, blueprint/prompt folders, README, and staleness/secrets tests. BE-091 added the request schema to the same exporter. Full API suite: 557 passed against disposable Postgres.
+- 2026-12-25: merged in PR #68 and reviewed by Signal (`reviews/2026-12-25-47302e2.md`).

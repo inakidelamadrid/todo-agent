@@ -26,14 +26,14 @@ Rules:
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
-| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 1 of 5 merged (BE-038, PR #66) |
+| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 merged except BE-117–120 (PRs #66, #68, #69); the checks against the real scenario are open (BE-112, BE-118) |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
-Progress as of review `74ed4a3` (2026-12-25).
+Progress as of review `47302e2` (2026-12-25).
 
-M1 can run any time. M8 is in progress: BE-041 is next. M9–M11 don't need it.
+M1 can run any time. M8 is in progress: the real-scenario checks (BE-112, BE-118) are next. M9–M11 don't need it.
 
 ## M1: n8n runs locally ([n8n-io/n8n](https://github.com/n8n-io/n8n))
 
@@ -140,6 +140,9 @@ M1 can run any time. M8 is in progress: BE-041 is next. M9–M11 don't need it.
 | 40 | BE-091 | Make adapter for `DumpParser`, `DUMP_PARSER=make` | BE-038, BE-041 | Adapter | — | 100 | `MockTransport` tests pass; a Make failure gives one fallback item |
 | 41 | BE-112 | Build, test (20 dumps) and export the `parse_dump` scenario with Claude Haiku 5.5 (mostly human steps) | BE-041, BE-091 | Pipeline | — | blueprint JSON + 60 | M8 demo; a wrong key never starts the scenario |
 | 41a | BE-117 | Remove the local n8n container, make targets and runbook | BE-112 | Deletion | — | 250 | `make help` lists no n8n target |
+| 41b | BE-118 | Check the `parse_dump` scenario through the app: demo dump, failure cases, round-trip time (human steps) | BE-112 | — | — | 0 | M8 demo |
+| 41c | BE-119 | Log the kind of parser failure when a dump falls back, never the text | none | — | — | 15 | `caplog` tests pass; a wrong webhook key logs `MakeError status` |
+| 41d | BE-120 | Test that the blueprint's prompt and schema equal the repository files | none | — | — | 30 | Change a word in the prompt file → the suite fails |
 
 ## M9: What now? through the API
 
@@ -205,7 +208,7 @@ M1 can run any time. M8 is in progress: BE-041 is next. M9–M11 don't need it.
 
 ## Blocked
 
-Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, BE-041 can start now, then BE-091, BE-112 and BE-117.
+Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, the 20 test dumps (BE-112) and the app checks (BE-118) need Nacho, then BE-117. BE-119 and BE-120 can start now.
 
 ## Assumptions
 

@@ -262,11 +262,14 @@ Two halves of one loop:
 - [FE-043](../tickets/frontend/FE-043-snooze-popover.md): Snooze an inbox item. Depends on: FE-034, BE-099
 - [FE-044](../tickets/frontend/FE-044-accept-all.md): Accept all. Depends on: FE-034, BE-100 (BE-113 for the hand check)
 
-### M8 Real AI splitting (BE-038 merged; next is BE-041)
+### M8 Real AI splitting (API side merged; the checks against the real scenario are open)
 
-- [BE-091](../tickets/backend/BE-091-make-dump-parser-adapter.md): Make adapter for DumpParser. Depends on: BE-038, BE-041
+- [BE-091](../tickets/archived/backend/BE-091-make-dump-parser-adapter.md): Make adapter for DumpParser. Depends on: BE-038, BE-041
 - [BE-112](../tickets/backend/BE-112-parse-dump-scenario.md): Build, test and export the parse_dump scenario. Depends on: BE-041, BE-091
 - [BE-117](../tickets/backend/BE-117-remove-n8n.md): Remove the local n8n setup. Depends on: BE-112
+- [BE-118](../tickets/backend/BE-118-parse-dump-app-checks.md): Check the parse_dump scenario through the app. Depends on: BE-112
+- [BE-119](../tickets/backend/BE-119-log-parser-failures.md): Log why a dump fell back. Depends on: none
+- [BE-120](../tickets/backend/BE-120-blueprint-matches-prompt-schema.md): Test that the blueprint matches the prompt and schema. Depends on: none
 
 ### M9 What now? through the API
 
