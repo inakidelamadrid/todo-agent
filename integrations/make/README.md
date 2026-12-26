@@ -38,4 +38,4 @@ Make only answers the parsing request. It never connects to or writes to the API
 5. **Failures:** if `stop_reason` is not `end_turn`, or the Claude step errors, answer `502` with an empty body and end the run without an error.
 6. **Settings:** "Keep data confidential" on. Claude is the only connection.
 
-Paste the prompt and schema again whenever either file changes.
+Paste the prompt and schema again whenever either file changes. `api/tests/test_make_schemas.py` fails while the blueprint differs from either file: paste the file into make.com, then export the blueprint again.
