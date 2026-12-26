@@ -7,6 +7,7 @@
 - **Owner:** Ignacio
 - **Depends on:** F-2 Scoped API keys, F-6 Scheduler & notifications (Redis queue); EPIC-009 User login for the debugger playground (5.7)
 - **Split out on 2026-11-22:** the notification policy and outbox → [EPIC-010](EPIC-010-telegram-notification-policy-outbox.md); the playground's route explainer and replay → [EPIC-011](EPIC-011-telegram-debugger-explain-replay.md).
+- **Split out on 2026-12-26:** transcription and OCR (BE-036, BE-037) → [EPIC-013](EPIC-013-app-extensions.md).
 - **Used by:**
   - EPIC-002: expenses;
   - EPIC-003: brain dump, `/now`, focus check-ins;
@@ -194,9 +195,9 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 ## 9. Ticket breakdown
 
-53 tickets (42 backend, 11 frontend) after the split, in build order within each group. Each is one reviewable change. Blocked tickets wait on the dependency named in their Status line. BE-033 needs the F-6 tickets (BE-050, BE-051), listed in `Epics/README.md`. Policy and outbox tickets (BE-024 to BE-032, BE-034, BE-043, FE-003 to FE-007) are in EPIC-010; explain and replay (BE-072 to BE-076, FE-025, FE-026, FE-030) in EPIC-011.
+51 tickets (40 backend, 11 frontend) after the splits, in build order within each group. Each is one reviewable change. Blocked tickets wait on the dependency named in their Status line. BE-033 needs the F-6 tickets (BE-050, BE-051), listed in `Epics/README.md`. Policy and outbox tickets (BE-024 to BE-032, BE-034, BE-043, FE-003 to FE-007) are in EPIC-010; explain and replay (BE-072 to BE-076, FE-025, FE-026, FE-030) in EPIC-011; transcription and OCR (BE-036, BE-037) in EPIC-013.
 
-**Start anywhere here (no dependencies):** BE-004, BE-005, BE-010, BE-018, BE-020, BE-036, FE-002.
+**Start anywhere here (no dependencies):** BE-004, BE-005, BE-010, BE-018, BE-020, FE-002.
 
 ### Inbound: webhook, allowlist, idempotency, router
 
@@ -229,8 +230,6 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 - [BE-035](../tickets/backend/BE-035-media-download-limits.md): Download media with size and type limits. Depends on: BE-019
 - [BE-045](../tickets/backend/BE-045-keep-or-discard-media-prompt.md): Ask "Keep this file?" after media is processed. Depends on: BE-017, BE-023, BE-035
-- [BE-036](../tickets/backend/BE-036-make-response-schemas.md): Strict schemas for the Make transcribe and OCR responses. Depends on: BE-041
-- [BE-037](../tickets/backend/BE-037-make-media-port.md): Transcribe and OCR port, fake and Make adapter. Depends on: BE-036, BE-038
 - [BE-038](../tickets/archived/backend/BE-038-make-webhook-client.md): Make webhook client. Depends on: none
 - [BE-041](../tickets/archived/backend/BE-041-make-blueprints-folder-schemas.md): integrations/make: exported schemas and blueprint folder. Depends on: none
 

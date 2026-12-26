@@ -22,6 +22,7 @@ Epics are feature-level requirements, polished by the human before they become w
 | [EPIC-009: User login with Clerk](EPIC-009-user-login-clerk.md) | in-tickets | Sign-in for the owner with Clerk: sign-in screen in the web app, verified session tokens in the API, API keys kept for machines, owner-only allowlist |
 | [EPIC-010: Telegram notification policy and outbox](EPIC-010-telegram-notification-policy-outbox.md) | in-tickets | Split from EPIC-008: `service.send` with quiet hours, pause, caps, grouping, the outbound queue and worker, 429 back-off, email fallback, notification settings and the status card |
 | [EPIC-011: Telegram debugger: explain and replay](EPIC-011-telegram-debugger-explain-replay.md) | in-tickets | Split from EPIC-008 §5.7: the playground's route explainer and the confirmed *Run for real* replay |
+| [EPIC-013: App Extensions](EPIC-013-app-extensions.md) | in-tickets | Optional abilities behind ports, starting with media to text: transcribing voice notes and reading photos through make.com. Split from EPIC-008 §5.4 |
 
 ## Lifecycle
 
