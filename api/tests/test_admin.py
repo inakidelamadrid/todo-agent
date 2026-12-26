@@ -1,7 +1,5 @@
 """Tests for is_admin (BE-065)."""
 
-import pytest
-
 from app.principal import Machine, User, is_admin
 from app.settings import Settings
 

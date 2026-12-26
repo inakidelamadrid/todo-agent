@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.bills import repository
 from app.bills.domain import MONTH_PATTERN, is_due_in_month
-from app.bills.models import Bill
+from app.bills.models import Bill, Payment
 from app.bills.schemas import (
     BillCreate,
     BillOut,

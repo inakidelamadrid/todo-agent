@@ -1,7 +1,8 @@
 """Table-style tests for the pure claim checks (BE-059)."""
 
-import pytest
 from dataclasses import FrozenInstanceError
+
+import pytest
 
 from app.principal import (
     LEEWAY_SECONDS,

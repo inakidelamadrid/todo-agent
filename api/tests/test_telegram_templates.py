@@ -104,8 +104,8 @@ def test_escaped_braces_are_not_fields() -> None:
 def test_list_templates_covers_every_template_sorted() -> None:
     catalog = list_templates()
     assert [info.name for info in catalog] == sorted(TEMPLATES)
-    assert dict((i.name, i.fields) for i in catalog)["unknown_command"] == ("command",)
-    assert dict((i.name, i.fields) for i in catalog)["help"] == ()
+    assert {i.name: i.fields for i in catalog}["unknown_command"] == ("command",)
+    assert {i.name: i.fields for i in catalog}["help"] == ()
 
 
 def test_every_listed_template_renders_with_its_fields_filled() -> None:

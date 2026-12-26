@@ -8,8 +8,9 @@ Naming: ``webhook.py`` is the FastAPI route; this module is the pure
 decision the epic calls "the router".
 """
 
+from collections.abc import Mapping
 from types import MappingProxyType
-from typing import Literal, Mapping
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 

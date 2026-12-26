@@ -19,23 +19,21 @@ from pydantic import BaseModel, ConfigDict
 DEFAULT_LANG = "en"
 MESSAGE_TEXT_MAX_CHARS = 4096  # Telegram's limit
 
-_HELP_EN = "\n".join(
-    [
-        "<b>What I can do</b>",
-        "",
-        "/now: what to do now",
-        "/inbox: inbox count and link",
-        "/done: finish the current focus task",
-        "/today: today's spending",
-        "/month: this month's spending",
-        "/radar: what's coming up",
-        "/reset: start the weekly reset",
-        "/vault: send the next photo or PDF to the vault",
-        "/undo: undo the last action",
-        "/pause: pause notifications",
-        "/resume: resume notifications",
-        "/help: this list",
-    ]
+_HELP_EN = (
+    "<b>What I can do</b>\n"
+    "\n"
+    "/now: what to do now\n"
+    "/inbox: inbox count and link\n"
+    "/done: finish the current focus task\n"
+    "/today: today's spending\n"
+    "/month: this month's spending\n"
+    "/radar: what's coming up\n"
+    "/reset: start the weekly reset\n"
+    "/vault: send the next photo or PDF to the vault\n"
+    "/undo: undo the last action\n"
+    "/pause: pause notifications\n"
+    "/resume: resume notifications\n"
+    "/help: this list"
 )
 
 TEMPLATES: Mapping[str, Mapping[str, str]] = MappingProxyType(

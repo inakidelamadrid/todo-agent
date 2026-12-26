@@ -13,15 +13,20 @@ from app.settings import Settings, get_settings
 from app.telegram.aiogram_sender import get_sender, unconfigured_sender
 from app.telegram.playground.limits import may_send
 from app.telegram.playground.models import PlaygroundAction
-from app.telegram.sender import OutgoingMessage, RateLimited, SentMessage, TelegramSender
+from app.telegram.sender import (
+    OutgoingMessage,
+    RateLimited,
+    SentMessage,
+    TelegramSender,
+)
 from tests.conftest import KEY_ONE, TELEGRAM_TEST_OWNER_ID, sign_token
 from tests.fakes import recording_sender
-from tests.test_playground_templates import (  # noqa: F401 (fixture)
+from tests.test_playground_templates import (
     ADMIN,
     OTHER_USER_ID,
     _client,
     bearer,
-    clean_actions,
+    clean_actions,  # noqa: F401 - re-exported pytest fixture
 )
 
 URL = "/admin/telegram/test-message"
@@ -44,7 +49,7 @@ def _with_sender(client: TestClient, sender: TelegramSender) -> TestClient:
 def client(
     monkeypatch: pytest.MonkeyPatch,
     migrated_test_db: str,
-    clean_actions: None,
+    clean_actions: None,  # noqa: F811 - fixture name shadows its import
     recorded: Recorded,
 ) -> Iterator[TestClient]:
     monkeypatch.setenv("TELEGRAM_ALLOWED_USER_ID", str(TELEGRAM_TEST_OWNER_ID))
@@ -54,7 +59,9 @@ def client(
 
 @pytest.fixture()
 def off_client(
-    monkeypatch: pytest.MonkeyPatch, migrated_test_db: str, clean_actions: None
+    monkeypatch: pytest.MonkeyPatch,
+    migrated_test_db: str,
+    clean_actions: None,  # noqa: F811 - fixture name shadows its import
 ) -> Iterator[TestClient]:
     yield from _client(monkeypatch, migrated_test_db, playground=False)
 

@@ -131,3 +131,4 @@ When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 - **Never send, post, publish, share, email, message, push, or deploy anything without asking first** and getting an explicit yes.
 - This includes git pushes, PRs, artifacts, messages, and any upload to an external service.
 - Approval covers only that one action; ask again for the next.
+- **"Publish" means commit, push, and open a PR.** Saying it once is explicit approval for all three steps, in that order.

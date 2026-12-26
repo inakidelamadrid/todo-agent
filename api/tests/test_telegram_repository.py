@@ -6,7 +6,7 @@ select-then-insert implementation could not satisfy it.
 """
 
 import asyncio
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -125,14 +125,14 @@ def test_delete_updates_before_removes_only_older_rows(migrated_test_db: str) ->
         await claim_update(session, OWNER_TEXT)
         await claim_update(session, to_inbound(load_update("voice")))
         # Age only the first row beyond the cutoff.
-        old = datetime.now(timezone.utc) - timedelta(days=31)
+        old = datetime.now(UTC) - timedelta(days=31)
         await session.execute(
             update(TelegramUpdate)
             .where(TelegramUpdate.update_id == OWNER_TEXT.update_id)
             .values(received_at=old)
         )
         await session.commit()
-        cutoff = datetime.now(timezone.utc) - timedelta(days=30)
+        cutoff = datetime.now(UTC) - timedelta(days=30)
         return await delete_updates_before(session, cutoff)
 
     deleted = asyncio.run(_with_session(migrated_test_db, scenario))

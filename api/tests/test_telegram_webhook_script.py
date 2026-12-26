@@ -2,6 +2,7 @@
 
 import asyncio
 import datetime
+from typing import ClassVar
 
 import pytest
 from aiogram.types import WebhookInfo
@@ -30,7 +31,7 @@ class _FakeSession:
 class _FakeBot:
     """Records how it was built and called; performs no network I/O."""
 
-    instances: list["_FakeBot"] = []
+    instances: ClassVar[list["_FakeBot"]] = []
 
     def __init__(self, token: str):
         self.token = token

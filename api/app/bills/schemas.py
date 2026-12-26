@@ -4,7 +4,6 @@ Frozen Pydantic models, snake_case internally, camelCase on the wire
 (matching `web/src/features/bills/model/types.ts`).
 """
 
-import re
 from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated

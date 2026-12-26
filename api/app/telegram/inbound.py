@@ -6,8 +6,9 @@ uses. Nothing downstream imports ``aiogram.types`` — routes, allowlist and
 handlers all work with the frozen ``InboundUpdate``.
 """
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Any, Mapping
+from typing import Any
 
 from aiogram.types import Update
 from pydantic import BaseModel, ConfigDict
