@@ -1,9 +1,9 @@
 # BE-121: Separate test database
 
-- **Status:** todo
-- **Priority:** (not set; Nacho decides, see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** (not set; Nacho decides, see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** BE-101
@@ -97,3 +97,4 @@ Then add a task to dev, run `make db-test-reset`, and check that the task is sti
 ## Notes / log
 
 - 2026-12-26: BE-115 and BE-116 name databases `todo_agent_<name>`, so a workspace called `test` would collide with this one. BE-115 should refuse that name when it is built.
+- 2026-12-26: merged in PR #79. Reviewed by Signal in sweep `0b5f20d`.

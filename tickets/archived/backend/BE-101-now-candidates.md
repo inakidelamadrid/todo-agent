@@ -1,9 +1,9 @@
 # BE-101: What now? request and candidate rules
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 9, §5.5 · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 9, §5.5 · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-081
 - **Can run in parallel with:** M4–M7 tickets
@@ -95,3 +95,4 @@ Prints `False True True`.
 - Scoring → BE-102.
 
 ## Notes / log
+- 2026-12-26: merged in PR #81. Reviewed by Signal in sweep `0b5f20d`.

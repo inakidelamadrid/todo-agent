@@ -1,9 +1,9 @@
 # BE-122: Make commands for the test database
 
-- **Status:** todo
-- **Priority:** (not set; Nacho decides, see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** (not set; Nacho decides, see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-121
 - **Can run in parallel with:** BE-101–103
@@ -108,3 +108,4 @@ Restart with `make api-dev db=test DUMP_PARSER=make` and send `call dentist next
 ## Notes / log
 
 - 2026-12-26: Nacho asked for the parser to be off on the test database, with `make` as the opt-in. The setting is `DUMP_PARSER` (`off`, `dev` or `make`); there is no `DEV_DUMP_PARSER`.
+- 2026-12-26: merged in PR #80. Reviewed by Signal in sweep `0b5f20d`.
