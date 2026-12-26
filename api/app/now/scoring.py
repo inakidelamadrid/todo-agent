@@ -79,6 +79,14 @@ def _age(created_at: datetime, today: date) -> float:
     return min(1.0, max(0.0, days / 14))
 
 
+def without_recent_skips(
+    tasks: Sequence[TaskSnapshot], recent_skips: frozenset[UUID]
+) -> tuple[TaskSnapshot, ...]:
+    """Leave recently skipped tasks out, unless that would leave nothing."""
+    fresh = tuple(task for task in tasks if task.id not in recent_skips)
+    return fresh or tuple(tasks)
+
+
 def score(
     task: TaskSnapshot,
     req: NowRequest,

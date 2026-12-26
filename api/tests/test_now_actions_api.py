@@ -114,3 +114,22 @@ def test_actions_require_credentials(db_client: TestClient) -> None:
     assert db_client.post(url, json=body).status_code == 401
     wrong = {"X-API-Key": "wrong"}
     assert db_client.post(url, json=body, headers=wrong).status_code == 401
+
+
+def test_reroll_does_not_bring_an_urgent_task_straight_back(
+    db_client: TestClient,
+) -> None:
+    today = today_in("America/Mexico_City", datetime.now(UTC))
+    urgent = _create_task(
+        db_client, title="Urgent", dueDate=(today + timedelta(days=1)).isoformat()
+    )
+    plain = _create_task(db_client, title="Plain")
+    first = _suggest(db_client)
+    assert first["task"]["id"] == urgent["id"]
+    _act(db_client, first["suggestionId"], "rerolled")
+    second = _suggest(db_client)
+    assert second["task"]["id"] == plain["id"]
+    assert second["alternates"] == []
+    # Once everything has been skipped, suggestions come back rather than none.
+    _act(db_client, second["suggestionId"], "rerolled")
+    assert _suggest(db_client)["task"]["id"] == urgent["id"]
