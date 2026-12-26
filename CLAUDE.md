@@ -5,6 +5,7 @@
 - **Backend:** Python + FastAPI.
 - **Frontend:** React (TypeScript) + shadcn/ui for components, styled with Tailwind CSS. Built and bundled with **Vite**.
 - **Backend tests:** pytest, run in parallel with pytest-xdist (`pytest -n auto`) for speed. Use FastAPI's `TestClient` for endpoint tests, and cover the API-key protection on every protected route.
+- **Test database for manual checks:** `make db-test-create` builds an empty `<dev-db>_test`; `make db-test-reset` rebuilds only that one. `db=test` works on `api-dev`, `api-migrate`, `db-psql` and `db-backup`, and `api-dev db=test` sets `DUMP_PARSER=off` unless you pass another value (BE-121, BE-122). `api-test` keeps its own throwaway databases.
 
 ## Code style: functional programming
 
@@ -84,6 +85,13 @@ Load the `telegram` skill (`.claude/skills/telegram/SKILL.md`) before changing o
 ## Tasks & Inbox (EPIC-003)
 
 Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before changing or reviewing tasks, inbox, parser or make.com code.
+
+## What now? (EPIC-003, M9)
+
+`api/app/now/` holds the pure engine; there is no route or table yet (BE-103 to BE-106).
+
+- `domain.py`: `is_candidate` over a `TaskSnapshot` (awake, fits time and context, do date reached, no open steps). `availableMinutes` is 5, 15, 30 or 60 (60 means "60+"); `XL` never fits. Energy is scored, not filtered.
+- `scoring.py`: `score`, `rank`, `pick` (one plus up to two alternates). Weights are in `WEIGHTS`; no clock or randomness, so callers pass `today`.
 
 ## Naming: `make` and make.com
 
