@@ -4,6 +4,7 @@ Thin layer: validate → parser → repository → schema. Mounted with
 ``dependencies=[Depends(require_principal)]`` in ``app/main.py``.
 """
 
+import logging
 from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
@@ -22,7 +23,7 @@ from app.inbox.accept import (
 )
 from app.inbox.domain import fallback_result, today_in
 from app.inbox.models import InboxItem
-from app.inbox.parser import DumpParser, get_parser
+from app.inbox.parser import DumpParser, ParserNotConfigured, get_parser
 from app.inbox.schemas import (
     DumpIn,
     InboxItemOut,
@@ -41,6 +42,8 @@ Parser = Annotated[DumpParser, Depends(get_parser)]
 inbox_router = APIRouter(prefix="/inbox", tags=["inbox"])
 
 _TIMEZONE = "America/Mexico_City"
+
+logger = logging.getLogger(__name__)
 
 
 def _today() -> datetime:
@@ -74,7 +77,14 @@ async def create_dump(
     today = today_in(_TIMEZONE, _today())
     try:
         result = await parser(data.raw_text, today)
-    except Exception:  # noqa: BLE001 - any parser failure becomes a fallback item
+    except ParserNotConfigured:
+        result = fallback_result(data.raw_text)
+    except Exception as error:  # noqa: BLE001 - any parser failure becomes a fallback item
+        logger.warning(
+            "inbox.parser_failed %s %s",
+            type(error).__name__,
+            getattr(error, "kind", "-"),
+        )
         result = fallback_result(data.raw_text)
 
     dump, items = await repository.save_dump_with_items(session, data, result)

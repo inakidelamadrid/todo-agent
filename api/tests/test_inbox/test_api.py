@@ -1,5 +1,6 @@
 """Integration tests for /inbox routes (BE-095, BE-096)."""
 
+import logging
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -17,6 +18,7 @@ from app.inbox.schemas import (
     TaskContext,
     TaskSize,
 )
+from app.make.client import MakeError
 from app.settings import Settings
 from tests.conftest import KEY_ONE
 
@@ -66,12 +68,16 @@ def _create_dump(client: TestClient, **overrides) -> list[dict]:
 # --------------------------------------------------------------------------
 
 
-def test_create_dump_with_unconfigured_parser_returns_fallback(db_client: TestClient) -> None:
-    items = _create_dump(db_client)
+def test_create_dump_with_unconfigured_parser_returns_fallback(
+    db_client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    with caplog.at_level(logging.WARNING, logger="app.inbox.router"):
+        items = _create_dump(db_client)
     assert len(items) == 1
     assert items[0]["summary"] == DUMP["rawText"]
     assert items[0]["type"] == "task"
     assert items[0]["confidence"] == "low"
+    assert not [record for record in caplog.records if record.name == "app.inbox.router"]
 
 
 def test_create_dump_with_fake_parser_stores_multiple_items(db_client: TestClient, monkeypatch) -> None:
@@ -92,6 +98,41 @@ def test_create_dump_parser_failure_falls_back_to_raw_text(db_client: TestClient
     assert len(items) == 1
     assert items[0]["summary"] == DUMP["rawText"]
     assert items[0]["confidence"] == "low"
+
+
+def test_parser_failure_logs_class_and_kind(
+    db_client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    async def broken_parser(raw_text: str, today: date) -> ParseDumpResult:
+        raise MakeError("parse_dump", "timeout")
+
+    db_client.app.dependency_overrides[get_parser] = lambda: broken_parser
+    with caplog.at_level(logging.WARNING, logger="app.inbox.router"):
+        items = _create_dump(db_client)
+
+    warnings = [record for record in caplog.records if record.name == "app.inbox.router"]
+    assert [record.getMessage() for record in warnings] == [
+        "inbox.parser_failed MakeError timeout"
+    ]
+    assert items[0]["summary"] == DUMP["rawText"]
+    assert items[0]["confidence"] == "low"
+
+
+def test_parser_failure_log_has_no_dump_text(
+    db_client: TestClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    raw_text = "private dump text that must not reach the logs"
+
+    async def broken_parser(raw_text: str, today: date) -> ParseDumpResult:
+        raise RuntimeError(raw_text)
+
+    db_client.app.dependency_overrides[get_parser] = lambda: broken_parser
+    with caplog.at_level(logging.WARNING, logger="app.inbox.router"):
+        _create_dump(db_client, rawText=raw_text)
+
+    assert "inbox.parser_failed RuntimeError -" in caplog.text
+    assert raw_text not in caplog.text
+    assert "Traceback" not in caplog.text
 
 
 def test_create_dump_requires_auth(db_client: TestClient) -> None:
