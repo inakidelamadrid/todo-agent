@@ -151,7 +151,7 @@ M1 was removed again in M8 and its demo no longer runs. M8 is done, and M9 is ne
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
 | 41e | BE-121 | Separate test database: `make db-test-create`, `make db-test-reset` | none | — | — | 60 | `\l` in `make db-psql` lists `todo_agent_test`; a reset leaves dev alone |
-| 41f | BE-122 | `db=test` on `api-dev`, `api-migrate`, `db-psql` and `db-backup` | BE-121 | — | — | 80 | A dump sent with `make api-dev db=test` is not in dev |
+| 41f | BE-122 | `db=test` on `api-dev` (with `DUMP_PARSER=off` by default), `api-migrate`, `db-psql` and `db-backup` | BE-121 | — | — | 80 | A dump sent with `make api-dev db=test` is not in dev |
 | 42 | BE-101 | What now: request schema plus the candidates predicate (pure) | BE-081 | Specification | — | 90 | REPL: an L task isn't a candidate for 15 minutes |
 | 43 | BE-102 | Scoring: urgency, fit, age, momentum, skip penalty → ranked list with factors (pure) | BE-101 | Pipeline | — | 140 | REPL: print the factors for three sample tasks; the due-tomorrow one wins |
 | 44 | BE-103 | Fixed *why* line built from the factors (pure template) | BE-102 | Plain function | — | 60 | REPL: the sample's *why* reads naturally; no "overdue!!!" |

@@ -12,7 +12,7 @@
 
 ## Goal
 
-Add `db=test` to a make command and it uses the test database. Leave it out and the command behaves exactly as it does today.
+Add `db=test` to a make command and it uses the test database. Leave it out and the command behaves exactly as it does today. The test API runs with `DUMP_PARSER=off` unless you ask for another parser.
 
 ## Why this ticket exists
 
@@ -37,7 +37,7 @@ None new.
 
 | Command | With `db=test` |
 |---|---|
-| `make api-dev` | Runs the API on the test database. Same port 8000, so the web app works without changes |
+| `make api-dev` | Runs the API on the test database with `DUMP_PARSER=off`. Same port 8000, so the web app works without changes |
 | `make api-migrate` | Applies migrations to the test database |
 | `make db-psql` | Opens `psql` in the test database |
 | `make db-backup` | Writes `backups/test-<timestamp>.sql` |
@@ -46,17 +46,18 @@ None new.
 `api-test` keeps its own throwaway databases. `db-up`, `db-down`, `db-restart`, `db-status` and `db-logs` manage the container that holds both databases. None of them needs the option.
 
 - **Values:** empty means dev, `test` means test. Anything else stops with an error before the command does anything.
+- **Dump parser:** `make api-dev db=test` sets `DUMP_PARSER=off` for that run, whatever `api/.env` says, so a dump is saved as one item and nothing is sent to make.com. To test the make.com parsing, run `make api-dev db=test DUMP_PARSER=make`; `DUMP_PARSER=dev` works the same way. Without `db=test`, `api/.env` decides, as today.
 - **API and Alembic:** set `POSTGRES_DB` for that one command. It wins over `.env.db`, so no Python changes.
 - **`psql` and `pg_dump`:** they run inside the container, where `POSTGRES_DB` is always the dev name. Pass the test name explicitly.
 - **Missing test database:** stop and say `Run: make db-test-create`.
 - **`db-reset` prompt:** it must say that it deletes the dev and test databases.
 
-`db=test` changes only the database. Telegram, make.com and Clerk settings still come from `api/.env`, so with `DUMP_PARSER=make` a dump on the test database still spends make.com and Claude credits. Say so in the docs.
+Every other setting still comes from `api/.env`: Telegram, Clerk, and the make.com address and key. `DUMP_PARSER=make` needs those last two and spends real make.com and Claude credits. Say so in the docs.
 
 ## Steps
 
 1. The option check.
-2. `api-migrate` and `api-dev`.
+2. `api-migrate` and `api-dev`, with the parser default.
 3. `db-psql` and `db-backup`.
 4. The refusals, the `db-reset` prompt and docs.
 
@@ -67,6 +68,7 @@ Make recipes, checked by hand (see below). `make api-test` must still pass uncha
 ## Acceptance criteria
 
 - [ ] `api-dev`, `api-migrate`, `db-psql` and `db-backup` work with `db=test`, and behave as before without it
+- [ ] `make api-dev db=test` starts with `dump_parser=off` even when `api/.env` says `make`; adding `DUMP_PARSER=make` switches it on
 - [ ] With `db=test`, each of the four prints the database name, never a password
 - [ ] `db=tset` stops with a clear message and touches nothing
 - [ ] `db=test` without a test database says to run `make db-test-create`
@@ -78,7 +80,7 @@ Make recipes, checked by hand (see below). `make api-test` must still pass uncha
 
 ```bash
 make db-test-create
-make api-dev db=test          # terminal 1
+make api-dev db=test          # terminal 1; the startup log says dump_parser=off
 ```
 
 In `/docs`, send `POST /inbox/dumps` with `{"rawText": "buy cat food", "source": "web"}`. Then:
@@ -90,9 +92,11 @@ make db-backup db=test        # backups/test-<timestamp>.sql
 make api-migrate db=tset      # error, nothing runs
 ```
 
+Restart with `make api-dev db=test DUMP_PARSER=make` and send `call dentist next week, also buy cat food`: two items in the inbox. This one uses credits.
+
 ## Review guide
 
-1. Without `db=`, every recipe runs the same command as before.
+1. Without `db=`, every recipe runs the same command as before, and `DUMP_PARSER` is not set.
 2. The option is checked in one place.
 3. `psql` and `pg_dump` get the name explicitly.
 
@@ -102,3 +106,5 @@ make api-migrate db=tset      # error, nothing runs
 - Redis: the API does not use it yet.
 
 ## Notes / log
+
+- 2026-12-26: Nacho asked for the parser to be off on the test database, with `make` as the opt-in. The setting is `DUMP_PARSER` (`off`, `dev` or `make`); there is no `DEV_DUMP_PARSER`.
