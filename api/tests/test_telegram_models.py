@@ -6,7 +6,6 @@ proven against the per-worker migrated database.
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from typing import TypeVar
 
 import pytest
 from sqlalchemy import delete
@@ -15,8 +14,6 @@ from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.settings import Settings
 from app.telegram.models import TelegramUpdate
-
-T = TypeVar("T")
 
 EXPECTED_COLUMNS = {
     "update_id",
@@ -40,7 +37,7 @@ def _clean_telegram_updates(migrated_test_db: str) -> None:
     _run(migrated_test_db, wipe)
 
 
-def _run(database: str, scenario: Callable[[AsyncSession], Awaitable[T]]) -> T:
+def _run[T](database: str, scenario: Callable[[AsyncSession], Awaitable[T]]) -> T:
     async def _with_session() -> T:
         engine = create_async_engine(
             Settings(api_keys="test-suite", postgres_db=database).database_url

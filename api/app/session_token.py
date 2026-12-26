@@ -40,7 +40,6 @@ _JWT_OPTIONS: dict[str, bool] = {
 
 def reject_all(_: str) -> None:
     """Fail-closed default decoder: no token is acceptable without a key."""
-    return None
 
 
 def make_rs256_decoder(public_key_pem: str) -> DecodeToken:

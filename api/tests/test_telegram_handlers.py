@@ -2,7 +2,7 @@
 
 import asyncio
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -44,7 +44,7 @@ def _ctx() -> HandlerContext:
     # Core handlers never touch the session; a Mock keeps the port honest.
     from unittest.mock import Mock
 
-    return HandlerContext(session=Mock(), now=datetime.now(timezone.utc))
+    return HandlerContext(session=Mock(), now=datetime.now(UTC))
 
 
 _UPDATE = InboundUpdate(update_id=1, kind=UpdateKind.COMMAND, command="help")

@@ -6,7 +6,7 @@ both guards: ``require_admin`` (401/403, BE-066) runs before
 401 whether the feature is on or off, so the switch reveals nothing.
 """
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, NoReturn
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -30,7 +30,12 @@ from app.telegram.playground.schemas import (
     TestMessageSent,
 )
 from app.telegram.sender import SendFailed, TelegramNotConfigured, TelegramSender
-from app.telegram.templates import MissingTemplateData, UnknownTemplate, list_templates, render
+from app.telegram.templates import (
+    MissingTemplateData,
+    UnknownTemplate,
+    list_templates,
+    render,
+)
 
 
 def require_playground(
@@ -119,7 +124,7 @@ async def test_message(
 ) -> TestMessageSent:
     """Send ``body.template`` to the allowlisted chat now (BE-079): no queue,
     no policy, like a reply. The recipient comes from settings only."""
-    since = datetime.now(timezone.utc) - timedelta(hours=1)
+    since = datetime.now(UTC) - timedelta(hours=1)
     if not may_send(await count_actions_since(session, "test_message", since)):
         detail = f"Test message limit reached ({TEST_MESSAGES_PER_HOUR} per hour)"
         await _record_and_raise(session, admin, "rejected", HTTPException(429, detail))

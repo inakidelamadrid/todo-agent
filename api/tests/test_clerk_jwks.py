@@ -4,7 +4,7 @@ The PEM values are the static test-only public half from tests/keys.py —
 the public key is not a secret.
 """
 
-from scripts.clerk_jwks import BEGIN, END, KEY_NAME, check, extract_raw, fix, to_pem
+from scripts.clerk_jwks import BEGIN, KEY_NAME, check, extract_raw, fix, to_pem
 from tests.keys import TEST_PUBLIC_PEM
 
 ONE_LINE = TEST_PUBLIC_PEM.strip().replace("\n", "\\n")

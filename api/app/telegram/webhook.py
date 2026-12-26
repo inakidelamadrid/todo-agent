@@ -7,7 +7,7 @@ Telegram at all.
 """
 
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
@@ -70,7 +70,7 @@ async def receive_update(
     # the same failure forever. Only after a successful claim, so a
     # duplicate delivery never sends a second reply.
     route = routing.route(inbound)
-    ctx = handlers.HandlerContext(session=session, now=datetime.now(timezone.utc))
+    ctx = handlers.HandlerContext(session=session, now=datetime.now(UTC))
     try:
         reply = await handlers.resolve(route.target)(inbound, route, ctx)
         status = "processed"
@@ -81,7 +81,7 @@ async def receive_update(
     if reply is not None and inbound.chat_id is not None:
         try:
             await service.reply(sender, inbound.chat_id, reply)
-        except Exception as error:  # SendFailed, or a render bug
+        except Exception as error:  # noqa: BLE001 - ack instead of retrying forever
             # The type name only: never the chat, the text or the request
             # (a validation error's message would carry the text).
             logger.warning("telegram.reply_failed %s", type(error).__name__)

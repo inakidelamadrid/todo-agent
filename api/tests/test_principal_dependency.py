@@ -4,6 +4,8 @@ Clock, decoder and settings are pinned via dependency_overrides; tokens come
 from tests/fakes.py — no real key pair anywhere.
 """
 
+from typing import Annotated
+
 import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
@@ -38,7 +40,7 @@ def _app(claims_table=None) -> TestClient:
     app = FastAPI()
 
     @app.get("/probe")
-    def probe(principal=Depends(require_principal)):
+    def probe(principal: Annotated[User | Machine, Depends(require_principal)]):
         body = {"kind": type(principal).__name__}
         if isinstance(principal, User):
             body["userId"] = principal.user_id

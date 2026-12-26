@@ -5,9 +5,12 @@ tests/fakes.py. The function reads no header itself: every 401 comes from
 require_principal upstream.
 """
 
+from typing import Annotated
+
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
+from app.principal import User
 from app.security import get_now, require_admin
 from app.session_token import get_token_decoder
 from app.settings import Settings, get_settings
@@ -42,7 +45,7 @@ def _app(**overrides: str) -> TestClient:
     app = FastAPI()
 
     @app.get("/probe")
-    def probe(user=Depends(require_admin)):
+    def probe(user: Annotated[User, Depends(require_admin)]):
         return {"kind": type(user).__name__, "userId": user.user_id}
 
     app.dependency_overrides[get_settings] = lambda: _settings(**overrides)

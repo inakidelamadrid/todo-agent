@@ -4,7 +4,11 @@ from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from app.settings import Settings, get_settings
-from app.telegram.security import DETAIL_INVALID_SECRET, TELEGRAM_SECRET_HEADER, require_telegram_secret
+from app.telegram.security import (
+    DETAIL_INVALID_SECRET,
+    TELEGRAM_SECRET_HEADER,
+    require_telegram_secret,
+)
 
 SECRET = "test-webhook-secret_0123456789"
 PROBE = "/probe"

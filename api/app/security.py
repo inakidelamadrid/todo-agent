@@ -15,11 +15,17 @@ from dataclasses import dataclass
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Security, status
-from fastapi.security import APIKeyHeader, HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 
 from app.principal import ClerkRules, Machine, Principal, User, is_admin
 from app.session_token import DecodeToken, get_token_decoder, verify_session
-from app.settings import Settings, get_settings, parse_admin_user_ids, parse_api_keys, parse_csv
+from app.settings import (
+    Settings,
+    get_settings,
+    parse_admin_user_ids,
+    parse_api_keys,
+    parse_csv,
+)
 
 API_KEY_HEADER_NAME = "X-API-Key"
 

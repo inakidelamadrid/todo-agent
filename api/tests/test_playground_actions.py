@@ -7,9 +7,9 @@ pattern conftest uses for database administration.
 
 import asyncio
 from collections.abc import Awaitable, Callable
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any, TypeVar
+from typing import Any
 from uuid import UUID
 
 import asyncpg
@@ -24,8 +24,6 @@ from app.settings import Settings
 from app.telegram.playground.models import OUTCOMES, TOOLS, PlaygroundAction
 from app.telegram.playground.repository import count_actions_since, record_action
 
-T = TypeVar("T")
-
 _API_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -33,7 +31,7 @@ def _settings(database: str) -> Settings:
     return Settings(api_keys="test-suite", postgres_db=database)
 
 
-def _run(database: str, scenario: Callable[[AsyncSession], Awaitable[T]]) -> T:
+def _run[T](database: str, scenario: Callable[[AsyncSession], Awaitable[T]]) -> T:
     async def _with_session() -> T:
         engine = create_async_engine(_settings(database).database_url)
         try:
@@ -82,7 +80,7 @@ def test_count_actions_since_counts_only_that_tool_outcome_and_window(
         await record_action(session, "user_owner", "test_message", "failed")
         await record_action(session, "user_owner", "explain", "ok")
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         assert await count_actions_since(
             session, "test_message", since=now - timedelta(hours=1)
         ) == 2
