@@ -1,6 +1,6 @@
 # EPIC-003 Phase 1 outline: core loop
 
-> **Make replaces n8n (2026-12-23).** Where this outline says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+> **Make replaces n8n (2026-12-23).** Where this outline says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Its run book is complete, so Make work can start (`CLAUDE.md`, "Make gate").
 
 Proposed breakdown of [EPIC-003: Brain-dump inbox + "What now?"](../Epics/EPIC-003-brain-dump-inbox-what-now.md), Phase 1 only: self-hosted n8n, tasks, dumps + inbox, web Quick add, Inbox triage, What now? (rules engine) and the focus timer. Tickets are written (57 files: BE-080–114, FE-031–052); this outline is their map. Finished tickets move to `tickets/archived/`.
 
@@ -26,14 +26,14 @@ Rules:
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
-| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117 | `call dentist next week, also buy cat food` → two task items in `#inbox` | blocked |
+| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 1 of 5 merged (BE-038, PR #66) |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
-Progress as of review `0d49e72` (2026-12-23).
+Progress as of review `74ed4a3` (2026-12-25).
 
-M1 can run any time. M8 is blocked on the Make run book (see Blocked); M9–M11 don't need it.
+M1 can run any time. M8 is in progress: BE-041 is next. M9–M11 don't need it.
 
 ## M1: n8n runs locally ([n8n-io/n8n](https://github.com/n8n-io/n8n))
 
@@ -205,9 +205,7 @@ M1 can run any time. M8 is blocked on the Make run book (see Blocked); M9–M11 
 
 ## Blocked
 
-- M8 only: every ticket waits for Nacho to complete the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). After that, BE-038 and BE-041 can start, then BE-091, BE-112 and BE-117.
-
-Every other milestone is unblocked.
+Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, BE-041 can start now, then BE-091, BE-112 and BE-117.
 
 ## Assumptions
 

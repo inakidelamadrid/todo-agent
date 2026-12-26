@@ -14,7 +14,7 @@ Work is split by side. Each side has its own folder, numbering and agent workspa
 
 ## Make gate
 
-BE-036, BE-037, BE-038, BE-041, BE-091, BE-112 and BE-117 are blocked until Nacho completes the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Don't start them, whatever their dependencies say. The full rule is in the root `CLAUDE.md`, "Make gate".
+The Make gate was lifted by Nacho on 2026-12-25: Make tickets (BE-036, BE-037, BE-041, BE-091, BE-112, BE-117) can start once their `Depends on:` tickets are merged. Ignore the older "Do not start" notes and `blocked` statuses in them. Details: the root `CLAUDE.md`, "Make gate".
 
 ## Priority
 

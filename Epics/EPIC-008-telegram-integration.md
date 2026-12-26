@@ -1,6 +1,6 @@
 # EPIC-008: Telegram integration (infra)
 
-> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). No Make work starts until its run book is complete (`CLAUDE.md`, "Make gate").
+> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Its run book is complete, so Make work can start (`CLAUDE.md`, "Make gate").
 
 - **Status:** in-tickets
 - **Type:** infrastructure (formalizes foundation **F-7 Telegram channel**)
@@ -225,13 +225,13 @@ A screen for understanding and testing the bot. It explains decisions the code a
 - [BE-023](../tickets/backend/BE-023-inline-buttons-and-callback-verification.md): Inline buttons and verified button taps. Depends on: BE-021, BE-022
 - [BE-033](../tickets/backend/BE-033-working-on-it-edit.md): "Working on it…" then edit: service edit and delete. Depends on: BE-021, BE-050, BE-051
 
-### Media and Make (BE-036, BE-037, BE-038 and BE-041 wait for the run book)
+### Media and Make
 
 - [BE-035](../tickets/backend/BE-035-media-download-limits.md): Download media with size and type limits. Depends on: BE-019
 - [BE-045](../tickets/backend/BE-045-keep-or-discard-media-prompt.md): Ask "Keep this file?" after media is processed. Depends on: BE-017, BE-023, BE-035
 - [BE-036](../tickets/backend/BE-036-make-response-schemas.md): Strict schemas for the Make transcribe and OCR responses. Depends on: BE-041
 - [BE-037](../tickets/backend/BE-037-make-media-port.md): Transcribe and OCR port, fake and Make adapter. Depends on: BE-036, BE-038
-- [BE-038](../tickets/backend/BE-038-make-webhook-client.md): Make webhook client. Depends on: none
+- [BE-038](../tickets/archived/backend/BE-038-make-webhook-client.md): Make webhook client. Depends on: none
 - [BE-041](../tickets/backend/BE-041-make-blueprints-folder-schemas.md): integrations/make: exported schemas and blueprint folder. Depends on: none
 
 ### Ops, observability, security

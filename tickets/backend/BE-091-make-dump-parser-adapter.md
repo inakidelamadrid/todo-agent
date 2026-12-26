@@ -8,7 +8,7 @@
 - **Depends on:** BE-038, BE-041 (BE-090 and BE-113 are merged)
 - **Can run in parallel with:** M9–M11 tickets
 - **Public endpoint?** no
-- **Review size:** ~100 lines, 7 files, ~12 min
+- **Review size:** ~110 lines, 8 files, ~12 min
 
 > **⛔ Do not start this ticket until the run book is complete.**
 > The [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) is the "Run book" section of the plan. Every item must be checked, and its last line must read `Run book status: COMPLETE`.
@@ -54,6 +54,7 @@ def make_dump_parser(http: httpx2.AsyncClient, url: str, key: str) -> DumpParser
 - Body: `{"rawText": "…", "today": "2026-12-23", "timezone": "America/Mexico_City", "languages": ["es", "en"]}`.
 - Timeout 20 s. The 10 s target is end to end; the fallback covers slow runs.
 - A schema failure raises `MakeError` with kind `schema`, `from None`, because Pydantic errors repeat the dump text.
+- **Address port (from review `74ed4a3`):** `_is_make_webhook_url` in `settings.py` accepts `https://hook.us1.make.com:abc/s`, and `post_to_make` then raises `httpx2.InvalidURL`, not `MakeError`. Read `parsed.port` inside the function's existing `try`, so a malformed or out-of-range port is refused at startup.
 - `DumpSource.N8N` in the database stays: removing it needs a migration and gains nothing.
 
 ## Steps
@@ -70,12 +71,14 @@ def make_dump_parser(http: httpx2.AsyncClient, url: str, key: str) -> DumpParser
 - `test_schema_error_has_no_dump_text`
 - `test_make_failure_saves_a_fallback_item` (through `POST /inbox/dumps`)
 - `test_startup_names_missing_settings`
+- `test_malformed_port_is_rejected`: ports `abc` and `99999`, in `api/tests/test_make_client.py`
 - BE-041's staleness test covers the new schema file.
 
 ## Acceptance criteria
 
 - [ ] `make make-schemas` produces no diff after the change
 - [ ] Any Make failure becomes one fallback item, never a 500
+- [ ] A `MAKE_PARSE_DUMP_URL` with a malformed port is refused at startup, without showing the address
 - [ ] `DUMP_PARSER=off` still works with no Make settings
 - [ ] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
@@ -105,3 +108,4 @@ Things that should *not* be in the diff: blueprint JSON (BE-112); removing the n
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
+- 2026-12-25: added the address port check, found in review `74ed4a3`.

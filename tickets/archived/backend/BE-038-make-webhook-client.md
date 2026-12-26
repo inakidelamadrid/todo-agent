@@ -1,8 +1,8 @@
 # BE-038: Make webhook client
 
-- **Status:** review
+- **Status:** done
 - **Workspace:** backend
-- **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.4, §7
+- **Epic:** [EPIC-008: Telegram integration](../../../Epics/EPIC-008-telegram-integration.md) §5.4, §7
 - **Assigned agent / harness / model:** pi / kimi-k3.1-pro:cloud
 - **Depends on:** none (merged work only)
 - **Can run in parallel with:** BE-041
@@ -101,11 +101,11 @@ async def post_to_make(
 
 ## Acceptance criteria
 
-- [ ] Only `https` addresses under `.make.com` are accepted
+- [x] Only `https` addresses under `.make.com` are accepted
 - [ ] All failures surface as `MakeError`
-- [ ] The address, the key and the content never appear in logs or errors
-- [ ] The app still starts with neither setting present
-- [ ] Tests pass (`make api-test`)
+- [x] The address, the key and the content never appear in logs or errors
+- [x] The app still starts with neither setting present
+- [x] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
@@ -138,3 +138,4 @@ The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
 - 2026-12-25: implemented the settings, client and shared lifespan client. `make api-test`: 544 passed.
+- 2026-12-25: merged in PR #66 and reviewed by Signal (`reviews/2026-12-25-74ed4a3.md`). Two boxes stay open: a malformed port in the address raises `InvalidURL` instead of `MakeError`, and the diff is over the review size.
