@@ -15,9 +15,13 @@ from app.inbox.schemas import ParseDumpResult
 DumpParser = Callable[[str, date], Awaitable[ParseDumpResult]]
 
 
+class ParserNotConfigured(RuntimeError):
+    """The expected fallback when DUMP_PARSER=off."""
+
+
 async def unconfigured_parser(raw_text: str, today: date) -> ParseDumpResult:
     """Default adapter: refuses to parse, forcing a fallback item."""
-    raise RuntimeError("No dump parser is configured")
+    raise ParserNotConfigured("No dump parser is configured")
 
 
 def get_parser(request: Request) -> DumpParser:

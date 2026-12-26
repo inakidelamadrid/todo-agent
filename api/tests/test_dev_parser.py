@@ -2,6 +2,7 @@
 
 import asyncio
 from datetime import date
+from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
@@ -61,6 +62,8 @@ def test_remember_with_iso_date_becomes_reminder() -> None:
 
 
 def test_lifespan_selects_dev_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    info = Mock()
+    monkeypatch.setattr("app.main.logger.info", info)
     monkeypatch.setenv("APP_ENV", "development")
     monkeypatch.setenv("DUMP_PARSER", "dev")
     get_settings.cache_clear()
@@ -70,6 +73,9 @@ def test_lifespan_selects_dev_parser(monkeypatch: pytest.MonkeyPatch) -> None:
                 client.app.state.dump_parser("one, also two", TODAY)
             ).items
         assert [item.summary for item in items] == ["one", "two"]
+        info.assert_called_once_with(
+            "app.starting app_env=%s dump_parser=%s", "development", "dev"
+        )
     finally:
         get_settings.cache_clear()
 

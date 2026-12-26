@@ -8,6 +8,7 @@ Protected by default: every non-public router must be mounted with
 session token or a machine with an API key).
 """
 
+import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from typing import Any
@@ -29,12 +30,19 @@ from app.telegram.aiogram_sender import open_sender
 from app.telegram.playground.router import playground_router
 from app.telegram.webhook import telegram_webhook_router
 
+logger = logging.getLogger("uvicorn.error")
+
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Create the DB engine, Make client and Telegram sender once; close them
     on shutdown. Lazy: no connection is opened until a route needs one."""
     settings = get_settings()
+    logger.info(
+        "app.starting app_env=%s dump_parser=%s",
+        settings.app_env,
+        settings.dump_parser,
+    )
     engine = build_engine(settings)
     app.state.db_engine = engine
     try:
