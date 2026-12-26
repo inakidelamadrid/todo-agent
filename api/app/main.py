@@ -22,6 +22,7 @@ from app.inbox.parser import unconfigured_parser
 from app.inbox.parsers.make import make_dump_parser
 from app.inbox.router import inbox_router
 from app.make.client import make_http_client
+from app.now.router import now_router
 from app.routes import me, public
 from app.security import API_KEY_HEADER_NAME, require_principal, require_user
 from app.settings import clerk_enabled, get_settings
@@ -127,6 +128,7 @@ def create_app() -> FastAPI:
     app.include_router(bills_router, dependencies=[Depends(require_principal)])
     app.include_router(payments_router, dependencies=[Depends(require_principal)])
     app.include_router(tasks_router, dependencies=[Depends(require_principal)])
+    app.include_router(now_router, dependencies=[Depends(require_principal)])
     app.include_router(inbox_router, dependencies=[Depends(require_principal)])
     # A person, not a script: machines get 403 here (BE-064).
     app.include_router(me.router, dependencies=[Depends(require_user)])

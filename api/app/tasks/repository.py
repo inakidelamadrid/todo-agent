@@ -39,6 +39,35 @@ async def list_tasks(
     return list(result.scalars().all())
 
 
+async def list_open_tasks(session: AsyncSession) -> list[Task]:
+    """Every active or snoozed task, including subtasks, for What now?."""
+    statement = select(Task).where(
+        Task.status.in_((TaskStatus.ACTIVE.value, TaskStatus.SNOOZED.value))
+    )
+    return list((await session.scalars(statement)).all())
+
+
+async def open_child_parent_ids(session: AsyncSession) -> frozenset[UUID]:
+    statement = (
+        select(Task.parent_id)
+        .where(
+            Task.parent_id.is_not(None),
+            Task.status.in_((TaskStatus.ACTIVE.value, TaskStatus.SNOOZED.value)),
+        )
+        .distinct()
+    )
+    return frozenset((await session.scalars(statement)).all())
+
+
+async def started_parent_ids(session: AsyncSession) -> frozenset[UUID]:
+    statement = (
+        select(Task.parent_id)
+        .where(Task.parent_id.is_not(None), Task.status == TaskStatus.DONE.value)
+        .distinct()
+    )
+    return frozenset((await session.scalars(statement)).all())
+
+
 async def get_task(session: AsyncSession, task_id: UUID) -> Task | None:
     return await session.get(Task, task_id)
 
