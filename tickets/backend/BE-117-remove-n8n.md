@@ -1,6 +1,6 @@
 # BE-117: Remove the local n8n setup
 
-- **Status:** blocked (Make run book not complete)
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -9,10 +9,6 @@
 - **Can run in parallel with:** M9–M11 tickets
 - **Public endpoint?** no
 - **Review size:** ~250 lines, almost all deletions, ~8 min
-
-> **⛔ Do not start this ticket until the run book is complete.**
-> The [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) is the "Run book" section of the plan. Every item must be checked, and its last line must read `Run book status: COMPLETE`.
-> Only Nacho checks items off or changes that line. If you can't open the run book, or can't see the boxes, treat it as unchecked: stop and ask Nacho. The full rule is in the root `CLAUDE.md`, "Make gate".
 
 ## Goal
 
@@ -85,3 +81,4 @@ Things that should *not* be in the diff: a migration; changes to the inbox.
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: new ticket, written with the switch to Make. Priority 3 is the default, for Nacho to change.
+- 2026-12-25: deleted the setup and removed the local container and image; Nacho approved deleting the `todo-agent_n8n_data` volume, and it was removed. `docker compose config`, `make db-up` and 558 API tests pass. The search also shows one completed manual validation in `manual-validations/`, left as history.
