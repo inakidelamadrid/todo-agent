@@ -60,6 +60,7 @@ One model, shared by frontend and backend. Change both sides together.
   - `GET`/`PATCH`/`DELETE /bills/{id}`
   - `PUT`/`DELETE /bills/{id}/payments/{period}`: mark paid as an idempotent upsert, and undo
   - `GET /payments?month=YYYY-MM`
+  - `POST /now` and `POST /now/{suggestionId}/action` (see What now?)
 
 ## Backend: secure first
 
@@ -88,10 +89,14 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 
 ## What now? (EPIC-003, M9)
 
-`api/app/now/` holds the pure engine; there is no route or table yet (BE-103 to BE-106).
+`api/app/now/` holds the pure engine, the `suggestions` table and the routes (BE-101 to BE-106).
 
 - `domain.py`: `is_candidate` over a `TaskSnapshot` (awake, fits time and context, do date reached, no open steps). `availableMinutes` is 5, 15, 30 or 60 (60 means "60+"); `XL` never fits. Energy is scored, not filtered.
 - `scoring.py`: `score`, `rank`, `pick` (one plus up to two alternates). Weights are in `WEIGHTS`; no clock or randomness, so callers pass `today`.
+- `why.py`: `why_line`, a fixed template of at most three calm phrases (BE-103).
+- `models.py`, `repository.py`: one `suggestions` row per main pick, with its score factors; deleting a task deletes them (BE-104).
+- `router.py`: `POST /now` returns one task, its why and up to two alternates, or `task: null`; a body is required, `{}` is enough (BE-105). `POST /now/{suggestionId}/action` records `started`, `rerolled` or `not-today` once (`409` after that); `not-today` snoozes to tomorrow, Mexico City (BE-106).
+- A reroll or not-today within 6 hours only lowers the score; it does not exclude the task.
 
 ## Naming: `make` and make.com
 

@@ -1,9 +1,9 @@
 # BE-103: The "why" line for a suggestion
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 10, §5.5, §6 · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 10, §5.5, §6 · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-102
 - **Can run in parallel with:** BE-104
@@ -82,3 +82,4 @@ Extend BE-102's `--demo` to print the why line under each sample, and read them 
 - AI-written *why* → deferred.
 
 ## Notes / log
+- 2026-12-26: Reviewed in the sweep up to d959129 (PR #84).
