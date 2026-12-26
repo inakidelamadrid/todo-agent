@@ -48,6 +48,7 @@ def _is_make_webhook_url(raw: str) -> bool:
     try:
         parsed = urlsplit(raw)
         hostname = parsed.hostname
+        _ = parsed.port  # Raises for malformed or out-of-range ports.
     except ValueError:
         return False
     return bool(
@@ -73,7 +74,7 @@ class Settings(BaseSettings):
     api_keys: str = ""
     app_version: str = "0.1.0"
     app_env: Literal["development", "production"] = "development"
-    dump_parser: Literal["off", "dev", "n8n"] = "off"
+    dump_parser: Literal["off", "dev", "make"] = "off"
     make_webhook_key: SecretStr = SecretStr("")
     make_parse_dump_url: SecretStr = SecretStr("")
     telegram_playground_enabled: bool = False

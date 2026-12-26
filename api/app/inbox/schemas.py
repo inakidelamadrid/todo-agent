@@ -73,6 +73,17 @@ class DumpIn(_CamelModel):
     context: TaskContext | None = None
 
 
+class ParseDumpRequest(_CamelModel):
+    """Payload sent to Make's parse_dump scenario."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    raw_text: Annotated[str, AfterValidator(_strip), Field(min_length=1, max_length=RAW_TEXT_MAX)]
+    today: date_type
+    timezone: str
+    languages: tuple[str, ...]
+
+
 class TaskEdits(_CamelModel):
     """Optional overrides applied when accepting an inbox item."""
 
@@ -149,7 +160,7 @@ CandidateItem = Annotated[
 
 
 class ParseDumpResult(_CamelModel):
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, extra="forbid")
 
     items: tuple[CandidateItem, ...]
 
