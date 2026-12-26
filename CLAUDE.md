@@ -87,6 +87,13 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 
 - **n8n** is being replaced by Make and removed in BE-117: build nothing new on it.
 
+## Naming: `make` and make.com
+
+- **`make`** is the command-line tool that runs the `Makefile` targets (`make api-test`).
+- **make.com** is the automation app that runs our scenarios. Always write it as "make.com" in new text, never "Make" alone.
+- In new file, skill and workflow names, use `make-com` or `make_com`. Older names (`integrations/make/`, `api/app/make/`, `MAKE_*` settings, `MakeError`) and older documents mean make.com and keep their names until a ticket changes them.
+- Before opening a pull request that touches `integrations/make/`, load the `make-com-security` skill (`.claude/skills/make-com-security/SKILL.md`) and run its check. Every agent does this, whatever its harness.
+
 ## Make gate: lifted
 
 Nacho completed the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) and lifted the gate on 2026-12-25. Make tickets (BE-036, BE-037, BE-041, BE-091, BE-112, BE-117) follow the normal start ritual: check `Depends on:` and start.

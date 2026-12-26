@@ -1,0 +1,30 @@
+name: make.com security
+
+on:
+  pull_request:
+    paths:
+      - "integrations/make/**"
+      - ".claude/skills/make-com-security/**"
+      - ".github/workflows/make-com-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the branch with its history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Test the checker
+        run: python3 .claude/skills/make-com-security/scripts/test_check_make_com.py
+
+      - name: Check for leaked addresses, secrets and personal labels
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: python3 .claude/skills/make-com-security/scripts/check_make_com.py --base "origin/$BASE_REF"

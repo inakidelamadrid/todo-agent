@@ -17,7 +17,7 @@
                 "restore": {
                     "parameters": {
                         "hook": {
-                            "label": "todo-agent-dev-webhook"
+                            "label": "parse-dump-dev-webhook"
                         }
                     }
                 },
@@ -114,7 +114,7 @@
                                 "scoped": "true",
                                 "connection": "anthropic-claude"
                             },
-                            "label": "Ignacio's Anthropic Claude connection"
+                            "label": "anthropic-claude-dev"
                         }
                     }
                 },
