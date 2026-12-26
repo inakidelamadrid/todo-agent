@@ -71,7 +71,7 @@ One model, shared by frontend and backend. Change both sides together.
 ## Authentication (EPIC-009)
 
 - **People** sign in with Clerk (Google, sign-up restricted). The web app sends `Authorization: Bearer <session token>` on every call; `web/src/lib/sessionToken.ts` supplies the token and `web/src/features/auth/` holds the gate, sign-in screen and 401/403 handling.
-- **Machines** (n8n, scripts) send `X-API-Key`. The browser never holds an API key; the Vite dev proxy only forwards `/api/*`.
+- **Machines** (scripts) send `X-API-Key`. The browser never holds an API key; the Vite dev proxy only forwards `/api/*`.
 - **API:** one dependency, `require_principal`, returns `User` or `Machine` (`api/app/principal.py`). A bearer token wins over an API key sent with it. Token checks are pure (`check_claims`); the RS256 signature check is a port with one adapter (`api/app/session_token.py`, PyJWT). Only users in `CLERK_ALLOWED_USER_IDS` pass: non-owner → `403`, anything else invalid → `401`.
 - `GET /me` returns `{ userId, kind: "user", roles }` (`roles` is `["admin"]` when the user is in `ADMIN_USER_IDS`, else `[]`; PR #33) and requires a person (`require_user`).
 - **Config** (all required, the app refuses to start without them): `CLERK_JWT_PUBLIC_KEY`, `CLERK_AUTHORIZED_PARTIES`, `CLERK_ALLOWED_USER_IDS` in `api/.env`; `VITE_CLERK_PUBLISHABLE_KEY` in `web/.env.local`. Optional: `ADMIN_USER_IDS` in `api/.env` (empty means nobody is an admin, PR #33). Setup steps: `RUNBOOK-clerk-setup.md`.
@@ -85,7 +85,6 @@ Load the `telegram` skill (`.claude/skills/telegram/SKILL.md`) before changing o
 
 Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before changing or reviewing tasks, inbox, parser or Make code.
 
-- **n8n** is being replaced by Make and removed in BE-117: build nothing new on it.
 
 ## Naming: `make` and make.com
 
