@@ -6,8 +6,10 @@ import re
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 from app.make.model_schema import to_claude_schema
-from scripts.export_make_schemas import SCHEMA_DIR, render_schemas
+from scripts.export_make_schemas import SCHEMA_DIR, main, render_schemas
 
 BLUEPRINT_DIR = SCHEMA_DIR.parent / "blueprints"
 SECRET = re.compile(
@@ -33,6 +35,21 @@ def _model_schema() -> dict[str, Any]:
 def test_committed_schemas_match_models() -> None:
     for name, expected in render_schemas().items():
         assert (SCHEMA_DIR / name).read_text(encoding="utf-8") == expected
+
+
+def test_check_reports_stale_without_writing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("scripts.export_make_schemas.SCHEMA_DIR", tmp_path)
+    stale = tmp_path / "parse_dump.response.schema.json"
+    stale.write_text("stale", encoding="utf-8")
+
+    assert main(["--check"]) == 1
+    assert stale.read_text(encoding="utf-8") == "stale"
+    assert not (tmp_path / "parse_dump.request.schema.json").exists()
+
+    assert main([]) == 0
+    assert main(["--check"]) == 0
 
 
 def test_model_schema_has_no_unsupported_keywords() -> None:

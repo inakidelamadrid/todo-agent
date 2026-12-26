@@ -80,8 +80,8 @@ api-revision: check-db-running ## Autogenerate an Alembic revision: make api-rev
 api-test: ## Run the API test suite in parallel
 	@cd api && uv run pytest -n auto
 
-make-schemas: ## Regenerate the committed Make JSON Schemas
-	@cd api && uv run python -m scripts.export_make_schemas
+make-schemas: ## Regenerate Make JSON Schemas; check=1 verifies without writing
+	@cd api && uv run python -m scripts.export_make_schemas $(if $(check),--check,)
 
 api-dev: ## Start uvicorn with reload on 127.0.0.1:8000
 	@cd api && uv run uvicorn app.main:app --reload --host 127.0.0.1 --port 8000

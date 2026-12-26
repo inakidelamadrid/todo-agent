@@ -85,7 +85,7 @@ The API still enforces every removed rule when it validates the answer. The prom
 ## How to verify by hand
 
 ```bash
-make make-schemas && git status --short integrations/   # clean
+make make-schemas check=1  # verify without writing
 ```
 
 ## Review guide

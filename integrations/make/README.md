@@ -25,3 +25,4 @@ Make only answers the parsing request. It never connects to or writes to the API
 - Keep reusable prompts in `prompts/`.
 - Never commit API keys, Claude keys, webhook addresses, or an `x-make-apikey` value. The blueprint safety test rejects them.
 - After changing a Pydantic contract, run `make make-schemas` and commit all regenerated schema files. The API test suite fails when they are stale.
+- Run `make make-schemas check=1` to verify the committed files without writing. It exits nonzero and names stale or missing files.

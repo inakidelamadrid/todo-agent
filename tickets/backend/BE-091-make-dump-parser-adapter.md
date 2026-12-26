@@ -81,7 +81,7 @@ def make_dump_parser(http: httpx2.AsyncClient, url: str, key: str) -> DumpParser
 ## How to verify by hand
 
 ```bash
-make make-schemas && git status --short integrations/   # clean
+make make-schemas check=1  # verify without writing
 cd api && uv run pytest -k make_dump_parser -v
 ```
 
