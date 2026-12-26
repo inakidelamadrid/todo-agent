@@ -6,7 +6,7 @@
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.5 · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-101
-- **Can run in parallel with:** BE-104
+- **Can run in parallel with:** BE-121, BE-122
 - **Public endpoint?** no
 - **Review size:** ~140 lines, 2 files, ~14 min
 

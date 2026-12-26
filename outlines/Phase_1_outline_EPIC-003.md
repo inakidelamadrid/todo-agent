@@ -27,7 +27,7 @@ Rules:
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
 | 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | ✅ done (PRs #66, #68, #69, #71, #72, #74); accepted by Nacho on 2026-12-26 (BE-118), with the wrong Claude key check not run |
-| 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
+| 9 | What now? through the API | BE-121, BE-122, BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
@@ -146,14 +146,16 @@ M1 was removed again in M8 and its demo no longer runs. M8 is done, and M9 is ne
 
 ## M9: What now? through the API
 
-**Demo:** with a few tasks of different sizes and dates: `POST /now {"energy":"low","availableMinutes":15}` → one task that fits, a *why* like "Due tomorrow, fits your 15 min, low energy is OK", and two alternates. Record `rerolled` → the next call ranks that task lower. `not-today` → the task is snoozed until tomorrow.
+**Demo:** with a few tasks of different sizes and dates: `POST /now {"energy":"low","availableMinutes":15}` → one task that fits, a *why* like "Due tomorrow, fits your 15 min, low energy is OK", and two alternates. Record `rerolled` → the next call ranks that task lower. `not-today` → the task is snoozed until tomorrow. Run it with `make api-dev db=test`, so the demo tasks stay out of the dev database.
 
 | # | ID | Title | Depends on | Pattern | New package | Est. lines | Human check |
 |---|---|---|---|---|---|---|---|
+| 41e | BE-121 | Separate test database: `make db-test-create`, `make db-test-reset` | none | — | — | 60 | `\l` in `make db-psql` lists `todo_agent_test`; a reset leaves dev alone |
+| 41f | BE-122 | `db=test` on `api-dev`, `api-migrate`, `db-psql` and `db-backup` | BE-121 | — | — | 80 | A dump sent with `make api-dev db=test` is not in dev |
 | 42 | BE-101 | What now: request schema plus the candidates predicate (pure) | BE-081 | Specification | — | 90 | REPL: an L task isn't a candidate for 15 minutes |
 | 43 | BE-102 | Scoring: urgency, fit, age, momentum, skip penalty → ranked list with factors (pure) | BE-101 | Pipeline | — | 140 | REPL: print the factors for three sample tasks; the due-tomorrow one wins |
 | 44 | BE-103 | Fixed *why* line built from the factors (pure template) | BE-102 | Plain function | — | 60 | REPL: the sample's *why* reads naturally; no "overdue!!!" |
-| 45 | BE-104 | `suggestions` table, migration and repository (record, recent skips) | BE-082 | Repository | — | 110 | `make api-migrate`; named repository tests |
+| 45 | BE-104 | `suggestions` table, migration and repository (record, recent skips) | BE-082, BE-101, BE-102 | Repository | — | 110 | `make api-migrate`; named repository tests |
 | 46 | BE-105 | `POST /now` → `{task, why, alternates[], suggestionId}` | BE-085, BE-093, BE-103, BE-104 | Pipeline | — | 110 | `/docs` call from the demo; no candidates → `200` with `task: null` |
 | 47 | BE-106 | `POST /now/{suggestionId}/action` (started, rerolled, not-today → snooze until tomorrow) | BE-088, BE-105 | Thin controller | — | 90 | M9 demo |
 

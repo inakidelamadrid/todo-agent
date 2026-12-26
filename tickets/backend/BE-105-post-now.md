@@ -20,7 +20,9 @@ Joins the pure engine (BE-101–103) to the data. The pipeline stays visible in 
 
 ## Read first
 
-- `api/app/now/domain.py`, `scoring.py`, `why.py`, `repository.py`; `api/app/clock.py`.
+- `api/app/now/domain.py`, `scoring.py`, `why.py`, `repository.py`.
+- `api/app/inbox/domain.py` (`today_in`) and `api/app/inbox/router.py` (`_TIMEZONE`, `_today`): how the inbox gets today's date in Mexico City.
+- `api/app/tasks/repository.py`: `list_tasks` without a parent returns top-level tasks only, so it can't feed this route.
 
 ## Design
 
@@ -32,7 +34,7 @@ None new.
 
 ## Details
 
-**Files:** `api/app/tasks/repository.py` (changed: `open_child_parent_ids(session)`, `started_parent_ids(session)`), `api/app/now/router.py` (new), `api/app/main.py` (changed: mount with `require_principal`), `api/tests/test_now_api.py` (new).
+**Files:** `api/app/tasks/repository.py` (changed: `list_open_tasks(session)`, `open_child_parent_ids(session)`, `started_parent_ids(session)`), `api/app/now/router.py` (new), `api/app/main.py` (changed: mount with `require_principal`), `api/tests/test_now_api.py` (new).
 
 Request: `{"energy":"low","availableMinutes":15,"context":null}` (all optional).
 
@@ -45,7 +47,8 @@ Response `200`:
 
 No candidates → `200 {"suggestionId":null,"task":null,"why":null,"alternates":[]}` (the UI shows the kind reset, epic story 12).
 
-- `today = today_in(APP_TZ, utc_now())`; `recent_skips = recent_skipped_task_ids(now - 6h)`.
+- `list_open_tasks` returns every `active` or `snoozed` task at any level, steps included. `is_candidate` then drops the ones still asleep and the parents with open steps.
+- `now = datetime.now(UTC)`; `today = today_in("America/Mexico_City", now)`; `recent_skips = recent_skipped_task_ids(session, now - 6h)`.
 - Only the main pick is recorded; alternates get a suggestion row when the UI shows them (the UI calls `POST /now` again after a reroll, excluding nothing extra because the reroll is now a recent skip).
 - `422` on invalid values; `401` without credentials.
 - Target: < 1 s with 500 tasks (one query for tasks, two small queries for parent sets).
@@ -60,6 +63,7 @@ No candidates → `200 {"suggestionId":null,"task":null,"why":null,"alternates":
 
 - `test_now_returns_due_tomorrow_task_with_why`
 - `test_now_respects_available_minutes`
+- `test_now_can_suggest_a_step_of_a_larger_task`
 - `test_now_no_candidates_returns_nulls`
 - `test_now_records_suggestion_with_factors`
 - `test_now_skipped_task_ranks_lower_after_reroll`
@@ -74,7 +78,7 @@ No candidates → `200 {"suggestionId":null,"task":null,"why":null,"alternates":
 
 ## How to verify by hand
 
-Create three tasks in `/docs` (due tomorrow S low; M high no date; L), then `POST /now {"energy":"low","availableMinutes":15}` → the due-tomorrow one with a sensible why; the L task never appears.
+With `make api-dev db=test` (BE-122), create three tasks in `/docs` (due tomorrow S low; M high no date; L), then `POST /now {"energy":"low","availableMinutes":15}` → the due-tomorrow one with a sensible why; the L task never appears.
 
 ## Review guide
 
@@ -86,3 +90,5 @@ Create three tasks in `/docs` (due tomorrow S low; M high no date; L), then `POS
 - Recording actions → BE-106.
 
 ## Notes / log
+
+- 2026-12-26: Corrected before starting. `list_tasks` leaves out steps, so the route gets its own query. `api/app/clock.py` does not exist; `today_in` is in `api/app/inbox/domain.py`.

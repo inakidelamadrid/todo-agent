@@ -273,10 +273,12 @@ Two halves of one loop:
 
 ### M9 What now? through the API
 
+- [BE-121](../tickets/backend/BE-121-test-database.md): Separate test database. Depends on: none
+- [BE-122](../tickets/backend/BE-122-make-commands-test-db.md): Make commands for the test database. Depends on: BE-121
 - [BE-101](../tickets/backend/BE-101-now-candidates.md): What now? request and candidate rules. Depends on: BE-081
 - [BE-102](../tickets/backend/BE-102-now-scoring.md): What now? scoring and ranking. Depends on: BE-101
 - [BE-103](../tickets/backend/BE-103-now-why-line.md): The "why" line for a suggestion. Depends on: BE-102
-- [BE-104](../tickets/backend/BE-104-suggestions-table-repository.md): suggestions table and repository. Depends on: BE-082
+- [BE-104](../tickets/backend/BE-104-suggestions-table-repository.md): suggestions table and repository. Depends on: BE-082, BE-101, BE-102
 - [BE-105](../tickets/backend/BE-105-post-now.md): POST /now. Depends on: BE-085, BE-093, BE-103, BE-104
 - [BE-106](../tickets/backend/BE-106-now-actions.md): POST /now/{suggestionId}/action. Depends on: BE-088, BE-105
 

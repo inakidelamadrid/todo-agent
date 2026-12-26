@@ -32,7 +32,7 @@ None new.
 
 ## Details
 
-**Files:** `api/app/now/schemas.py` (changed: `SuggestionAction`, `ActionIn`), `api/app/now/router.py` (changed), `api/tests/test_now_actions_api.py` (new).
+**Files:** `api/app/now/schemas.py` (changed: `ActionIn`; `SuggestionAction` exists since BE-104), `api/app/now/router.py` (changed), `api/tests/test_now_actions_api.py` (new).
 
 | Request | Response |
 |---|---|
@@ -40,10 +40,15 @@ None new.
 | `{"action":"rerolled"}` | `200` (task unchanged) |
 | `{"action":"not-today"}` | `200`; task `snoozed` until tomorrow (Mexico City date) |
 | action already recorded | `409 {"detail":"This suggestion already has an answer"}` |
+| `not-today` when the task is already done or dropped | `409 {"detail":"Can't snooze a task that is done"}`; no action is recorded |
 | unknown id | `404` |
 | no / wrong credentials | `401` |
 
 "Without penalty": not-today doesn't touch the task's score beyond being snoozed (the skip penalty only matters if it comes back today, which it can't).
+
+## Assumptions
+
+- (assumed, 2026-12-26) The epic doesn't cover Not today on a finished task. `409` matches what `POST /tasks/{id}/snooze` already does (BE-088).
 
 ## Steps
 
@@ -56,6 +61,7 @@ None new.
 - `test_rerolled_makes_task_a_recent_skip`
 - `test_not_today_snoozes_until_tomorrow`
 - `test_second_action_409`
+- `test_not_today_on_finished_task_409_and_records_nothing`
 - `test_actions_require_credentials`
 
 ## Acceptance criteria
@@ -66,7 +72,7 @@ None new.
 
 ## How to verify by hand
 
-M9 demo in `/docs`: `POST /now` → take `suggestionId` → `rerolled` → `POST /now` again gives a different task; `not-today` on that one → `GET /tasks/{id}` shows `snoozed` with tomorrow's date.
+M9 demo in `/docs`, with `make api-dev db=test` (BE-122): `POST /now` → take `suggestionId` → `rerolled` → `POST /now` again gives a different task; `not-today` on that one → `GET /tasks/{id}` shows `snoozed` with tomorrow's date.
 
 ## Review guide
 
@@ -77,3 +83,5 @@ M9 demo in `/docs`: `POST /now` → take `suggestionId` → `rerolled` → `POST
 - Focus sessions → BE-107/108.
 
 ## Notes / log
+
+- 2026-12-26: Corrected before starting. `SuggestionAction` moved to BE-104, and the finished-task case is defined.
