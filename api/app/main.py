@@ -19,6 +19,7 @@ from app.db import build_engine, dispose_engine
 from app.inbox.dev_parser import dev_split_parser
 from app.inbox.parser import unconfigured_parser
 from app.inbox.router import inbox_router
+from app.make.client import make_http_client
 from app.routes import me, public
 from app.security import API_KEY_HEADER_NAME, require_principal, require_user
 from app.settings import clerk_enabled, get_settings
@@ -30,8 +31,8 @@ from app.telegram.webhook import telegram_webhook_router
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Create the DB engine and the Telegram sender once; close both on
-    shutdown. Lazy: no connection is opened until a route needs one."""
+    """Create the DB engine, Make client and Telegram sender once; close them
+    on shutdown. Lazy: no connection is opened until a route needs one."""
     settings = get_settings()
     engine = build_engine(settings)
     app.state.db_engine = engine
@@ -40,9 +41,11 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
         dev_split_parser() if settings.dump_parser == "dev" else unconfigured_parser
     )
     try:
-        async with open_sender(settings.telegram_bot_token.get_secret_value()) as sender:
-            app.state.telegram_sender = sender
-            yield
+        async with make_http_client() as make_http:
+            app.state.make_http = make_http
+            async with open_sender(settings.telegram_bot_token.get_secret_value()) as sender:
+                app.state.telegram_sender = sender
+                yield
     finally:
         await dispose_engine(engine)
 
