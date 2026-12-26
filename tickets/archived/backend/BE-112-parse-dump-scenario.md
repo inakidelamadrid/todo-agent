@@ -1,9 +1,9 @@
 # BE-112: Build, test and export the parse_dump scenario
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend (mostly human steps in Make)
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2, §9 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2, §9 · Milestone M8 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-041, BE-091
 - **Can run in parallel with:** M9–M11 tickets
@@ -79,7 +79,7 @@ The n8n version of this ticket asked for a `sourceSpan` field. `ParseDumpResult`
 ## Acceptance criteria
 
 - [ ] With `DUMP_PARSER=make`, the demo dump produces two tasks and one expense, dates in Mexico City
-- [ ] All 20 test dumps pass the API's validation, and the result is in the Notes
+- [x] All 20 test dumps pass the API's validation, and the result is in the Notes
 - [ ] A request with a wrong key never starts the scenario, and the API stores a fallback item
 - [ ] A wrong Claude key gives one fallback item, and the scenario is still on afterwards
 - [ ] Switching the scenario off gives one fallback item
@@ -119,3 +119,4 @@ The agent adds progress notes, decisions and open questions here.
 - 2026-12-25: blueprint exported and checked (no keys or addresses, secret test passes). Nacho confirmed the run history shows no dump text. Flow diagram: `integrations/make/scenario_flow.png`. Test scripts in `integrations/make/e2e/` (20 dumps, wrong key), tried against a local mock only; Nacho runs them later.
 - 2026-12-25: merged in PR #69 and reviewed by Signal (`reviews/2026-12-25-47302e2.md`). Stays in `review` until the 20 dumps and the wrong-key script have run against the real scenario. The app-level checks moved to BE-118.
 - **For the reviewer (Signal), done as BE-118:** create a ticket for the app-level checks deferred from BE-112: the demo dump through the web app with `DUMP_PARSER=make`; a wrong Claude key gives one fallback item and the scenario stays on; the scenario switched off gives one fallback item; a wrong webhook key stores a fallback item; a three-item round trip under 10 s.
+- 2026-12-25: Signal ran both scripts against the real `parse_dump_dev`, at Nacho's request. 20 dumps: valid 20/20, as expected 20/20, slowest 3.6 s, and the three-item demo dump took 3.0 s (webhook round trip, not through the app). Wrong key: refused with 401. make.com shows exactly 20 new runs, all successful, so the wrong key started none. Status set to `done`; the open boxes above are BE-118's checks.

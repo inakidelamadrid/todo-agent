@@ -1,9 +1,9 @@
 # BE-119: Log why a dump fell back
 
-- **Status:** todo
-- **Priority:** (for Nacho to set; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** (for Nacho to set; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** none (BE-091 is merged)
 - **Can run in parallel with:** BE-112, BE-118, BE-120
@@ -98,3 +98,4 @@ Things that should *not* be in the diff: retries; a logging configuration; chang
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-25: written by Signal in review `47302e2`, at Nacho's request.
+- 2026-12-25: merged in PR #72. Reviewed by Signal in sweep `2b4c626`. The PR also adds one startup line, `app.starting app_env=… dump_parser=…`, which this ticket did not ask for.

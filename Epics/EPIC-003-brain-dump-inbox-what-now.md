@@ -203,72 +203,72 @@ Two halves of one loop:
 
 ### M1 n8n runs locally
 
-- [BE-109](../tickets/backend/BE-109-n8n-compose-service.md): Self-hosted n8n service in docker-compose. Depends on: none
-- [BE-110](../tickets/backend/BE-110-n8n-make-targets.md): Make targets to start, stop and check n8n. Depends on: BE-109
-- [BE-111](../tickets/backend/BE-111-n8n-runbook.md): RUNBOOK-n8n-setup.md. Depends on: BE-110
+- [BE-109](../tickets/archived/backend/BE-109-n8n-compose-service.md): Self-hosted n8n service in docker-compose. Depends on: none
+- [BE-110](../tickets/archived/backend/BE-110-n8n-make-targets.md): Make targets to start, stop and check n8n. Depends on: BE-109
+- [BE-111](../tickets/archived/backend/BE-111-n8n-runbook.md): RUNBOOK-n8n-setup.md. Depends on: BE-110
 
 ### M2 Tasks through the API
 
-- [BE-080](../tickets/backend/BE-080-task-schemas.md): Task schemas. Depends on: none
-- [BE-081](../tickets/backend/BE-081-task-status-rules.md): Task status state machine and size rules. Depends on: BE-080
-- [BE-082](../tickets/backend/BE-082-tasks-table-migration.md): tasks table and migration. Depends on: BE-080
-- [BE-083](../tickets/backend/BE-083-task-repository-read.md): Task repository: list and get. Depends on: BE-082
-- [BE-084](../tickets/backend/BE-084-task-repository-write.md): Task repository: create, update, delete. Depends on: BE-083
-- [BE-085](../tickets/backend/BE-085-get-tasks-routes.md): GET /tasks and GET /tasks/{id}. Depends on: BE-084
-- [BE-086](../tickets/backend/BE-086-post-tasks-route.md): POST /tasks. Depends on: BE-085
-- [BE-087](../tickets/backend/BE-087-patch-delete-task-routes.md): PATCH and DELETE /tasks/{id}. Depends on: BE-086
-- [BE-088](../tickets/backend/BE-088-task-status-actions.md): Task status actions: complete, snooze, drop, reopen. Depends on: BE-081, BE-087
+- [BE-080](../tickets/archived/backend/BE-080-task-schemas.md): Task schemas. Depends on: none
+- [BE-081](../tickets/archived/backend/BE-081-task-status-rules.md): Task status state machine and size rules. Depends on: BE-080
+- [BE-082](../tickets/archived/backend/BE-082-tasks-table-migration.md): tasks table and migration. Depends on: BE-080
+- [BE-083](../tickets/archived/backend/BE-083-task-repository-read.md): Task repository: list and get. Depends on: BE-082
+- [BE-084](../tickets/archived/backend/BE-084-task-repository-write.md): Task repository: create, update, delete. Depends on: BE-083
+- [BE-085](../tickets/archived/backend/BE-085-get-tasks-routes.md): GET /tasks and GET /tasks/{id}. Depends on: BE-084
+- [BE-086](../tickets/archived/backend/BE-086-post-tasks-route.md): POST /tasks. Depends on: BE-085
+- [BE-087](../tickets/archived/backend/BE-087-patch-delete-task-routes.md): PATCH and DELETE /tasks/{id}. Depends on: BE-086
+- [BE-088](../tickets/archived/backend/BE-088-task-status-actions.md): Task status actions: complete, snooze, drop, reopen. Depends on: BE-081, BE-087
 
 ### M3 Tasks in the browser
 
-- [FE-040](../tickets/frontend/FE-040-screen-registry.md): Data-driven screen registry (refactor, no behaviour change). Depends on: none
-- [FE-031](../tickets/frontend/FE-031-task-types-model.md): Task types and pure model. Depends on: BE-080
-- [FE-032](../tickets/frontend/FE-032-tasks-api-client.md): Tasks API client. Depends on: FE-031, BE-088
-- [FE-051](../tickets/frontend/FE-051-task-list.md): Task list (presentational). Depends on: FE-031, FE-040
-- [FE-052](../tickets/frontend/FE-052-wire-task-list.md): Wire the task list and the Tasks screen. Depends on: FE-032, FE-040, FE-051
+- [FE-040](../tickets/archived/frontend/FE-040-screen-registry.md): Data-driven screen registry (refactor, no behaviour change). Depends on: none
+- [FE-031](../tickets/archived/frontend/FE-031-task-types-model.md): Task types and pure model. Depends on: BE-080
+- [FE-032](../tickets/archived/frontend/FE-032-tasks-api-client.md): Tasks API client. Depends on: FE-031, BE-088
+- [FE-051](../tickets/archived/frontend/FE-051-task-list.md): Task list (presentational). Depends on: FE-031, FE-040
+- [FE-052](../tickets/archived/frontend/FE-052-wire-task-list.md): Wire the task list and the Tasks screen. Depends on: FE-032, FE-040, FE-051
 
 ### M4 Brain dump through the API
 
-- [BE-089](../tickets/backend/BE-089-inbox-schemas.md): Inbox schemas: dumps and candidate items. Depends on: BE-080
-- [BE-090](../tickets/backend/BE-090-dump-parser-port.md): DumpParser port, strict result schema and fake. Depends on: BE-089
-- [BE-092](../tickets/backend/BE-092-dumps-inbox-tables.md): dumps and inbox_items tables. Depends on: BE-089
-- [BE-093](../tickets/backend/BE-093-parse-mapping-clock.md): Map parser output to inbox drafts, and today in Mexico City. Depends on: BE-090
-- [BE-094](../tickets/backend/BE-094-inbox-repository.md): Inbox repository: save a dump, list new items, get one. Depends on: BE-092, BE-093
-- [BE-095](../tickets/backend/BE-095-post-inbox-dumps.md): POST /inbox/dumps. Depends on: BE-093, BE-094
-- [BE-096](../tickets/backend/BE-096-get-inbox.md): GET /inbox. Depends on: BE-094
-- [BE-113](../tickets/backend/BE-113-dev-split-parser.md): Dev-only splitter parser (DUMP_PARSER=dev). Depends on: BE-090, BE-095
+- [BE-089](../tickets/archived/backend/BE-089-inbox-schemas.md): Inbox schemas: dumps and candidate items. Depends on: BE-080
+- [BE-090](../tickets/archived/backend/BE-090-dump-parser-port.md): DumpParser port, strict result schema and fake. Depends on: BE-089
+- [BE-092](../tickets/archived/backend/BE-092-dumps-inbox-tables.md): dumps and inbox_items tables. Depends on: BE-089
+- [BE-093](../tickets/archived/backend/BE-093-parse-mapping-clock.md): Map parser output to inbox drafts, and today in Mexico City. Depends on: BE-090
+- [BE-094](../tickets/archived/backend/BE-094-inbox-repository.md): Inbox repository: save a dump, list new items, get one. Depends on: BE-092, BE-093
+- [BE-095](../tickets/archived/backend/BE-095-post-inbox-dumps.md): POST /inbox/dumps. Depends on: BE-093, BE-094
+- [BE-096](../tickets/archived/backend/BE-096-get-inbox.md): GET /inbox. Depends on: BE-094
+- [BE-113](../tickets/archived/backend/BE-113-dev-split-parser.md): Dev-only splitter parser (DUMP_PARSER=dev). Depends on: BE-090, BE-095
 
 ### M5 Quick add and Inbox in the browser
 
-- [FE-033](../tickets/frontend/FE-033-inbox-types-client.md): Inbox types and API client (dump, list). Depends on: BE-096
-- [FE-035](../tickets/frontend/FE-035-keyboard-shortcut-hook.md): Global keyboard shortcut helper and hook. Depends on: none
-- [FE-036](../tickets/frontend/FE-036-quick-add-field.md): Quick add field (presentational). Depends on: FE-040
-- [FE-037](../tickets/frontend/FE-037-wire-quick-add.md): Wire Quick add: the / shortcut, POST /inbox/dumps and a toast. Depends on: FE-033, FE-035, FE-036
-- [FE-038](../tickets/frontend/FE-038-inbox-item-card.md): Inbox item card (presentational). Depends on: FE-033, FE-040
-- [FE-039](../tickets/frontend/FE-039-inbox-list.md): Inbox list with loading, error and inbox-zero states. Depends on: FE-038
-- [FE-041](../tickets/frontend/FE-041-wire-inbox-screen.md): Wire the Inbox screen (read-only). Depends on: FE-033, FE-039, FE-040
+- [FE-033](../tickets/archived/frontend/FE-033-inbox-types-client.md): Inbox types and API client (dump, list). Depends on: BE-096
+- [FE-035](../tickets/archived/frontend/FE-035-keyboard-shortcut-hook.md): Global keyboard shortcut helper and hook. Depends on: none
+- [FE-036](../tickets/archived/frontend/FE-036-quick-add-field.md): Quick add field (presentational). Depends on: FE-040
+- [FE-037](../tickets/archived/frontend/FE-037-wire-quick-add.md): Wire Quick add: the / shortcut, POST /inbox/dumps and a toast. Depends on: FE-033, FE-035, FE-036
+- [FE-038](../tickets/archived/frontend/FE-038-inbox-item-card.md): Inbox item card (presentational). Depends on: FE-033, FE-040
+- [FE-039](../tickets/archived/frontend/FE-039-inbox-list.md): Inbox list with loading, error and inbox-zero states. Depends on: FE-038
+- [FE-041](../tickets/archived/frontend/FE-041-wire-inbox-screen.md): Wire the Inbox screen (read-only). Depends on: FE-033, FE-039, FE-040
 
 ### M6 Accept and let go
 
-- [BE-097](../tickets/backend/BE-097-task-from-item.md): Turn an inbox item into a task (pure). Depends on: BE-081, BE-089
-- [BE-098](../tickets/backend/BE-098-accept-discard-items.md): POST /inbox/{id}/accept and /discard. Depends on: BE-084, BE-096, BE-097
-- [FE-034](../tickets/frontend/FE-034-inbox-accept-let-go.md): Accept and Let go in the Inbox. Depends on: FE-033, FE-041, BE-098
+- [BE-097](../tickets/archived/backend/BE-097-task-from-item.md): Turn an inbox item into a task (pure). Depends on: BE-081, BE-089
+- [BE-098](../tickets/archived/backend/BE-098-accept-discard-items.md): POST /inbox/{id}/accept and /discard. Depends on: BE-084, BE-096, BE-097
+- [FE-034](../tickets/archived/frontend/FE-034-inbox-accept-let-go.md): Accept and Let go in the Inbox. Depends on: FE-033, FE-041, BE-098
 
 ### M7 Edit, snooze, accept all
 
-- [BE-099](../tickets/backend/BE-099-snooze-inbox-item.md): Snooze an inbox item. Depends on: BE-093, BE-098
-- [BE-100](../tickets/backend/BE-100-accept-all.md): POST /inbox/accept-all. Depends on: BE-098
+- [BE-099](../tickets/archived/backend/BE-099-snooze-inbox-item.md): Snooze an inbox item. Depends on: BE-093, BE-098
+- [BE-100](../tickets/archived/backend/BE-100-accept-all.md): POST /inbox/accept-all. Depends on: BE-098
 - [FE-042](../tickets/frontend/FE-042-edit-before-accept.md): Edit an item before accepting. Depends on: FE-034
 - [FE-043](../tickets/frontend/FE-043-snooze-popover.md): Snooze an inbox item. Depends on: FE-034, BE-099
-- [FE-044](../tickets/frontend/FE-044-accept-all.md): Accept all. Depends on: FE-034, BE-100 (BE-113 for the hand check)
+- [FE-044](../tickets/archived/frontend/FE-044-accept-all.md): Accept all. Depends on: FE-034, BE-100 (BE-113 for the hand check)
 
-### M8 Real AI splitting (API side merged; the checks against the real scenario are open)
+### M8 Real AI splitting (API side merged; the checks through the app are open)
 
 - [BE-091](../tickets/archived/backend/BE-091-make-dump-parser-adapter.md): Make adapter for DumpParser. Depends on: BE-038, BE-041
-- [BE-112](../tickets/backend/BE-112-parse-dump-scenario.md): Build, test and export the parse_dump scenario. Depends on: BE-041, BE-091
-- [BE-117](../tickets/backend/BE-117-remove-n8n.md): Remove the local n8n setup. Depends on: BE-112
+- [BE-112](../tickets/archived/backend/BE-112-parse-dump-scenario.md): Build, test and export the parse_dump scenario. Depends on: BE-041, BE-091
+- [BE-117](../tickets/archived/backend/BE-117-remove-n8n.md): Remove the local n8n setup. Depends on: BE-112
 - [BE-118](../tickets/backend/BE-118-parse-dump-app-checks.md): Check the parse_dump scenario through the app. Depends on: BE-112
-- [BE-119](../tickets/backend/BE-119-log-parser-failures.md): Log why a dump fell back. Depends on: none
+- [BE-119](../tickets/archived/backend/BE-119-log-parser-failures.md): Log why a dump fell back. Depends on: none
 - [BE-120](../tickets/backend/BE-120-blueprint-matches-prompt-schema.md): Test that the blueprint matches the prompt and schema. Depends on: none
 
 ### M9 What now? through the API

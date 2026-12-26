@@ -1,9 +1,9 @@
 # BE-117: Remove the local n8n setup
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) · Milestone M8 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-112
 - **Can run in parallel with:** M9–M11 tickets
@@ -82,3 +82,4 @@ The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: new ticket, written with the switch to Make. Priority 3 is the default, for Nacho to change.
 - 2026-12-25: deleted the setup and removed the local container and image; Nacho approved deleting the `todo-agent_n8n_data` volume, and it was removed. `docker compose config`, `make db-up` and 558 API tests pass. The search also shows one completed manual validation in `manual-validations/`, left as history.
+- 2026-12-25: merged in PR #71. Reviewed by Signal in sweep `2b4c626`: only the kept items still mention n8n outside the epics and outlines.
