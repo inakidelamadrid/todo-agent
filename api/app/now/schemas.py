@@ -16,3 +16,7 @@ class NowRequest(_CamelModel):
     energy: Energy | None = None
     available_minutes: Literal[5, 15, 30, 60] | None = None
     context: TaskContext | None = None
+
+
+class ActionIn(_CamelModel):
+    action: SuggestionAction

@@ -1,24 +1,31 @@
-"""Protected POST /now: load → filter → score → rank → record → respond."""
+"""Protected /now routes: suggest one task, then record what was done with it."""
 
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db import get_session
 from app.inbox.domain import today_in
 from app.now.domain import TaskSnapshot, is_candidate
-from app.now.repository import recent_skipped_task_ids, record_suggestion
-from app.now.schemas import NowRequest
+from app.now.repository import (
+    get_suggestion,
+    recent_skipped_task_ids,
+    record_suggestion,
+    set_action,
+)
+from app.now.schemas import ActionIn, NowRequest, SuggestionAction
 from app.now.scoring import pick, rank, score
 from app.now.why import why_line
 from app.tasks import repository as task_repository
+from app.tasks.domain import transition
 from app.tasks.models import Task
 from app.tasks.schemas import (
     Energy,
     TaskContext,
+    TaskEvent,
     TaskOut,
     TaskSize,
     TaskStatus,
@@ -40,6 +47,16 @@ class NowResponse(_CamelModel):
     task: TaskOut | None
     why: str | None
     alternates: tuple[NowAlternate, ...] = ()
+
+
+class ActionResponse(_CamelModel):
+    suggestion_id: UUID
+    action: SuggestionAction
+    task: TaskOut
+
+
+def _conflict(detail: str) -> HTTPException:
+    return HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
 
 
 def _snapshot(task: Task, has_open_children: bool) -> TaskSnapshot:
@@ -103,4 +120,38 @@ async def post_now(session: Session, req: NowRequest) -> NowResponse:
         task=TaskOut.model_validate(selected),
         why=why,
         alternates=alternate_out,
+    )
+
+
+@now_router.post(
+    "/{suggestion_id}/action",
+    response_model=ActionResponse,
+    summary="Record what was done with a suggestion",
+)
+async def post_action(
+    session: Session, suggestion_id: UUID, body: ActionIn
+) -> ActionResponse:
+    suggestion = await get_suggestion(session, suggestion_id)
+    if suggestion is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail="Suggestion not found"
+        )
+    if suggestion.action is not None:
+        raise _conflict("This suggestion already has an answer")
+
+    task = await task_repository.get_task(session, suggestion.task_id)
+    if body.action == SuggestionAction.NOT_TODAY:
+        snoozed = transition(TaskStatus(task.status), TaskEvent.SNOOZE)
+        if snoozed is None:
+            raise _conflict(f"Can't snooze a task that is {task.status}")
+        tomorrow = today_in(_TIMEZONE, datetime.now(UTC)) + timedelta(days=1)
+        task = await task_repository.apply_status(
+            session, task, snoozed, snoozed_until=tomorrow
+        )
+
+    await set_action(session, suggestion, body.action)
+    return ActionResponse(
+        suggestion_id=suggestion.id,
+        action=body.action,
+        task=TaskOut.model_validate(task),
     )
