@@ -1,17 +1,13 @@
 # BE-037: Transcribe and OCR port, fake and Make adapter
 
-- **Status:** blocked (Make run book not complete)
+- **Status:** todo
 - **Workspace:** backend
-- **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.4, §2
+- **Epic:** [EPIC-013: App Extensions](../../Epics/EPIC-013-app-extensions.md) §5.1 (moved from EPIC-008)
 - **Assigned agent / harness / model:**
-- **Depends on:** BE-036, BE-038
-- **Can run in parallel with:** BE-091, BE-112
+- **Depends on:** BE-036, BE-038 (merged)
+- **Can run in parallel with:** any other ticket
 - **Public endpoint?** no
 - **Review size:** ~110 lines, 6 files, ~12 min
-
-> **⛔ Do not start this ticket until the run book is complete.**
-> The [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) is the "Run book" section of the plan. Every item must be checked, and its last line must read `Run book status: COMPLETE`.
-> Only Nacho checks items off or changes that line. If you can't open the run book, or can't see the boxes, treat it as unchecked: stop and ask Nacho. The full rule is in the root `CLAUDE.md`, "Make gate".
 
 ## Goal
 
@@ -101,7 +97,7 @@ Things that should *not* be in the diff: the Make scenarios; calls from a handle
 
 ## Out of scope
 
-- The transcribe and OCR scenarios in Make → a ticket under the voice capture phase.
+- The transcribe and OCR scenarios in Make → not ticketed yet (EPIC-013 §7).
 - Using it for voice notes → EPIC-003.
 
 ## Notes / log
@@ -109,3 +105,4 @@ Things that should *not* be in the diff: the Make scenarios; calls from a handle
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-23: rewritten for Make. The n8n version is in the git history.
+- 2026-12-26: moved from EPIC-008 to EPIC-013. The run book is complete and the Make gate is lifted, so the "Do not start" note is gone.
