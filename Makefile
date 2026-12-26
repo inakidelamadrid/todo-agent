@@ -5,7 +5,7 @@
 ENV_FILE := .env.db
 COMPOSE  := docker compose --env-file $(ENV_FILE)
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset api-migrate api-revision api-test make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
+.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset api-migrate api-revision api-test make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -66,6 +66,39 @@ db-reset: check-env ## Destructive: remove containers AND volumes (asks for conf
 check-db-running: check-env # Internal: Postgres must be up
 	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -q '^postgres$$' || { \
 		echo "✗ Postgres is not running — run: make db-up"; exit 1; }
+
+db-test-create: check-db-running ## Create and migrate the persistent test database
+	@set -e; \
+	base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
+	case "$$base_db" in ""|*[!a-z0-9_]*) \
+		echo "✗ POSTGRES_DB must contain only lowercase letters, numbers and underscores."; exit 1 ;; \
+	esac; \
+	db_name="$${base_db}_test"; \
+	echo "Test database: $$db_name"; \
+	$(COMPOSE) exec -T -e TEST_DB_NAME="$$db_name" postgres sh -c '\
+		set -e; \
+		if ! psql -U "$$POSTGRES_USER" -d postgres -tAc "SELECT datname FROM pg_database" | grep -qx "$$TEST_DB_NAME"; then \
+			createdb -U "$$POSTGRES_USER" "$$TEST_DB_NAME"; \
+		fi'; \
+	cd api && POSTGRES_DB="$$db_name" uv run alembic upgrade head
+
+db-test-reset: check-db-running ## Destructive: rebuild only the test database (asks for confirmation)
+	@set -e; \
+	base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
+	case "$$base_db" in ""|*[!a-z0-9_]*) \
+		echo "✗ POSTGRES_DB must contain only lowercase letters, numbers and underscores."; exit 1 ;; \
+	esac; \
+	db_name="$${base_db}_test"; \
+	case "$$db_name" in *_test) ;; *) echo "✗ Refusing to reset a non-test database."; exit 1 ;; esac; \
+	echo "Test database: $$db_name"; \
+	read -p "Type 'reset' to rebuild $$db_name: " answer; \
+	if [ "$$answer" != "reset" ]; then echo "Aborted — nothing was deleted."; exit 0; fi; \
+	$(COMPOSE) exec -T -e TEST_DB_NAME="$$db_name" postgres sh -c '\
+		set -e; \
+		psql -U "$$POSTGRES_USER" -d postgres -v ON_ERROR_STOP=1 \
+			-c "DROP DATABASE IF EXISTS \"$$TEST_DB_NAME\" WITH (FORCE)"; \
+		createdb -U "$$POSTGRES_USER" "$$TEST_DB_NAME"'; \
+	cd api && POSTGRES_DB="$$db_name" uv run alembic upgrade head
 
 api-migrate: check-db-running ## Run alembic upgrade head (requires make db-up)
 	@output=$$(cd api && uv run alembic upgrade head 2>&1); status=$$?; \

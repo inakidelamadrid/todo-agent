@@ -77,6 +77,12 @@ Run from the repo root:
 | `make db-redis-cli` | Open an authenticated `redis-cli` |
 | `make db-backup` | Dump Postgres to `backups/<timestamp>.sql` (gitignored) |
 | `make db-reset` | **Destructive**: delete containers and volumes; asks for typed confirmation |
+| `make db-test-create` | Create and migrate the empty `<dev-db>_test` database; safe to repeat |
+| `make db-test-reset` | **Destructive**: rebuild only `<dev-db>_test`; asks for typed confirmation |
+
+The persistent test database is for manual API checks and stays up between
+commands. It starts without dev data. The pytest suite still uses separate,
+disposable `<dev-db>_test_<worker>` databases.
 
 ## Migrations (Alembic)
 

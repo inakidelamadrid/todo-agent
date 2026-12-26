@@ -17,7 +17,10 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
   or password into migrations, the ticket log, or chat.
 - **Test databases are isolated.** `make api-test` creates, migrates and drops
   `<dev-db>_test_<worker>` per pytest-xdist worker. The dev database is never
-  touched by tests.
+  touched by tests. For manual checks, `make db-test-create` creates and
+  migrates the persistent, empty `<dev-db>_test` database; no dev rows are
+  copied. `make db-test-reset` rebuilds only that database after you type
+  `reset`.
 
 ## Everyday workflow
 
@@ -46,6 +49,8 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
 | Task | Command |
 |---|---|
 | Apply all pending migrations | `make api-migrate` |
+| Create or migrate the persistent test DB | `make db-test-create` |
+| Empty and remigrate the persistent test DB | `make db-test-reset` |
 | New revision (autogenerate) | `make api-revision m="message"` |
 | Current revision of the dev DB | `cd api && uv run alembic current` |
 | History | `cd api && uv run alembic history` |
