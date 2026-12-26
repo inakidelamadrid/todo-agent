@@ -5,7 +5,7 @@
 - **Workspace:** backend (human steps, no code)
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:** Nacho
-- **Depends on:** BE-112 (its 20 test dumps pass first)
+- **Depends on:** BE-112 (done: its 20 test dumps pass)
 - **Public endpoint?** no
 
 ## Goal
@@ -28,11 +28,13 @@ Setup: put `MAKE_PARSE_DUMP_URL`, `MAKE_WEBHOOK_KEY` and `DUMP_PARSER=make` in `
 | 4 | Restore the key. Use a wrong Claude key in the make.com connection, send a dump | One fallback item, and the scenario is still on |
 | 5 | Restore the Claude key. Switch the scenario off, send a dump | One fallback item |
 
+For checks 3 to 5, also note the line the API prints, `inbox.parser_failed MakeError <kind>` (BE-119). Check 3 should give `status`. At startup, `app.starting … dump_parser=make` confirms the setting was read.
+
 Afterwards, restore every setting.
 
 ## Acceptance criteria
 
-- [ ] Check 1: the demo dump gives two tasks and one expense
+- [x] Check 1: the demo dump gives two tasks and one expense
 - [ ] Check 2: round trip under 10 s (note the time below)
 - [ ] Check 3: a wrong webhook key gives one fallback item and never starts the scenario
 - [ ] Check 4: a wrong Claude key gives one fallback item and the scenario stays on
@@ -46,3 +48,5 @@ Afterwards, restore every setting.
 ## Notes / log
 
 - 2026-12-25: written by Signal in review `47302e2`, as BE-112 asked.
+- 2026-12-25: added the log lines to look for, now that BE-119 is merged (review `2b4c626`).
+- 2026-12-25: check 1 passes. Nacho sent the demo dump through the app with `DUMP_PARSER=make` and got two tasks and the $600.00 MXN expense; make.com shows the run took 2.7 s. Checks 2 to 5 are open.

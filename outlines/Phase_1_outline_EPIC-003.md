@@ -19,21 +19,21 @@ Rules:
 
 | M | Milestone | Tickets | Demo | Progress |
 |---|---|---|---|---|
-| 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` | ✅ merged (PR #46) |
+| 1 | n8n runs locally | BE-109–111 | `make n8n-up && make n8n-check` → ✓; n8n opens at `http://127.0.0.1:5678` | ✅ merged (PR #46); removed again by BE-117 (PR #71) |
 | 2 | Tasks through the API | BE-080–088 | In `/docs`: create a task, list it, complete it, reopen it | ✅ merged (PRs #47, #48) |
 | 3 | Tasks in the browser | FE-040, FE-031, FE-032, FE-051, FE-052 | `#tasks` shows your tasks; Done and Let go work | ✅ merged (PR #49) |
 | 4 | Brain dump through the API | BE-089, BE-090, BE-092–096, BE-113, BE-114 | `curl POST /inbox/dumps` → `GET /inbox` shows your raw text as an item | ✅ merged (PRs #50, #51, #53, #61) |
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
-| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 merged except BE-117–120 (PRs #66, #68, #69); the checks against the real scenario are open (BE-112, BE-118) |
+| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 merged except BE-118 and BE-120 (PRs #66, #68, #69, #71, #72); the 20 test dumps pass; the checks through the app are open (BE-118) |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
 
-Progress as of review `47302e2` (2026-12-25).
+Progress as of review `2b4c626` (2026-12-25).
 
-M1 can run any time. M8 is in progress: the real-scenario checks (BE-112, BE-118) are next. M9–M11 don't need it.
+M1 was removed again in M8 and its demo no longer runs. M8 is in progress: the checks through the app (BE-118) are next. M9–M11 don't need it.
 
 ## M1: n8n runs locally ([n8n-io/n8n](https://github.com/n8n-io/n8n))
 
@@ -208,7 +208,7 @@ M1 can run any time. M8 is in progress: the real-scenario checks (BE-112, BE-118
 
 ## Blocked
 
-Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, the 20 test dumps (BE-112) and the app checks (BE-118) need Nacho, then BE-117. BE-119 and BE-120 can start now.
+Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, the app checks (BE-118) need Nacho. BE-120 can start now.
 
 ## Assumptions
 

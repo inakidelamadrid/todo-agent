@@ -83,8 +83,7 @@ Load the `telegram` skill (`.claude/skills/telegram/SKILL.md`) before changing o
 
 ## Tasks & Inbox (EPIC-003)
 
-Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before changing or reviewing tasks, inbox, parser or Make code.
-
+Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before changing or reviewing tasks, inbox, parser or make.com code.
 
 ## Naming: `make` and make.com
 
