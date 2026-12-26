@@ -1,6 +1,6 @@
 # BE-004: Telegram settings (bot token, webhook secret, allowed user ID)
 
-- **Status:** todo
+- **Status:** done
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.1, §7
 - **Assigned agent / harness / model:**

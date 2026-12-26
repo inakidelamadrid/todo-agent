@@ -1,6 +1,6 @@
 # BE-065: Admin settings: `ADMIN_USER_IDS` and the pure `is_admin`
 
-- **Status:** todo
+- **Status:** done
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.7 Debugger playground
 - **Assigned agent / harness / model:**
