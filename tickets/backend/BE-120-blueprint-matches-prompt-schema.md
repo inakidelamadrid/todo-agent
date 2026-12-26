@@ -1,6 +1,6 @@
 # BE-120: Test that the blueprint matches the prompt and schema
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** (for Nacho to set; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))

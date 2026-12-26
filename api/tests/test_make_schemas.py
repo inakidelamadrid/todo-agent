@@ -12,6 +12,10 @@ from app.make.model_schema import to_claude_schema
 from scripts.export_make_schemas import SCHEMA_DIR, main, render_schemas
 
 BLUEPRINT_DIR = SCHEMA_DIR.parent / "blueprints"
+PROMPT_PATH = SCHEMA_DIR.parent / "prompts" / "parse_dump.md"
+CLAUDE_MODULE = "anthropic-claude:makeAnApiCall"
+MAKE_EXPRESSION = re.compile(r"\{\{\d+\.json\}\}")
+REPASTE = "paste it into make.com, then export the blueprint again"
 SECRET = re.compile(
     r"hook\.[\w-]+\.make\.com|sk-ant-|['\"]x-make-apikey['\"]\s*:\s*['\"][^'\"]+",
     re.IGNORECASE,
@@ -30,6 +34,60 @@ def _walk(value: Any):
 
 def _model_schema() -> dict[str, Any]:
     return json.loads(render_schemas()["parse_dump.model.schema.json"])
+
+
+def _parse_dump_blueprint() -> dict[str, Any]:
+    return json.loads((BLUEPRINT_DIR / "parse_dump.json").read_text(encoding="utf-8"))
+
+
+def _claude_module(blueprint: dict[str, Any]) -> dict[str, Any]:
+    [module] = [n for n in _walk(blueprint["flow"]) if n.get("module") == CLAUDE_MODULE]
+    return module
+
+
+def _claude_request(blueprint: dict[str, Any]) -> dict[str, Any]:
+    body = _claude_module(blueprint)["mapper"]["body"]
+    return json.loads(MAKE_EXPRESSION.sub('""', body))
+
+
+def _prompt_matches(blueprint: dict[str, Any], prompt: str) -> bool:
+    return _claude_request(blueprint)["system"] == prompt
+
+
+def _schema_matches(blueprint: dict[str, Any], schema: dict[str, Any]) -> bool:
+    return _claude_request(blueprint)["output_config"]["format"]["schema"] == schema
+
+
+def _committed_prompt() -> str:
+    return PROMPT_PATH.read_text(encoding="utf-8")
+
+
+def _committed_model_schema() -> dict[str, Any]:
+    path = SCHEMA_DIR / "parse_dump.model.schema.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_blueprint_prompt_matches_file() -> None:
+    assert _prompt_matches(_parse_dump_blueprint(), _committed_prompt()), (
+        f"prompts/parse_dump.md differs from the blueprint: {REPASTE}"
+    )
+
+
+def test_blueprint_schema_matches_file() -> None:
+    assert _schema_matches(_parse_dump_blueprint(), _committed_model_schema()), (
+        f"schemas/parse_dump.model.schema.json differs from the blueprint: {REPASTE}"
+    )
+
+
+def test_changed_prompt_or_schema_is_detected() -> None:
+    changed = copy.deepcopy(_parse_dump_blueprint())
+    request = _claude_request(changed)
+    request["system"] += " "
+    request["output_config"]["format"]["schema"]["title"] = "Changed"
+    _claude_module(changed)["mapper"]["body"] = json.dumps(request)
+
+    assert not _prompt_matches(changed, _committed_prompt())
+    assert not _schema_matches(changed, _committed_model_schema())
 
 
 def test_committed_schemas_match_models() -> None:
