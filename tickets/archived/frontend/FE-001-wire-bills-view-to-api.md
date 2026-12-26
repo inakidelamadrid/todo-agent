@@ -1,6 +1,6 @@
 # FE-001: Wire the bills view to the API
 
-- **Status:** review (implemented on branch `idelamadrid/FE-001-wire-bills-view-to-api`; not committed, awaiting user approval)
+- **Status:** done
 - **Workspace:** frontend
 - **Assigned agent / harness / model:** Claude Code / desktop app / Claude Opus 5.5
 - **Depends on:** BE-003 (bills and payments API, merged to `main`)

@@ -269,7 +269,7 @@ Two halves of one loop:
 - [BE-117](../tickets/archived/backend/BE-117-remove-n8n.md): Remove the local n8n setup. Depends on: BE-112
 - [BE-118](../tickets/backend/BE-118-parse-dump-app-checks.md): Check the parse_dump scenario through the app. Depends on: BE-112
 - [BE-119](../tickets/archived/backend/BE-119-log-parser-failures.md): Log why a dump fell back. Depends on: none
-- [BE-120](../tickets/backend/BE-120-blueprint-matches-prompt-schema.md): Test that the blueprint matches the prompt and schema. Depends on: none
+- [BE-120](../tickets/archived/backend/BE-120-blueprint-matches-prompt-schema.md): Test that the blueprint matches the prompt and schema. Depends on: none
 
 ### M9 What now? through the API
 

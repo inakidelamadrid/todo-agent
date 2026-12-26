@@ -1,6 +1,6 @@
 # FE-023: Update log panel (presentational, all states)
 
-- **Status:** review (implemented on branch `idelamadrid/FE-023` with FE-018, FE-019, FE-020 and FE-023; approved by the user, PR open)
+- **Status:** done
 - **Workspace:** frontend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.7 Debugger playground
 - **Assigned agent / harness / model:** Claude Code / claude-opus-5-5

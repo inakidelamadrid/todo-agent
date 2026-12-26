@@ -1,9 +1,9 @@
 # BE-120: Test that the blueprint matches the prompt and schema
 
-- **Status:** review
-- **Priority:** (for Nacho to set; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** (for Nacho to set; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.2 · Milestone M8 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** none (BE-112's blueprint is merged)
 - **Can run in parallel with:** BE-112, BE-118, BE-119
@@ -60,11 +60,11 @@ None new.
 
 ## Acceptance criteria
 
-- [ ] Changing `prompts/parse_dump.md` without a new export fails the suite
-- [ ] Changing `parse_dump.model.schema.json` without a new export fails the suite
-- [ ] The failure message names the file and the fix
-- [ ] The tests make no network calls
-- [ ] Tests pass (`make api-test`)
+- [x] Changing `prompts/parse_dump.md` without a new export fails the suite
+- [x] Changing `parse_dump.model.schema.json` without a new export fails the suite
+- [x] The failure message names the file and the fix
+- [x] The tests make no network calls
+- [x] Tests pass (`make api-test`)
 
 ## How to verify by hand
 
@@ -91,3 +91,4 @@ Things that should *not* be in the diff: changes to the blueprint, the prompt or
 The agent adds progress notes, decisions and open questions here.
 
 - 2026-12-25: written by Signal in review `47302e2`, at Nacho's request. After this merges, a change to `ParseDumpResult` also needs a new export from make.com before the suite passes.
+- 2026-12-25: merged in PR #74. Reviewed by Signal in sweep `ade4bb0`: changing either file in a scratch copy fails the matching test, and the message names the file and the fix.

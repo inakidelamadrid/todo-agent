@@ -26,7 +26,7 @@ Rules:
 | 5 | Quick add and Inbox in the browser | FE-033, FE-035–039, FE-041 | Press `/`, type a thought, it appears in `#inbox` | ✅ merged (PR #54) |
 | 6 | Accept and let go | BE-097, BE-098, FE-034 | Accept an inbox item → it shows up in `#tasks` | ✅ merged (PRs #55, #56) |
 | 7 | Edit, snooze, accept all | BE-099, BE-100, FE-042–044 | Edit before accepting; snooze to tomorrow; Accept all | 🟡 merged (PRs #57–#60, #63); the edit and snooze hand checks are open |
-| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 merged except BE-118 and BE-120 (PRs #66, #68, #69, #71, #72); the 20 test dumps pass; the checks through the app are open (BE-118) |
+| 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | 🟡 merged except BE-118 (PRs #66, #68, #69, #71, #72, #74); the 20 test dumps pass; the checks through the app are open (BE-118) |
 | 9 | What now? through the API | BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | todo |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | todo |
 | 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
@@ -208,7 +208,7 @@ M1 was removed again in M8 and its demo no longer runs. M8 is in progress: the c
 
 ## Blocked
 
-Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, the app checks (BE-118) need Nacho. BE-120 can start now.
+Nothing. Nacho lifted the Make gate on 2026-12-25. In M8, only the app checks (BE-118) are left, and they need Nacho.
 
 ## Assumptions
 
