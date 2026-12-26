@@ -142,6 +142,8 @@ def _demo_task(
 
 
 def _demo() -> None:
+    from app.now.why import why_line
+
     today = date(2026, 12, 26)
     req = NowRequest(energy=Energy.LOW, available_minutes=15)
     tasks = (
@@ -160,6 +162,7 @@ def _demo() -> None:
             f"{item.task.title} | {f.urgency:.2f} | {f.fit:.2f} | {f.age:.2f} "
             f"| {f.momentum:.2f} | {f.skip_penalty:.2f} | {item.total:.2f}"
         )
+        print(why_line(item, req, today))
 
 
 if __name__ == "__main__" and "--demo" in sys.argv:
