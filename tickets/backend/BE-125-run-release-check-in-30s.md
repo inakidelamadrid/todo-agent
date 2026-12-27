@@ -97,3 +97,20 @@ Should *not* be in the diff: git hooks, changes to the existing test targets, dr
 - Refusing pushes → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
 
 ## Notes / log
+
+2026-12-27: implemented. The runner is `scripts/release-check.sh` (bash),
+not Python: the whole release flow is infra, outside the business app,
+per review of BE-124. No pytest file exists for it (a Python test would
+defeat the point of keeping it out of the app); the failure paths were
+verified by hand in a temporary git repository with a fake `make`:
+failing step -> exit 1 and no record; skipped tests -> "not a clean
+pass"; dirty tree -> refused before any step; a 60-second step is
+stopped at the 30-second budget and no child process survives. macOS
+notes: no GNU timeout, so a background watchdog kills the step's process
+group; `set -m` (job control) gives each background step its own group
+on macOS, which is what makes that kill reach every pytest worker and
+npm child. The record is written through BE-124's
+`scripts/release-records.sh`. Measured on main: 20.0 s total
+(17.6 API + 1.5 web tests + 0.9 build); the record's tree equals
+`git rev-parse HEAD^{tree}`. This workspace needed `nvm use`
+(Node 26.15.1, pinned by BE-123) before `npm ci`.

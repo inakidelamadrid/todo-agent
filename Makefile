@@ -148,7 +148,7 @@ deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit
 		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0)
 
 release-check: ## Run every test in 30 s and record the pass for a release
-	@cd api && uv run --frozen python -m scripts.release_check
+	@scripts/release-check.sh
 
 make-schemas: ## Regenerate Make JSON Schemas; check=1 verifies without writing
 	@cd api && uv run python -m scripts.export_make_schemas $(if $(check),--check,)
