@@ -17,6 +17,7 @@ from fastapi import Depends, FastAPI
 
 from app.bills.router import bills_router, payments_router
 from app.db import build_engine, dispose_engine
+from app.focus.router import focus_router
 from app.inbox.dev_parser import dev_split_parser
 from app.inbox.parser import unconfigured_parser
 from app.inbox.parsers.make import make_dump_parser
@@ -129,6 +130,7 @@ def create_app() -> FastAPI:
     app.include_router(payments_router, dependencies=[Depends(require_principal)])
     app.include_router(tasks_router, dependencies=[Depends(require_principal)])
     app.include_router(now_router, dependencies=[Depends(require_principal)])
+    app.include_router(focus_router, dependencies=[Depends(require_principal)])
     app.include_router(inbox_router, dependencies=[Depends(require_principal)])
     # A person, not a script: machines get 403 here (BE-064).
     app.include_router(me.router, dependencies=[Depends(require_user)])
