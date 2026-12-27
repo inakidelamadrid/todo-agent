@@ -28,3 +28,5 @@ The suite passes in any order.
 Run the two-file command above three times.
 
 ## Notes / log
+
+- 2026-12-27: [PR #109](https://github.com/inakidelamadrid/todo-agent/pull/109) fixes it with an autouse `_clean_suggestions` fixture that empties `suggestions` before each test in `test_now_repository.py` (same shape as `_clean_telegram_updates` in `test_telegram_models.py`). The exact-set assertions keep their full-table contract, which truncating `tasks` before the other file's tests would not restore. Acceptance command above passes 3/3. Close this when #109 merges.
