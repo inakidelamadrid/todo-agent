@@ -5,9 +5,12 @@ from collections.abc import Awaitable, Callable
 from datetime import UTC, date, datetime, timedelta
 from uuid import UUID
 
+import pytest
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.now.domain import TaskSnapshot
+from app.now.models import Suggestion
 from app.now.repository import (
     get_suggestion,
     recent_skipped_task_ids,
@@ -62,6 +65,22 @@ def _scored(task_id: UUID) -> Scored:
     )
     factors = Factors(urgency=0.8, fit=1, age=0.5, momentum=0, skip_penalty=0)
     return Scored(snapshot, factors, 4.9)
+
+
+@pytest.fixture(autouse=True)
+def _clean_suggestions(migrated_test_db: str) -> None:
+    """Each test starts from an empty suggestions table.
+
+    The per-worker database is shared: action tests elsewhere (for example
+    in test_now_actions_api.py) leave rerolled and not-today suggestions
+    behind, and the exact-set tests below must not see them.
+    """
+
+    async def wipe(session: AsyncSession) -> None:
+        await session.execute(delete(Suggestion))
+        await session.commit()
+
+    _run(migrated_test_db, wipe)
 
 
 def test_record_stores_factors_json(migrated_test_db: str) -> None:
