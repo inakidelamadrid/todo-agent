@@ -1,0 +1,30 @@
+# BUG-001: `make api-test` fails now and then
+
+- **Status:** todo
+- **Priority:** 4 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Workspace:** backend
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md)
+- **Assigned agent / harness / model:**
+- **Depends on:** none
+- **Found by:** [sweep up to 939e4ae](../../reviews/2026-12-27-939e4ae.md), finding 1
+- **Public endpoint?** no
+- **Review size:** ~15 lines, 1 file, ~5 min
+
+## Goal
+
+The suite passes in any order.
+
+## Details
+
+`api/tests/test_now_repository.py` shares a worker database with `test_now_actions_api.py` and sees its committed rerolls. Recommended: truncate `tasks CASCADE` before each test, as `test_focus_api.py` does. Alternative: assert only on the tasks the test created.
+
+## Acceptance criteria
+
+- [ ] `cd api && uv run pytest tests/test_now_actions_api.py tests/test_now_repository.py` passes (2 tests fail today)
+- [ ] `make api-test` passes
+
+## How to verify by hand
+
+Run the two-file command above three times.
+
+## Notes / log

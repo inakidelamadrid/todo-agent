@@ -29,11 +29,11 @@ Rules:
 | 8 | Real AI splitting | BE-038, BE-041, BE-091, BE-112, BE-117–120 | `call dentist next week, also buy cat food` → two task items in `#inbox` | ✅ done (PRs #66, #68, #69, #71, #72, #74); accepted by Nacho on 2026-12-26 (BE-118), with the wrong Claude key check not run |
 | 9 | What now? through the API | BE-121, BE-122, BE-101–106 | `POST /now` in `/docs` → one task plus a readable *why* | ✅ done (PRs #79–#81, #83, #84, #86–#88, #91) |
 | 10 | What now? in the browser | FE-045–048 | Press `n`, answer two chips, get one task; Another, Not today | ✅ done (PRs #92–#94) |
-| 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | todo |
+| 11 | Focus timer | BE-107, BE-108, FE-049, FE-050 | Start → countdown → Done marks the task done | 🟡 merged (PRs #96–#99); the browser demo has not been run |
 
-Progress as of review `7368104` (2026-12-27).
+Progress as of review `939e4ae` (2026-12-27).
 
-M1 was removed again in M8 and its demo no longer runs. M8, M9 and M10 are done. After every candidate has been rerolled once, Another repeats the top task (see `reviews/OPEN.md`).
+M1 was removed again in M8 and its demo no longer runs. M8, M9 and M10 are done; M11 is merged and waits for its browser demo. After every candidate has been rerolled once, Another repeats the top task (see `reviews/OPEN.md`).
 
 ## M1: n8n runs locally ([n8n-io/n8n](https://github.com/n8n-io/n8n))
 

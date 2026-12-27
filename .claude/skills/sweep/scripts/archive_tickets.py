@@ -21,7 +21,7 @@ def git(root: Path, *args: str) -> str:
 
 
 def find_ticket(root: Path, ticket: str) -> Path:
-    side = {"BE": "backend", "FE": "frontend"}.get(ticket[:2])
+    side = {"BE": "backend", "FE": "frontend", "BUG": "bugs"}.get(ticket.split("-")[0])
     found = sorted((root / "tickets" / str(side)).glob(f"{ticket}-*.md"))
     if len(found) != 1:
         raise SystemExit(f"{ticket}: expected one open ticket, found {len(found)}")

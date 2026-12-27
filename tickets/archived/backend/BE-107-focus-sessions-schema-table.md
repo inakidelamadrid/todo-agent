@@ -1,9 +1,9 @@
 # BE-107: Focus session schemas and table
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.6, §7 · Milestone M11 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §5.6, §7 · Milestone M11 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-082
 - **Can run in parallel with:** M9, M10 tickets
@@ -86,3 +86,4 @@ Raises a `ValidationError`. Then `make api-migrate` and `\d focus_sessions` in `
 - Routes → BE-108. Telegram check-in → deferred.
 
 ## Notes / log
+- 2026-12-27: Reviewed in the sweep up to 939e4ae (PRs #96, #98).

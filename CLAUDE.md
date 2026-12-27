@@ -61,6 +61,7 @@ One model, shared by frontend and backend. Change both sides together.
   - `PUT`/`DELETE /bills/{id}/payments/{period}`: mark paid as an idempotent upsert, and undo
   - `GET /payments?month=YYYY-MM`
   - `POST /now` and `POST /now/{suggestionId}/action` (see What now?)
+  - `POST /focus-sessions` and `PATCH /focus-sessions/{id}` (see Focus sessions)
 
 ## Backend: secure first
 
@@ -98,6 +99,12 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 - `router.py`: `POST /now` returns one task, its why and up to two alternates, or `task: null`; a body is required, `{}` is enough (BE-105). `POST /now/{suggestionId}/action` records `started`, `rerolled` or `not-today` once (`409` after that); `not-today` snoozes to tomorrow, Mexico City (BE-106).
 - A task rerolled or marked not-today within 6 hours is left out while another candidate exists (`without_recent_skips`); if all were skipped, the skip penalty ranks them.
 - Web: `web/src/features/now/` is the `#now` screen (`n` opens it): two skippable questions, then one card with Start, Another and Not today. Flow rules live in `model/flow.ts`; the third Another offers a break (FE-045 to FE-048).
+
+## Focus sessions (EPIC-003, M11)
+
+- `api/app/focus/`: `focus_sessions` table, 1–180 `plannedMinutes`, outcome `done`, `more-time`, `stuck` or `abandoned` (BE-107). Deleting a task deletes its sessions.
+- `POST /focus-sessions` returns `409` for a task that isn't awake; `PATCH` ends a session once (`409` after that), and `done` completes the task in the same transaction (BE-108).
+- Web: `web/src/features/focus/` holds the timer; the steps after Start live in `features/now/model/flow.ts` and `NowFocus.tsx` (FE-049, FE-050).
 
 ## Naming: `make` and make.com
 

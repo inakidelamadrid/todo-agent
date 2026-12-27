@@ -1,9 +1,9 @@
 # BE-108: POST /focus-sessions and PATCH /focus-sessions/{id}
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §5.6, §8 · Milestone M11 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §5.6, §8 · Milestone M11 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-088, BE-107
 - **Can run in parallel with:** M10 tickets
@@ -81,3 +81,4 @@ In `/docs`: start a session for a task, PATCH with `done` → `GET /tasks/{id}` 
 - Stats for EPIC-005 → EPIC-005.
 
 ## Notes / log
+- 2026-12-27: Reviewed in the sweep up to 939e4ae (PRs #96, #98).

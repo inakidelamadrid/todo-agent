@@ -1,6 +1,6 @@
 # FE-049: Focus timer (presentational)
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §6 · Milestone M11 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -83,3 +83,4 @@ The repo has no component-test library, so logic lives in pure helpers that are 
 - API wiring → FE-050. Telegram halfway check-in → deferred.
 
 ## Notes / log
+- 2026-12-27: Sweep up to 939e4ae (PR #97): tests and build pass; the browser check was not run, so this stays in review. See reviews/2026-12-27-939e4ae.md.

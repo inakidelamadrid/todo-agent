@@ -291,8 +291,8 @@ Two halves of one loop:
 
 ### M11 Focus timer
 
-- [BE-107](../tickets/backend/BE-107-focus-sessions-schema-table.md): Focus session schemas and table. Depends on: BE-082
-- [BE-108](../tickets/backend/BE-108-focus-sessions-routes.md): POST /focus-sessions and PATCH /focus-sessions/{id}. Depends on: BE-088, BE-107
+- [BE-107](../tickets/archived/backend/BE-107-focus-sessions-schema-table.md): Focus session schemas and table. Depends on: BE-082
+- [BE-108](../tickets/archived/backend/BE-108-focus-sessions-routes.md): POST /focus-sessions and PATCH /focus-sessions/{id}. Depends on: BE-088, BE-107
 - [FE-049](../tickets/frontend/FE-049-focus-timer.md): Focus timer (presentational). Depends on: FE-040, FE-031
 - [FE-050](../tickets/frontend/FE-050-wire-focus-timer.md): Wire the focus timer to focus sessions. Depends on: BE-108, FE-048, FE-049
 

@@ -1,6 +1,6 @@
 # FE-050: Wire the focus timer to focus sessions
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §5.6 · Milestone M11 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
@@ -76,3 +76,4 @@ None new.
 - Resume after reload, Telegram check-in, AI breakdown on Stuck → deferred.
 
 ## Notes / log
+- 2026-12-27: Sweep up to 939e4ae (PR #99): tests and build pass; the browser check was not run, so this stays in review. See reviews/2026-12-27-939e4ae.md.
