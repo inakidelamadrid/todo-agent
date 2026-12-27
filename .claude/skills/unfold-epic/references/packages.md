@@ -72,9 +72,9 @@ Starting points, not decisions. They reflect common choices at the time of writi
 |---|---|
 | Validation, settings | `pydantic`, `pydantic-settings` (installed) |
 | DB, migrations | `sqlalchemy`, `asyncpg`, `alembic` (installed) |
-| HTTP client | `httpx` (installed for tests; promote to a runtime dependency when needed) |
+| HTTP client | `httpx2` (installed) |
 | Retries | `tenacity` |
-| Background jobs / scheduler on Redis | `arq`, or `apscheduler` for simple schedules |
+| Background jobs / scheduler on Redis | `taskiq` with a Redis broker (chosen in `Epics/README.md`, F-6; `arq` was rejected) |
 | Redis | `redis` (asyncio client) |
 | Recurrence, date maths | `python-dateutil`; `zoneinfo` from the standard library for timezones |
 | Signatures, tokens | `hmac` / `secrets` (standard library), `pyjwt`, `itsdangerous` |

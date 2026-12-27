@@ -77,9 +77,11 @@ For each ticket, name the design pattern it applies and the package it leans on,
 
 ### 5. Show the outline and wait
 
+**Use friendly ticket names everywhere.** A name is the ID plus a short slug that says what the ticket achieves: `BE-123-pass-all-tests-in-main`, never `BE-123` alone. The slug is lowercase, hyphenated, about 3–6 words, and understandable without opening the ticket. Use the same name in the outline, the file name, `Depends on`, `Can run in parallel with`, links, the epic's breakdown and your messages to the user. Tickets that already exist keep their file names; refer to them by those.
+
 Before writing any file, show the breakdown as one table and stop for approval:
 
-| # | ID | Title | Depends on | Pattern | New package | Est. lines |
+| # | Ticket (friendly name) | What it does | Depends on | Pattern | New package | Est. lines |
 |---|---|---|---|---|---|---|
 
 Follow it with: unanswered questions and assumptions, blocked tickets and why, and anything you deliberately left out of scope. The user will often merge, split or reorder here; that is the point of the pause.
@@ -88,7 +90,7 @@ Follow it with: unanswered questions and assumptions, blocked tickets and why, a
 
 After approval:
 
-- Create one file per ticket using `references/ticket-template.md`, named like the existing ones (`BE-004-short-title.md`), continuing each folder's numbering. The template is a superset of the folders' `_template.md` files; keep their header fields exactly so existing agents can still read them.
+- Create one file per ticket using `references/ticket-template.md`, named with the friendly name approved in the outline (`BE-123-pass-all-tests-in-main.md`), continuing each folder's numbering. The template is a superset of the folders' `_template.md` files; keep their header fields exactly so existing agents can still read them.
 - Replace the epic's "Proposed ticket breakdown (draft)" section with the real ordered list, linking each ticket, and showing dependencies. This is the epic's map; do not create a separate planning document.
 - Set the epic's `Status` to `in-tickets` in the epic and in the `Epics/README.md` table (only if every part of the epic is ticketed or explicitly deferred; otherwise leave the status and note what remains).
 - Report the files written. Do not commit.

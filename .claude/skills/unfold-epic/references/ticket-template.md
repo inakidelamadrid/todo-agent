@@ -9,8 +9,8 @@ Use this for both workspaces. The header block and the Goal / Details / Acceptan
 - **Workspace:** backend | frontend
 - **Epic:** [EPIC-00N: Name](../../Epics/EPIC-00N-name.md) §5.1
 - **Assigned agent / harness / model:**
-- **Depends on:** BE-000, FE-000 (or none)
-- **Can run in parallel with:** BE-000 (or none)
+- **Depends on:** BE-000-friendly-name, FE-000-friendly-name (or none)
+- **Can run in parallel with:** BE-000-friendly-name (or none)
 - **Public endpoint?** no (backend only; if yes, say how it is guarded)
 - **Review size:** ~120 lines, 4 files, ~10 min
 
@@ -86,7 +86,7 @@ Things that should *not* be in the diff: …
 
 ## Out of scope
 
-- The tempting next step → owned by BE-000.
+- The tempting next step → owned by BE-000-friendly-name.
 
 ## Assumptions
 
