@@ -1,6 +1,7 @@
-import { FlaskConical, Inbox, ListChecks, ReceiptText } from 'lucide-react'
+import { Compass, FlaskConical, Inbox, ListChecks, ReceiptText } from 'lucide-react'
 import { BillsMonthView } from '@/features/bills/components/BillsMonthView'
 import { InboxScreen } from '@/features/inbox/InboxScreen'
+import { NowQuestionsPreview } from '@/features/now/components/NowQuestionsPreview'
 import { PlaygroundScreen } from '@/features/playground/PlaygroundScreen'
 import { TasksScreen } from '@/features/tasks/TasksScreen'
 import type { ScreenDef } from '@/lib/screen'
@@ -16,5 +17,12 @@ export const screens: readonly ScreenDef[] = [
     icon: <FlaskConical className="size-4" aria-hidden="true" />,
     adminOnly: true,
     render: () => <PlaygroundScreen />,
+  },
+  {
+    id: 'dev-now',
+    label: 'What now? (dev)',
+    icon: <Compass className="size-4" aria-hidden="true" />,
+    devOnly: true,
+    render: () => <NowQuestionsPreview />,
   },
 ]
