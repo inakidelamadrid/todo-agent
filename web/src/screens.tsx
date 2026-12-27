@@ -1,7 +1,7 @@
 import { Compass, FlaskConical, Inbox, ListChecks, ReceiptText } from 'lucide-react'
 import { BillsMonthView } from '@/features/bills/components/BillsMonthView'
 import { InboxScreen } from '@/features/inbox/InboxScreen'
-import { NowQuestionsPreview } from '@/features/now/components/NowQuestionsPreview'
+import { NowScreen } from '@/features/now/NowScreen'
 import { PlaygroundScreen } from '@/features/playground/PlaygroundScreen'
 import { TasksScreen } from '@/features/tasks/TasksScreen'
 import type { ScreenDef } from '@/lib/screen'
@@ -11,18 +11,12 @@ export const screens: readonly ScreenDef[] = [
   { id: 'bills', label: 'Bills', icon: <ReceiptText className="size-4" aria-hidden="true" />, render: () => <BillsMonthView /> },
   { id: 'inbox', label: 'Inbox', icon: <Inbox className="size-4" aria-hidden="true" />, render: () => <InboxScreen /> },
   { id: 'tasks', label: 'Tasks', icon: <ListChecks className="size-4" aria-hidden="true" />, render: () => <TasksScreen /> },
+  { id: 'now', label: 'What now?', icon: <Compass className="size-4" aria-hidden="true" />, render: () => <NowScreen /> },
   {
     id: 'playground',
     label: 'Playground',
     icon: <FlaskConical className="size-4" aria-hidden="true" />,
     adminOnly: true,
     render: () => <PlaygroundScreen />,
-  },
-  {
-    id: 'dev-now',
-    label: 'What now? (dev)',
-    icon: <Compass className="size-4" aria-hidden="true" />,
-    devOnly: true,
-    render: () => <NowQuestionsPreview />,
   },
 ]
