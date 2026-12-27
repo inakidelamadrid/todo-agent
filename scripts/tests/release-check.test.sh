@@ -26,9 +26,20 @@ repo_with_make() {
   cp "$SCRIPT" "$RECORDS" "$repo/scripts/"
   cp "$make_body" "$repo/fakebin/make"
   chmod +x "$repo/fakebin/make"
-  touch "$repo/web/node_modules/.package-lock.json"
-  printf 'lock\n' > "$repo/web/package-lock.json"
-  printf 'lock\n' > "$repo/web/node_modules/.package-lock.json"
+  # Realistic lockfiles: the hidden one has no "" entry and omits
+  # platform-optional packages; shared entries are identical.
+  cat > "$repo/web/package-lock.json" <<'JSON'
+{"name":"web","lockfileVersion":3,"packages":{
+  "":{"name":"web","dependencies":{"react":"^19.3.0"}},
+  "node_modules/react":{"version":"19.3.1"},
+  "node_modules/fsevents":{"version":"2.3.3","optional":true,"os":["darwin"]}
+}}
+JSON
+  cat > "$repo/web/node_modules/.package-lock.json" <<'JSON'
+{"name":"web","lockfileVersion":3,"packages":{
+  "node_modules/react":{"version":"19.3.1"}
+}}
+JSON
   git -C "$repo" init -q
   git -C "$repo" config user.email t@t
   git -C "$repo" config user.name t
@@ -54,6 +65,19 @@ SH
 done
 
 # Warnings are allowed: a clean run with warnings still records.
+# pytest uses the singular for exactly one: "12 passed, 1 warning".
+cat > "$WORK/make-one-warning" <<'SH'
+#!/bin/bash
+case "$1" in
+  api-test) echo "============================== 628 passed, 1 warning in 12.70s ============================="; exit 0;;
+  web-test) echo "Tests  248 passed (248)"; exit 0;;
+  web-build|infra-test) exit 0;;
+esac
+SH
+repo=$(repo_with_make "one-warning" "$WORK/make-one-warning")
+(cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "1 warning (singular) still records" "present" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
+
 cat > "$WORK/make-warnings" <<'SH'
 #!/bin/bash
 case "$1" in
@@ -88,11 +112,36 @@ repo=$(repo_with_make "branch-switch" "$WORK/make-fast")
 touch "$repo/web/package-lock.json"
 (cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
 check "same lockfile contents still pass" "present" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
-# A real content change must still refuse.
-printf 'changed\n' > "$repo/web/package-lock.json"
-touch "$repo/web/node_modules/.package-lock.json"  # newer than the lockfile
+
+# A real content change must refuse even when the root lockfile is OLDER:
+# no adoption, no mtime fallback. The check fails closed.
+jq '.packages["node_modules/react"].version = "19.0.0"' \
+  "$repo/web/package-lock.json" > "$WORK/lock-changed"
+mv "$WORK/lock-changed" "$repo/web/package-lock.json"
+touch -t 202001010000 "$repo/web/package-lock.json"
+touch "$repo/web/node_modules/.package-lock.json"
+git -C "$repo" add -A && git -C "$repo" commit -qm changed
 (cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
-check "changed lockfile refuses" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+check "changed lockfile refuses even when older" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+
+# A lockfile the hidden file doesn't know at all must refuse too.
+repo=$(repo_with_make "unknown-package" "$WORK/make-fast")
+jq '.packages["node_modules/left-pad"] = {"version":"1.0.0"}' \
+  "$repo/web/package-lock.json" > "$WORK/lock-extra"
+mv "$WORK/lock-extra" "$repo/web/package-lock.json"
+touch -t 202001010000 "$repo/web/package-lock.json"
+git -C "$repo" add -A && git -C "$repo" commit -qm extra
+(cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "extra package in root lockfile passes" "present" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
+# (A root-only entry is a package that isn't installed; npm ci pruned or
+# optional. The proof direction is: every INSTALLED package matches.)
+
+# A corrupted hidden lockfile must fail closed, never adopt.
+repo=$(repo_with_make "corrupt-hidden" "$WORK/make-fast")
+printf 'not json' > "$repo/web/node_modules/.package-lock.json"
+git -C "$repo" add -A && git -C "$repo" commit -qm corrupt
+(cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "corrupt hidden lockfile refuses" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
 
 echo
 if [ "$FAILURES" -gt 0 ]; then

@@ -51,3 +51,16 @@ Found on 2026-12-27 on `main` at `da4561e`, by running both scripts in a tempora
 4. The watchdog closes stdout/stderr/stdin, so `make release-check | cat` returns when the run does; a piped fast-run case covers it.
 5. Package check compares a sha1 of `package-lock.json` stored in `web/node_modules/.package-lock.sha1`, adopting it only at record time (writing earlier would dirty the tree); mtime-only and content-change cases cover it.
 `make infra-test` runs every `scripts/tests/*.test.sh` and fails on any case (verified with a forced failure). `make release-check` runs `infra-test` after `web-build`: 24.9 s total.
+
+2026-12-27 (review round 1, two points):
+1. Singular `1 warning` was rejected; the allow-list now accepts
+   `warning` and `warnings`, with a singular case in the tests.
+2. `cmp -s package-lock.json node_modules/.package-lock.json` never
+   matches on a real install (confirmed: the hidden lockfile has no ""
+   entry and omits platform-optional packages). The mtime fallback and
+   the silent `else ADOPT_MARKER=1` are gone. The check now proves
+   contents with jq: every package entry the hidden lockfile lists must
+   be identical to the root lockfile's entry for the same path. No
+   marker file is written at all; a corrupt hidden lockfile, a version
+   mismatch (even when the root file is older) and a jq failure all fail
+   closed. Verified against the real install and in the fixture tests.
