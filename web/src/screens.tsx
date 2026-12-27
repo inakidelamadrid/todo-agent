@@ -1,6 +1,5 @@
-import { Compass, FlaskConical, Inbox, ListChecks, ReceiptText, Timer } from 'lucide-react'
+import { Compass, FlaskConical, Inbox, ListChecks, ReceiptText } from 'lucide-react'
 import { BillsMonthView } from '@/features/bills/components/BillsMonthView'
-import { FocusTimerPreview } from '@/features/focus/components/FocusTimerPreview'
 import { InboxScreen } from '@/features/inbox/InboxScreen'
 import { NowScreen } from '@/features/now/NowScreen'
 import { PlaygroundScreen } from '@/features/playground/PlaygroundScreen'
@@ -19,12 +18,5 @@ export const screens: readonly ScreenDef[] = [
     icon: <FlaskConical className="size-4" aria-hidden="true" />,
     adminOnly: true,
     render: () => <PlaygroundScreen />,
-  },
-  {
-    id: 'dev-focus',
-    label: 'Focus timer (dev)',
-    icon: <Timer className="size-4" aria-hidden="true" />,
-    devOnly: true,
-    render: () => <FocusTimerPreview />,
   },
 ]

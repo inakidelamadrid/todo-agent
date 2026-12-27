@@ -5,9 +5,10 @@ import { useTasksStore } from '@/features/tasks/store/useTasksStore'
 import { isApiError, nowApi } from './api/client'
 import { NowCard, type NowCardView } from './components/NowCard'
 import { NowQuestions } from './components/NowQuestions'
-import { INITIAL_STATE, MAX_REROLLS, nowReducer, type NowState } from './model/flow'
+import { INITIAL_STATE, isFocusState, MAX_REROLLS, nowReducer, type NowState } from './model/flow'
 import { EMPTY_ANSWER, type NowAnswer } from './model/lastAnswer'
 import type { NowRequest, SuggestionAction } from './model/types'
+import { NowFocus } from './NowFocus'
 import { useLastNowAnswer } from './useLastNowAnswer'
 
 const errorMessage = (e: unknown): string =>
@@ -62,12 +63,6 @@ export const NowScreen = () => {
     }
   }
 
-  const onStart = () =>
-    void act('started', () => {
-      toast('Focus timer comes next.')
-      dispatch({ type: 'reset' })
-    })
-
   const onAnother = () =>
     void act('rerolled', () => {
       dispatch({ type: 'rerolled' })
@@ -75,12 +70,20 @@ export const NowScreen = () => {
       if (nowReducer(state, { type: 'rerolled' }).step === 'loading') void ask()
     })
 
-  const onNotToday = () =>
-    void act('not-today', () => {
-      toast('Okay, it’s off today’s list.')
-      refreshTasks()
-      void ask()
-    })
+  const afterNotToday = () => {
+    toast('Okay, it’s off today’s list.')
+    refreshTasks()
+    void ask()
+  }
+
+  const onNotToday = () => void act('not-today', afterNotToday)
+
+  /** "Not today" from the stuck card: the suggestion hasn't been answered yet. */
+  const snoozeFocused = async () => {
+    if (!isFocusState(state) || !state.result.suggestionId) return
+    await nowApi.recordAction(state.result.suggestionId, 'not-today')
+    afterNotToday()
+  }
 
   const view = cardView(state)
 
@@ -100,11 +103,12 @@ export const NowScreen = () => {
           <Button variant="outline" onClick={() => void ask()}>Try again</Button>
         </section>
       )}
+      {isFocusState(state) && <NowFocus state={state} dispatch={dispatch} onNotToday={snoozeFocused} onTaskDone={refreshTasks} />}
       {view && (
         <NowCard
           view={view}
           busy={busy}
-          onStart={onStart}
+          onStart={() => dispatch({ type: 'start' })}
           onAnother={onAnother}
           onNotToday={onNotToday}
           onAskAgain={() => dispatch({ type: 'reset' })}
