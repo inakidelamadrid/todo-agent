@@ -24,7 +24,7 @@ That's the error state working as designed, not a bug.
 
 You have already done these for the Bills app:
 
-- `api/.env` with the Clerk values (see `RUNBOOK-clerk-setup.md`).
+- `api/.env` with the Clerk values (see `runbooks/clerk-setup.md`).
 - `web/.env.local` with `VITE_CLERK_PUBLISHABLE_KEY`.
 - Docker running.
 
@@ -138,7 +138,7 @@ never injects HTML from the server.
    - *Limit reached: 10 test messages per hour.* (only successful sends count)
    - *Telegram is not configured.* (`TELEGRAM_BOT_TOKEN` or
      `TELEGRAM_ALLOWED_USER_ID` is missing in `api/.env`, see
-     `RUNBOOK-telegram-setup.md`)
+     `runbooks/telegram-setup.md`)
    - *Telegram refused the message. Try again in a minute.* (a wrong token,
      you never pressed **Start** on the bot, or Telegram is unreachable)
 

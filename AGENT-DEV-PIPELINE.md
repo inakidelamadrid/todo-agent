@@ -95,7 +95,7 @@ todo-agent/
 │       └── components/        what you see, one file per piece
 ├── Makefile             Every command you need: `make help`.
 ├── docker-compose.yml   Postgres and Redis for local work.
-└── RUNBOOK-*.md         Step-by-step for humans (migrations, Telegram, Clerk).
+└── runbooks/              Step-by-step for humans (migrations, Telegram, Clerk).
 ```
 
 ### Follow one click

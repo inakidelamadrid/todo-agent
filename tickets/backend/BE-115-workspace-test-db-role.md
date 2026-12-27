@@ -33,7 +33,7 @@ None new.
 
 ## Details
 
-**Files:** `Makefile` (changed), `scripts/workspace_test_env.sh` (new), `RUNBOOK-workspace-test-env.md` (new).
+**Files:** `Makefile` (changed), `scripts/workspace_test_env.sh` (new), `runbooks/workspace-test-env.md` (new).
 
 `make workspace-test-env name=reviewer dest=../todo-agent-reviewer`, run from a workspace that already has the owner's `.env.db` and a running `make db-up`:
 
@@ -45,7 +45,7 @@ None new.
 
 `make test-env-check` (any workspace): prints ✓/✗ for "`.env.db` present", "Postgres reachable with these credentials" and "can create and drop a database", never a value.
 
-`RUNBOOK-workspace-test-env.md`: when to run it, how to rotate, and how to remove a role (`DROP ROLE` after dropping its `_test_*` databases).
+`runbooks/workspace-test-env.md`: when to run it, how to rotate, and how to remove a role (`DROP ROLE` after dropping its `_test_*` databases).
 
 ## Steps
 
