@@ -7,9 +7,13 @@ import { useSessionStore } from '@/features/auth/useSessionStore'
 import { QuickAddContainer } from '@/features/inbox/QuickAddContainer'
 import { RailStatus } from '@/features/bills/components/RailStatus'
 import { useHashScreen, visibleNav } from '@/lib/screen'
+import { useShortcut } from '@/lib/shortcut'
 import { screens } from '@/screens'
 
+const openWhatNow = () => void (window.location.hash = '#now')
+
 const SignedInApp = () => {
+  useShortcut('n', openWhatNow)
   const admin = useSessionStore((s) => isAdmin(s.me))
   const ctx = { isAdmin: admin, isDev: import.meta.env.DEV }
   const screen = useHashScreen(screens, ctx)
