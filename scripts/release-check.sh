@@ -34,12 +34,29 @@ HEAD=$(git rev-parse HEAD)
 
 [ -z "$(git status --porcelain)" ] || die "Working tree is dirty: commit or stash first."
 
-# Stale or missing web packages: refuse early. API packages need no check,
-# because uv run syncs them.
-if [ ! -f web/node_modules/.package-lock.json ] || \
-   [ web/package-lock.json -nt web/node_modules/.package-lock.json ]; then
-  die "web/node_modules is missing or stale — run: cd web && npm ci"
+# Stale or missing web packages: refuse early. Compare CONTENTS, not file
+# times: switching branches rewrites package-lock.json without changing
+# the installed packages, so an mtime check refuses a clean tree
+# (BUG-004). npm's hidden lockfile has a different shape from the root
+# one: no "" entry and platform-optional packages omitted. What proves
+# "these packages match this lockfile" is that every package entry the
+# hidden file lists is identical to the root lockfile's entry for the
+# same path. Anything else — including a jq failure — fails closed.
+packages_match() {
+  jq -e -n \
+    --slurpfile root web/package-lock.json \
+    --slurpfile hidden web/node_modules/.package-lock.json '
+      ($root[0].packages // {}) as $r
+      | ($hidden[0].packages // {}) as $h
+      | ($h | keys) as $paths
+      | ($paths | length) > 0
+        and all($paths[]; . as $p | ($r | has($p)) and $r[$p] == $h[$p])
+    ' >/dev/null 2>&1
+}
+if [ ! -f web/node_modules/.package-lock.json ]; then
+  die "web/node_modules is missing — run: cd web && npm ci"
 fi
+packages_match || die "web/node_modules does not match package-lock.json — run: cd web && npm ci"
 
 STEP_PID=
 WATCHDOG_PID=
@@ -67,6 +84,10 @@ run_step() {
   env POSTGRES_DB="$RELEASE_DB" NO_COLOR=1 "$@" >"$STEP_LOG" 2>&1 &
   STEP_PID=$!
   (
+    # Detached: no inherited stdout/stderr, or a pipeline like
+    # `make release-check | cat` would wait for this sleep to finish
+    # even after the run is done (BUG-004).
+    exec >/dev/null 2>&1 </dev/null
     sleep "$remaining"
     kill -KILL -"$STEP_PID" 2>/dev/null
   ) &
@@ -95,9 +116,13 @@ api_summary() {
   local line counts passed not_passed
   line=$(grep -E '=+ .* in [0-9.]+s *=+ *$' "$STEP_LOG" | tail -n 1)
   [ -n "$line" ] || die "api-test: no pytest summary found."
-  counts=$(printf '%s' "$line" | grep -oE '[0-9]+ (passed|failed|errors?|skipped)')
+  # Allow-list, not deny-list: only passed and warning(s) may appear.
+  # pytest uses the singular for exactly one: "12 passed, 1 warning".
+  # xfailed, xpassed, deselected and anything pytest adds later all make
+  # the run unclean (BUG-004).
+  counts=$(printf '%s' "$line" | grep -oE '[0-9]+ [a-z]+')
+  not_passed=$(printf '%s\n' "$counts" | awk '$2!="passed" && $2!="warning" && $2!="warnings"{s+=$1} END{print s+0}')
   passed=$(printf '%s\n' "$counts" | awk '$2=="passed"{s+=$1} END{print s+0}')
-  not_passed=$(printf '%s\n' "$counts" | awk '$2!="passed"{s+=$1} END{print s+0}')
   [ "$passed" -gt 0 ] && [ "$not_passed" -eq 0 ] || die "api-test: not a clean pass."
   API_COUNT=$passed
 }
@@ -120,6 +145,8 @@ api_summary
 run_step web-test make web-test
 web_summary
 run_step web-build make web-build
+# The infra scripts' own tests gate the release too (BUG-004).
+run_step infra-test make infra-test
 
 TOTAL=$(echo "$(now) - $START" | bc)
 
