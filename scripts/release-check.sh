@@ -34,11 +34,30 @@ HEAD=$(git rev-parse HEAD)
 
 [ -z "$(git status --porcelain)" ] || die "Working tree is dirty: commit or stash first."
 
-# Stale or missing web packages: refuse early. API packages need no check,
-# because uv run syncs them.
-if [ ! -f web/node_modules/.package-lock.json ] || \
-   [ web/package-lock.json -nt web/node_modules/.package-lock.json ]; then
-  die "web/node_modules is missing or stale — run: cd web && npm ci"
+# Stale or missing web packages: refuse early. Compare CONTENTS, not file
+# times: switching branches rewrites package-lock.json without changing
+# the installed packages, so an mtime check refuses a clean tree
+# (BUG-004). A stale or missing marker falls back to the mtime check.
+checksum_matches() {
+  local marker=web/node_modules/.package-lock.sha1
+  [ -f "$marker" ] || return 1
+  [ "$(shasum -a 1 web/package-lock.json | awk '{print $1}')" = "$(cat "$marker")" ]
+}
+if [ ! -f web/node_modules/.package-lock.json ]; then
+  die "web/node_modules is missing — run: cd web && npm ci"
+fi
+if ! checksum_matches; then
+  # No usable marker yet: adopt the current contents if the installed
+  # lockfile already agrees with the root one (npm ci copies it). The
+  # marker is written only at record time, after the clean-tree check:
+  # writing it now would itself dirty the tree (BUG-004).
+  if cmp -s web/package-lock.json web/node_modules/.package-lock.json; then
+    ADOPT_MARKER=1
+  elif [ web/package-lock.json -nt web/node_modules/.package-lock.json ]; then
+    die "web/node_modules is stale — run: cd web && npm ci"
+  else
+    ADOPT_MARKER=1
+  fi
 fi
 
 STEP_PID=
@@ -67,6 +86,10 @@ run_step() {
   env POSTGRES_DB="$RELEASE_DB" NO_COLOR=1 "$@" >"$STEP_LOG" 2>&1 &
   STEP_PID=$!
   (
+    # Detached: no inherited stdout/stderr, or a pipeline like
+    # `make release-check | cat` would wait for this sleep to finish
+    # even after the run is done (BUG-004).
+    exec >/dev/null 2>&1 </dev/null
     sleep "$remaining"
     kill -KILL -"$STEP_PID" 2>/dev/null
   ) &
@@ -95,9 +118,12 @@ api_summary() {
   local line counts passed not_passed
   line=$(grep -E '=+ .* in [0-9.]+s *=+ *$' "$STEP_LOG" | tail -n 1)
   [ -n "$line" ] || die "api-test: no pytest summary found."
-  counts=$(printf '%s' "$line" | grep -oE '[0-9]+ (passed|failed|errors?|skipped)')
+  # Allow-list, not deny-list: only passed and warnings may appear.
+  # xfailed, xpassed, deselected and anything pytest adds later all make
+  # the run unclean (BUG-004).
+  counts=$(printf '%s' "$line" | grep -oE '[0-9]+ [a-z]+')
+  not_passed=$(printf '%s\n' "$counts" | awk '$2!="passed" && $2!="warnings"{s+=$1} END{print s+0}')
   passed=$(printf '%s\n' "$counts" | awk '$2=="passed"{s+=$1} END{print s+0}')
-  not_passed=$(printf '%s\n' "$counts" | awk '$2!="passed"{s+=$1} END{print s+0}')
   [ "$passed" -gt 0 ] && [ "$not_passed" -eq 0 ] || die "api-test: not a clean pass."
   API_COUNT=$passed
 }
@@ -120,6 +146,8 @@ api_summary
 run_step web-test make web-test
 web_summary
 run_step web-build make web-build
+# The infra scripts' own tests gate the release too (BUG-004).
+run_step infra-test make infra-test
 
 TOTAL=$(echo "$(now) - $START" | bc)
 
@@ -127,6 +155,10 @@ TOTAL=$(echo "$(now) - $START" | bc)
 # exact tree, not for a commit or an edit that landed mid-run.
 [ -z "$(git status --porcelain)" ] || die "Tree changed during the run — no record written."
 [ "$(git rev-parse HEAD)" = "$HEAD" ] || die "HEAD moved during the run — no record written."
+
+if [ "${ADOPT_MARKER:-0}" = 1 ]; then
+  shasum -a 1 web/package-lock.json | awk '{print $1}' > web/node_modules/.package-lock.sha1
+fi
 
 TREE=$(git rev-parse 'HEAD^{tree}')
 scripts/release-records.sh add "$TREE" "$HEAD" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \

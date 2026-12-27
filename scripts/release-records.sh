@@ -41,7 +41,9 @@ list_records() {
   local file=$1
   [ -f "$file" ] || return 0
   # fromjson skips a damaged line; the filter drops the malformed objects.
-  jq -cR "fromjson? | select(. != null) | select(${VALID_RECORD})" "$file"
+  # An unreadable file must be an error, never an empty store: add would
+  # otherwise replace every record with the new one (BUG-004).
+  jq -cR "fromjson? | select(. != null) | select(${VALID_RECORD})" "$file" || return 1
 }
 
 case "${1:-}" in
@@ -52,7 +54,8 @@ case "${1:-}" in
   get)
     tree=${2:?"usage: release-records get <tree> [file]"}
     file=${3:-$STORE}
-    list_records "$file" | jq -c "select(.tree == \"${tree}\")"
+    [[ "$tree" =~ ^[0-9a-f]{40}$ ]] || { echo "tree must be 40 lowercase hex characters" >&2; exit 1; }
+    list_records "$file" | jq -c --arg tree "$tree" 'select(.tree == $tree)'
     ;;
   add)
     tree=${2:?"usage: release-records add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> [file]"}
@@ -68,8 +71,14 @@ case "${1:-}" in
       --argjson durationSeconds "$duration" \
       --argjson apiTests "$api_tests" --argjson webTests "$web_tests" \
       "{tree: \$tree, commit: \$commit, testedAt: \$testedAt, durationSeconds: \$durationSeconds, apiTests: \$apiTests, webTests: \$webTests} | if (${VALID_RECORD}) then . else error(\"invalid record\") end")
+    # Read the old store FIRST: if that fails, stop. set -e doesn't
+    # propagate out of a command substitution, so the check is explicit.
+    old=$(list_records "$file") || {
+      echo "cannot read existing store $file — refusing to replace it" >&2
+      exit 1
+    }
     # Same-tree replacement, then append, then keep the newest 10.
-    kept=$( (list_records "$file" | jq -c "select(.tree != \"${tree}\")"; echo "$record") | tail -n "$MAX_RECORDS")
+    kept=$( (printf '%s\n' "$old" | jq -c --arg tree "$tree" 'select(.tree != $tree)'; echo "$record") | tail -n "$MAX_RECORDS")
     tmp="${file}.tmp"
     printf '%s\n' "$kept" > "$tmp"
     mv "$tmp" "$file"

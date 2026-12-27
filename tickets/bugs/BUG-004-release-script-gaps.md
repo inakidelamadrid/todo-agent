@@ -43,3 +43,11 @@ Found on 2026-12-27 on `main` at `da4561e`, by running both scripts in a tempora
 - [ ] `make infra-test` passes, and `make release-check` runs it and still finishes within 30 seconds
 
 ## Notes / log
+
+2026-12-27: fixed on branch idelamadrid/BUG-004.
+1. `add` reads the old store first and stops if jq can't (unreadable file); a case with chmod 000 covers it.
+2. `get` uses `jq --arg` and refuses a tree that isn't 40 lowercase hex.
+3. pytest summary is an allow-list (passed, warnings); xfailed/xpassed/deselected each have a case.
+4. The watchdog closes stdout/stderr/stdin, so `make release-check | cat` returns when the run does; a piped fast-run case covers it.
+5. Package check compares a sha1 of `package-lock.json` stored in `web/node_modules/.package-lock.sha1`, adopting it only at record time (writing earlier would dirty the tree); mtime-only and content-change cases cover it.
+`make infra-test` runs every `scripts/tests/*.test.sh` and fails on any case (verified with a forced failure). `make release-check` runs `infra-test` after `web-build`: 24.9 s total.
