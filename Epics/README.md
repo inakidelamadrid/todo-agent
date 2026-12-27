@@ -24,6 +24,7 @@ Epics are feature-level requirements, polished by the human before they become w
 | [EPIC-010: Telegram notification policy and outbox](EPIC-010-telegram-notification-policy-outbox.md) | in-tickets | Split from EPIC-008: `service.send` with quiet hours, pause, caps, grouping, the outbound queue and worker, 429 back-off, email fallback, notification settings and the status card |
 | [EPIC-011: Telegram debugger: explain and replay](EPIC-011-telegram-debugger-explain-replay.md) | in-tickets | Split from EPIC-008 §5.7: the playground's route explainer and the confirmed *Run for real* replay |
 | [EPIC-013: App Extensions](EPIC-013-app-extensions.md) | in-tickets | Optional abilities behind ports, starting with media to text: transcribing voice notes and reading photos through make.com. Split from EPIC-008 §5.4 |
+| [EPIC-014: Deploy the backend to Render](EPIC-014-deploy-backend-render.md) | in-tickets | Production for the API: a Render Blueprint with a free web service and paid Postgres, secrets entered in the dashboard, a local test gate before each release, and an hourly ping and health check |
 
 ## Lifecycle
 
@@ -63,7 +64,7 @@ The notification policy half of F-6 (quiet hours, pause, caps, grouping) is tick
 - [BE-057](../tickets/backend/BE-057-job-failure-alert.md): Tell the owner when a job fails for good. Depends on: BE-054, BE-030, BE-031
 - [FE-008](../tickets/frontend/FE-008-worker-status-line.md): Background worker status line in the settings sheet. Depends on: BE-056, FE-007
 
-Unblocks BE-031 to BE-033 (Telegram delivery). Running the worker and scheduler in production is undecided, along with hosting.
+Unblocks BE-031 to BE-033 (Telegram delivery). Hosting the API is EPIC-014. Running the worker and scheduler in production is still undecided.
 
 ## Suggested order
 
