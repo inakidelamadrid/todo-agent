@@ -20,7 +20,7 @@ Tests alone don't show a route working end to end, and `CLAUDE.md` asks for live
 
 ## Read first
 
-- `api/.env.example`, `api/app/settings.py` (which settings are required at startup), `RUNBOOK-clerk-setup.md`.
+- `api/.env.example`, `api/app/settings.py` (which settings are required at startup), `runbooks/clerk-setup.md`.
 - BE-115's script (reuse its role and its refusal rules).
 
 ## Design
@@ -33,7 +33,7 @@ None new.
 
 ## Details
 
-**Files:** `scripts/workspace_test_env.sh` (changed, or a sibling `workspace_api_env.sh`), `Makefile` (changed), `RUNBOOK-workspace-test-env.md` (changed).
+**Files:** `scripts/workspace_test_env.sh` (changed, or a sibling `workspace_api_env.sh`), `Makefile` (changed), `runbooks/workspace-test-env.md` (changed).
 
 `make workspace-api-env name=reviewer dest=../todo-agent-reviewer`:
 

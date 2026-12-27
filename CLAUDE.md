@@ -76,7 +76,7 @@ One model, shared by frontend and backend. Change both sides together.
 - **Machines** (scripts) send `X-API-Key`. The browser never holds an API key; the Vite dev proxy only forwards `/api/*`.
 - **API:** one dependency, `require_principal`, returns `User` or `Machine` (`api/app/principal.py`). A bearer token wins over an API key sent with it. Token checks are pure (`check_claims`); the RS256 signature check is a port with one adapter (`api/app/session_token.py`, PyJWT). Only users in `CLERK_ALLOWED_USER_IDS` pass: non-owner → `403`, anything else invalid → `401`.
 - `GET /me` returns `{ userId, kind: "user", roles }` (`roles` is `["admin"]` when the user is in `ADMIN_USER_IDS`, else `[]`; PR #33) and requires a person (`require_user`).
-- **Config** (all required, the app refuses to start without them): `CLERK_JWT_PUBLIC_KEY`, `CLERK_AUTHORIZED_PARTIES`, `CLERK_ALLOWED_USER_IDS` in `api/.env`; `VITE_CLERK_PUBLISHABLE_KEY` in `web/.env.local`. Optional: `ADMIN_USER_IDS` in `api/.env` (empty means nobody is an admin, PR #33). Setup steps: `RUNBOOK-clerk-setup.md`.
+- **Config** (all required, the app refuses to start without them): `CLERK_JWT_PUBLIC_KEY`, `CLERK_AUTHORIZED_PARTIES`, `CLERK_ALLOWED_USER_IDS` in `api/.env`; `VITE_CLERK_PUBLISHABLE_KEY` in `web/.env.local`. Optional: `ADMIN_USER_IDS` in `api/.env` (empty means nobody is an admin, PR #33). Setup steps: `runbooks/clerk-setup.md`.
 - Tests sign tokens with a key pair generated in the test, never a real Clerk key.
 
 ## Telegram & Playground (EPIC-008)

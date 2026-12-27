@@ -19,7 +19,7 @@ Several steps can only be done by you, in the BotFather chat. Writing them down 
 
 ## Read first
 
-- `RUNBOOK-migrations.md`: tone and format.
+- `runbooks/migrations.md`: tone and format.
 - https://core.telegram.org/bots/features#botfather
 
 ## Design
@@ -35,7 +35,7 @@ None new. Standard library and what is already installed.
 
 **Files**
 
-- `RUNBOOK-telegram.md` (new, repo root).
+- `runbooks/telegram.md` (new).
 - `api/app/telegram/routing.py` (changed): `COMMAND_DESCRIPTIONS: Mapping[str, str]`, the 11 user-facing commands from epic §5.1 with a short description each (`start` is not listed).
 - `api/scripts/telegram_webhook.py` (changed): subcommands `commands` and `whoami`. `Makefile`: `telegram-commands`, `telegram-whoami`.
 - `api/tests/test_telegram_commands.py` (new).
