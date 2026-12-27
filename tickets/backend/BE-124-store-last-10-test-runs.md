@@ -106,3 +106,11 @@ Should *not* be in the diff: git commands, running tests, a `make` target.
 - Reading the store in a hook → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
 
 ## Notes / log
+
+2026-12-27 (first pass, superseded): built `api/scripts/release_records.py`
+as a Python module; that was the wrong layer. Reworked below: the store is
+infra, not business app, so it is `scripts/release-records.sh` (bash + jq,
+no virtualenv), reached through `make deployreqs-list` and
+`make deployreqs-add tree=… commit=… seconds=… api=… web=…`. The Python
+files and their tests are removed. Contract unchanged: same-tree replace,
+newest 10, malformed lines never count, atomic temp-file + mv write.
