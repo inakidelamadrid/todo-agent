@@ -1,6 +1,6 @@
 # BE-124: Store the last 10 test runs in `.deployreqs`
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
@@ -8,11 +8,11 @@
 - **Depends on:** none
 - **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
-- **Review size:** ~70 lines, 2 files plus tests, ~8 min
+- **Review size:** ~85 lines, 1 script plus `Makefile` and `.gitignore`, ~8 min
 
 ## Goal
 
-A small module reads and writes `.deployreqs`: one JSON record per passing test run, newest last, never more than 10.
+A small shell script reads and writes `.deployreqs`: one JSON record per passing test run, newest last, never more than 10.
 
 ## Why this ticket exists
 
@@ -20,44 +20,37 @@ The push gate needs proof that a given version of the code was tested. This tick
 
 ## Read first
 
-- `api/scripts/clerk_jwks.py`: the house shape for a script, a pure core with a thin edge.
+- Root `CLAUDE.md`, "Infra code: shell, not Python".
 - **A git *tree* hash** identifies the exact contents of every file in a commit. Two commits with the same files have the same tree, even if their messages differ. That makes it the right key for "was this code tested?". See [Git objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects).
 
 ## Design
 
-- **Pattern:** functional core, imperative shell. Parsing, adding and finding are pure functions over text and tuples. Two small functions touch the disk.
-- **Data flow:** file text → `parse_records` → `add_record` → `format_records` → file text.
+- **Pattern:** one script with three commands. Every read goes through one filter, `VALID_RECORD`, so no command can see a damaged line as proof.
+- **Data flow:** `add`: valid records → drop the same tree → append → keep the newest 10 → temporary file → `mv`.
 
 ## Packages
 
-None new. Standard library only, because the git hook runs this file with the system `python3`, outside the project's environment.
+None in the project. The script needs `bash` 3.2 or later and `jq`, both part of macOS, and no virtualenv, so a git hook can run it.
 
 ## Details
 
-- **Files:**
-  - `api/scripts/release_records.py` (new)
-  - `.gitignore` (changed): add `.deployreqs`
-  - `api/tests/test_release_records.py` (new)
-- **Python version:** the file must run on **Python 3.9** (macOS's `/usr/bin/python3`). Start with `from __future__ import annotations`; no `match` and no `dataclass(slots=True)`.
-- **Data:** `RunRecord`, a frozen dataclass. JSON keys are camelCase.
+- **Files:** `scripts/release-records.sh` (new), `Makefile` (changed: `deployreqs-list`, `deployreqs-add`), `.gitignore` (changed: `.deployreqs`).
+- **A record**, one compact JSON object per line:
 
-| Field | JSON key | Type |
-|---|---|---|
-| `tree` | `tree` | 40 lowercase hex characters |
-| `commit` | `commit` | 40 lowercase hex characters |
-| `tested_at` | `testedAt` | UTC, `YYYY-MM-DDTHH:MM:SSZ` |
-| `duration_seconds` | `durationSeconds` | number, one decimal |
-| `api_tests` | `apiTests` | int, above 0 |
-| `web_tests` | `webTests` | int, above 0 |
+| Key | Type |
+|---|---|
+| `tree` | 40 lowercase hex characters |
+| `commit` | 40 lowercase hex characters |
+| `testedAt` | UTC, `YYYY-MM-DDTHH:MM:SSZ` |
+| `durationSeconds` | number |
+| `apiTests` | whole number, above 0 |
+| `webTests` | whole number, above 0 |
 
-- **Functions:**
-  - `MAX_RECORDS = 10`
-  - `parse_records(text: str) -> tuple[RunRecord, ...]` (pure). Skips blank and malformed lines: a damaged line must never count as proof.
-  - `format_records(records) -> str` (pure). One compact JSON object per line, ending in a newline.
-  - `add_record(records, new) -> tuple[RunRecord, ...]` (pure). Drops an older record with the same `tree`, appends the new one, keeps the newest 10.
-  - `find_by_tree(records, tree: str) -> RunRecord | None` (pure).
-  - `load_records(path: Path)`: returns `()` when the file doesn't exist.
-  - `save_records(path: Path, records)`: writes a temporary file beside it, then `os.replace`, so an interrupted write can't leave half a file.
+- **Commands:**
+  - `list [file]`: prints every valid record. Blank and damaged lines are skipped. A missing file prints nothing.
+  - `get <tree> [file]`: prints the record for that tree. When there is none it prints nothing and **still exits 0**, so a caller must check the output, not only the exit code.
+  - `add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> [file]`: refuses an invalid record, replaces an older record with the same tree, and keeps the newest 10.
+- **Default file:** `.deployreqs` in the folder above the script. A copy of the script somewhere else, such as `.git/hooks`, must be given the path.
 
 Example line:
 
@@ -67,38 +60,31 @@ Example line:
 
 ## Steps
 
-1. `RunRecord`, `parse_records` and `format_records`, with tests.
-2. `add_record` and `find_by_tree`, with tests.
-3. `load_records`, `save_records` and the `.gitignore` line.
+1. The record filter and `list`.
+2. `get` and `add`.
+3. The `make` targets and the `.gitignore` line.
 
 ## Tests
 
-- `test_round_trip`: format then parse returns the same records.
-- `test_malformed_lines_are_skipped`: broken JSON, a missing field, a short hash and a zero count each give no record.
-- `test_eleventh_record_drops_the_oldest`
-- `test_same_tree_replaces_the_older_record`
-- `test_find_by_tree_returns_none_when_absent`
-- `test_missing_file_loads_as_empty`
+No pytest file: the script is infra, not part of the app. It was checked by hand in temporary files (see the log). [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) adds `make infra-test`, the home for shell tests, and covers this script there.
 
 ## Acceptance criteria
 
-- [ ] The store never holds more than 10 records
-- [ ] A malformed line is never treated as a record
-- [ ] `.deployreqs` doesn't appear in `git status`
-- [ ] `/usr/bin/python3 api/scripts/release_records.py` exits without an error (Python 3.9 can load it)
-- [ ] Tests pass (`make api-test`)
+- [x] The store never holds more than 10 records
+- [x] A malformed line is never treated as a record
+- [x] `.deployreqs` doesn't appear in `git status`
+- [x] It runs with macOS's own `bash` and `jq`, without the project's virtualenv
 
 ## How to verify by hand
 
-`touch .deployreqs && git status --short` lists nothing new. Then `rm .deployreqs`.
+`make deployreqs-list` prints the valid records. `git status --short` doesn't list `.deployreqs`.
 
 ## Review guide
 
-1. `parse_records`: could any damaged line come out as a valid record?
-2. `add_record`: which record is dropped at 11?
-3. `save_records`: is the write atomic?
+1. `VALID_RECORD`: could any damaged line come out as a valid record?
+2. `add`: which record is dropped at 11, and is the write atomic?
 
-Should *not* be in the diff: git commands, running tests, a `make` target.
+Should *not* be in the diff: git commands, running tests, anything under `api/`.
 
 ## Out of scope
 
@@ -114,3 +100,8 @@ no virtualenv), reached through `make deployreqs-list` and
 `make deployreqs-add tree=… commit=… seconds=… api=… web=…`. The Python
 files and their tests are removed. Contract unchanged: same-tree replace,
 newest 10, malformed lines never count, atomic temp-file + mv write.
+
+2026-12-27: ticket text rewritten to describe the merged script (PR #105).
+Checked again on `main` with temporary files: 12 adds leave 10 records, the
+same tree is replaced, damaged lines are skipped, and a bad hash or a zero
+count is refused. Two gaps found → [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md).

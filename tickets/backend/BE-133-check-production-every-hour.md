@@ -8,7 +8,7 @@
 - **Depends on:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
-- **Review size:** ~110 lines, 3 files plus tests, ~12 min
+- **Review size:** ~110 lines, 1 script, 1 workflow and a test, ~12 min
 
 ## Goal
 
@@ -27,26 +27,25 @@ Render checks the API from the inside. This check runs somewhere else, so it sti
 ## Design
 
 - **Pattern:** retry with a deadline. Keep trying until everything is right or 3 minutes have passed.
-- **Data flow:** address from the environment → fetch three routes → `problems` → empty: exit 0; otherwise wait and retry → deadline: exit 1.
+- **Data flow:** address from the environment → fetch three routes → `problems` → nothing printed: exit 0; otherwise wait and retry → deadline: exit 1.
 
 ## Packages
 
-None new. `urllib` from the standard library, so the workflow installs nothing. The retry is hand-written because it is one loop, and `tenacity` would add an install step to every run.
+None. `curl` and `jq` are already on macOS and on GitHub's Ubuntu runners, so the workflow installs nothing.
 
 ## Details
 
 - **Files:**
-  - `api/scripts/check_health.py` (new)
+  - `scripts/check-health.sh` (new)
   - `.github/workflows/production-health.yml` (new)
   - `Makefile` (changed): `health-check: ## Check production once by hand (needs PRODUCTION_API_URL)`
-  - `api/tests/test_check_health.py` (new)
-- **Script:**
-  - `DEADLINE_SECONDS = 180`, `PAUSE_SECONDS = 10`, and a limit per request of 90 seconds or the time left, whichever is smaller.
-  - `Answer` (frozen dataclass): `status: int | None`, `body: dict | None`.
-  - `problems(ping, health, ready) -> tuple[str, ...]` (pure): `/ping` must be `200` with `{"ping": "pong"}`, `/health` `200` with `status` `ok`, and `/ready` `200`.
-  - `wait_until_healthy(fetch, now, sleep) -> tuple[str, ...]`: takes its clock and sleep as arguments, so tests are instant.
-  - `PRODUCTION_API_URL` must be `https://` with a host. Missing or wrong: exit 2.
-  - **It never prints the address**, and catches network errors to print only their type. Prints one line per try, and the version when it passes.
+  - `scripts/tests/check-health.test.sh` (new), run by `make infra-test`
+- **Script** (`bash` 3.2 or later):
+  - `DEADLINE_SECONDS=180` and `PAUSE_SECONDS=10`, which the environment can override so the tests are quick. Each request gets `curl --max-time` of 90 seconds or the time left, whichever is smaller.
+  - `problems` prints one line per wrong route: `/ping` must be `200` with `{"ping": "pong"}`, `/health` `200` with `status` `ok`, and `/ready` `200`. A body that isn't JSON is a problem, not a crash.
+  - The loop uses bash's `SECONDS` and always stops at the deadline.
+  - `PRODUCTION_API_URL` must be `https://` with a host. Missing or wrong: exit 2, without repeating the value.
+  - **It never prints the address.** Run `curl --silent` without `--show-error`, because curl's error text contains the host name; print only its exit code. Never use `set -x`. Prints one line per try, and the version when it passes.
 - **Workflow:**
   - `schedule: cron: "23 * * * *"` and `workflow_dispatch`.
   - `if: vars.PRODUCTION_HEALTH_ENABLED == 'true'`: an on/off switch that needs no commit. It also keeps the check quiet if this merges before the launch.
@@ -55,18 +54,20 @@ None new. `urllib` from the standard library, so the workflow installs nothing. 
 
 ## Steps
 
-1. `problems` and `wait_until_healthy`, with tests.
+1. `problems` and the retry loop, with tests.
 2. The command, the `make` target and the workflow.
 3. **Human:** in the GitHub repo settings, add the Actions secret `PRODUCTION_API_URL` and the variable `PRODUCTION_HEALTH_ENABLED=true`. Check that GitHub emails you about failed workflows.
 
 ## Tests
 
-- `test_all_good_has_no_problems`
-- `test_each_wrong_route_is_named`
-- `test_slow_wake_up_is_not_a_failure`: fails for 70 fake seconds, then passes.
-- `test_gives_up_after_the_deadline`
-- `test_output_never_contains_the_address`
-- `test_plain_http_address_is_refused`
+`scripts/tests/check-health.test.sh` is plain bash. It puts a fake `curl` first on the `PATH` and uses a deadline of a few seconds, so it never touches the network.
+
+- all good: exits 0 and prints the version
+- each wrong route is named
+- a slow wake-up isn't a failure: the fake fails twice, then passes
+- it gives up after the deadline with exit 1
+- the output never contains the address, also when `curl` fails
+- a plain `http://` address is refused with exit 2
 
 ## Acceptance criteria
 
@@ -75,7 +76,8 @@ None new. `urllib` from the standard library, so the workflow installs nothing. 
 - [ ] The address appears nowhere in the workflow log
 - [ ] Setting `PRODUCTION_HEALTH_ENABLED` to `false` stops the checks
 - [ ] A scheduled run, not only a manual one, has passed
-- [ ] Tests pass (`make api-test`)
+- [ ] `make infra-test` passes, and `make release-check` still finishes within 30 seconds
+- [ ] Nothing is added under `api/`
 
 ## How to verify by hand
 
@@ -84,8 +86,8 @@ None new. `urllib` from the standard library, so the workflow installs nothing. 
 
 ## Review guide
 
-1. `wait_until_healthy`: does it always stop?
-2. Any `print`: could the address or an exception message slip out? The logs are public.
+1. The retry loop: does it always stop?
+2. Anything printed: could the address or a `curl` message slip out? The logs are public.
 3. The workflow: least permissions, and no key?
 
 Should *not* be in the diff: an API key, the address, extra actions beyond checkout.

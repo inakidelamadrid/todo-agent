@@ -5,14 +5,14 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** none
-- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Depends on:** [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) (for `make infra-test`)
+- **Can run in parallel with:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
-- **Review size:** ~80 lines, 1 file plus tests, ~10 min
+- **Review size:** ~80 lines, 1 script plus a test, ~10 min
 
 ## Goal
 
-One pure function answers "is this push allowed, and if not, why?" for every combination of workspace, branch and test proof.
+One shell function answers "is this push allowed, and if not, why?" for every combination of workspace, branch and test proof.
 
 ## Why this ticket exists
 
@@ -25,66 +25,71 @@ The rules are the part of the gate worth reading slowly. Keeping them apart from
 
 ## Design
 
-- **Pattern:** specification / predicate. Pure functions over a frozen value; no git, no files, no clock.
-- **Data flow:** hook line → `parse_push_line` → `PushRequest` → `refusal` → message or `None`.
+- **Pattern:** specification / predicate, in shell. The function decides from its arguments alone; it runs no git and reads no files.
+- **Data flow:** facts as arguments → `push_refusal` → a message and exit code 1, or silence and 0.
 
 ## Packages
 
-None new. Standard library only, and Python 3.9 compatible, for the same reason as [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md).
+None. `bash` 3.2 or later, which is what macOS has: no associative arrays, no `${x,,}`, no `mapfile`.
 
 ## Details
 
-- **Files:** `api/scripts/push_gate.py` (new), `api/tests/test_push_gate.py` (new).
-- `PROTECTED_REFS = frozenset({"refs/heads/main", "refs/heads/production"})`
-- `PushRequest` (frozen dataclass): `local_hash: str`, `remote_ref: str`, `remote_hash: str`.
-- `parse_push_line(line: str) -> PushRequest | None`: `None` for a line without exactly four parts.
-- `is_deletion(push) -> bool`, `is_new_branch(push) -> bool`
-- `refusal(push, *, can_release: bool, is_fast_forward: bool, tree: str | None, tested_trees: frozenset[str]) -> str | None`, checked in this order:
+- **Files:**
+  - `scripts/push-gate.sh` (new): only functions. Loading it with `source` prints and runs nothing.
+  - `scripts/tests/push-gate.test.sh` (new), run by `make infra-test`
+- `is_protected_ref <remote_ref>`: true for exactly `refs/heads/main` and `refs/heads/production`.
+- `is_hash <text>`: true for exactly 40 lowercase hex characters.
+- `push_refusal <remote_ref> <local_hash> <remote_hash> <can_release> <is_fast_forward> <is_tested>`: the last three are the words `yes` or `no`. **Anything other than `yes` counts as no**, so an empty or missing fact refuses. Checked in this order:
 
 | # | Situation | Result |
 |---|---|---|
 | 1 | The remote ref isn't protected | allowed |
-| 2 | Deletes a protected branch | refused, everywhere |
-| 3 | Not the main workspace | refused: "only the main workspace may push to `main` or `production`" |
-| 4 | Not a fast-forward, and not a new branch | refused: force-push |
-| 5 | `tree` unknown, or not in `tested_trees` | refused: "run `make release-check`" |
-| 6 | Otherwise | allowed |
+| 2 | A hash isn't 40 hex characters | refused: "can't read this push" |
+| 3 | Deletes a protected branch | refused, everywhere |
+| 4 | Not the main workspace | refused: "only the main workspace may push to `main` or `production`" |
+| 5 | Not a fast-forward, and not a new branch | refused: force-push |
+| 6 | Not tested | refused: "run `make release-check`" |
+| 7 | Otherwise | allowed |
 
 The function looks only at the *remote* ref, so `my-branch:main` is treated as a push to `main`.
 
 ## Steps
 
-1. The value and the parser, with tests.
-2. `refusal`, one row of the table at a time, each with its test.
+1. `is_protected_ref` and `is_hash`, with tests.
+2. `push_refusal`, one row of the table at a time, each with its test.
 
 ## Tests
 
-- `test_feature_branch_is_allowed_in_every_workspace`
-- `test_role_workspace_cannot_push_main_or_production` (both branches)
-- `test_other_local_branch_to_main_is_refused`
-- `test_deleting_a_protected_branch_is_refused_in_main_workspace`
-- `test_force_push_is_refused_even_with_proof`
-- `test_first_push_of_production_is_allowed_with_proof`
-- `test_untested_tree_is_refused_and_names_the_command`
-- `test_malformed_line_is_none`
+`scripts/tests/push-gate.test.sh` is plain bash: it loads `push-gate.sh`, prints one line per case and exits 1 if any case fails. No test framework.
+
+- a feature branch is allowed in every workspace
+- a role workspace can't push `main` or `production` (both branches)
+- deleting a protected branch is refused in the main workspace
+- a force-push is refused even with proof
+- the first push of `production` is allowed with proof
+- an untested push is refused, and the message names `make release-check`
+- a malformed hash is refused
+- an empty fact is refused, for each of the three facts
+- `refs/heads/main2` and `refs/tags/main` aren't protected
 
 ## Acceptance criteria
 
 - [ ] Every row of the table has a test
-- [ ] The module imports nothing that reads files, runs commands or knows the time
+- [ ] `push-gate.sh` runs no git command, reads no file and prints nothing when loaded
 - [ ] Refusal messages say what to do next
-- [ ] Tests pass (`make api-test`)
+- [ ] `make infra-test` passes, and `make release-check` still finishes within 30 seconds
+- [ ] Nothing is added under `api/`
 
 ## How to verify by hand
 
-`cd api && uv run pytest tests/test_push_gate.py -v`: the test names read as the rules.
+`make infra-test`: the case names read as the rules. Break one rule in `push-gate.sh` and run it again: it fails. Undo it.
 
 ## Review guide
 
-1. `refusal`, against the table: is the order the same?
+1. `push_refusal`, against the table: is the order the same?
 2. Is there any input for which a protected push slips through as allowed?
 
-Should *not* be in the diff: `subprocess`, reading `.deployreqs`, a hook file.
+Should *not* be in the diff: Python, git commands, reading `.deployreqs`, a hook file.
 
 ## Out of scope
 
