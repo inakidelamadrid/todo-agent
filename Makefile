@@ -8,7 +8,7 @@ TEST_DB_NAME = $(if $(filter test,$(db)),$(or $(POSTGRES_DB),$(shell awk -F= '$$
 POSTGRES_DB_ENV = $(if $(filter test,$(db)),POSTGRES_DB="$(TEST_DB_NAME)")
 DUMP_PARSER_ENV = $(if $(filter test,$(db)),DUMP_PARSER="$(or $(DUMP_PARSER),off)")
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
+.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -135,6 +135,17 @@ api-revision: check-db-option check-db-running ## Autogenerate against dev: make
 
 api-test: ## Run the API test suite in parallel
 	@cd api && uv run pytest -n auto
+
+# --- Infra: the .deployreqs store (BE-124). Used by the release check and the
+# push gate; needs only bash + jq, no virtualenv.
+
+deployreqs-list: ## List the last passing test runs stored in .deployreqs
+	@scripts/release-records.sh list
+
+deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit=<40hex> seconds=21.4 api=628 web=248
+	@tree="$(tree)"; commit="$(commit)"; \
+	scripts/release-records.sh add "$${tree:?tree required}" "$${commit:?commit required}" \
+		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0)
 
 make-schemas: ## Regenerate Make JSON Schemas; check=1 verifies without writing
 	@cd api && uv run python -m scripts.export_make_schemas $(if $(check),--check,)

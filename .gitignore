@@ -26,3 +26,6 @@ __pycache__/
 manual-validations/*
 !manual-validations/complete/
 !manual-validations/complete/*
+
+# Passing test-run records for the push gate (BE-124); machine-local.
+.deployreqs
