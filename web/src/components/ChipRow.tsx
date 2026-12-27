@@ -1,0 +1,47 @@
+import type { KeyboardEvent } from 'react'
+import { cn } from '@/lib/utils'
+
+const ARROW_STEP: Readonly<Record<string, number>> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
+
+/** Arrow keys walk the row, wrapping at both ends. */
+const moveFocus = (e: KeyboardEvent<HTMLDivElement>) => {
+  const step = ARROW_STEP[e.key]
+  if (!step) return
+  e.preventDefault()
+  const chips = [...e.currentTarget.querySelectorAll('button')]
+  chips[(chips.indexOf(e.target as HTMLButtonElement) + step + chips.length) % chips.length]?.focus()
+}
+
+/** A labelled row of single-choice chips. */
+export const ChipRow = <T extends string | number>({ name, question, options, selected, onPick }: {
+  readonly name: string
+  readonly question: string
+  readonly options: readonly { readonly value: T; readonly label: string }[]
+  readonly selected: T | null
+  readonly onPick: (value: T) => void
+}) => (
+  <div className="flex flex-col gap-3">
+    <div>
+      <p className="label-caps text-xs tracking-[0.08em] text-muted-foreground">{name}</p>
+      <p className="mt-1 text-lg">{question}</p>
+    </div>
+    <div role="group" aria-label={`${name}: ${question}`} onKeyDown={moveFocus} className="flex flex-wrap gap-2">
+      {options.map((option, index) => (
+        <button
+          key={option.value}
+          type="button"
+          aria-pressed={selected === option.value}
+          // One tab stop per row: the pressed chip, or the first.
+          tabIndex={(selected === null ? index === 0 : selected === option.value) ? 0 : -1}
+          onClick={() => onPick(option.value)}
+          className={cn(
+            'h-11 min-w-18 rounded-md px-4 text-base font-medium tabular-nums outline-none transition-[background-color,opacity] duration-200 hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+            selected === option.value ? 'bg-muted' : selected !== null && 'opacity-55',
+          )}
+        >
+          {option.label}
+        </button>
+      ))}
+    </div>
+  </div>
+)
