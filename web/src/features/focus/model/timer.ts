@@ -8,6 +8,10 @@ export const LENGTH_OPTIONS = [
 
 export const DEFAULT_MINUTES = 25
 
+/** A remembered length, or the default when it isn't one of the chips. */
+export const parseLength = (raw: string | null): number =>
+  LENGTH_OPTIONS.find((option) => String(option.value) === raw)?.value ?? DEFAULT_MINUTES
+
 const MINUTE = 60_000
 const WARNING_MS = 5 * MINUTE
 

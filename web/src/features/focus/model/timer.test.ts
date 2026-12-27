@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { announcement, formatClock, lastWholeMinute, progress, remainingMs } from './timer'
+import { announcement, formatClock, lastWholeMinute, parseLength, progress, remainingMs } from './timer'
 
 const start = 1_000_000
 const min = 60_000
@@ -24,6 +24,10 @@ describe('timer', () => {
 
   it('lastWholeMinute steps once a minute', () => {
     expect(lastWholeMinute(start, start + 2 * min + 59_000)).toBe(start + 2 * min)
+  })
+
+  it('parseLength falls back to 25', () => {
+    expect(['10', '45', '7', 'x', null].map(parseLength)).toEqual([10, 45, 25, 25, 25])
   })
 
   it('announces only the last five minutes and the end', () => {

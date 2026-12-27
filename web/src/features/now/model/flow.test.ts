@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anotherLabel, INITIAL_STATE, nowReducer, type NowEvent, type NowState } from './flow'
+import { anotherLabel, INITIAL_STATE, nowReducer, STUCK_MINUTES, type NowEvent, type NowState } from './flow'
 import type { NowResult } from './types'
 
 const task = {
@@ -35,6 +35,28 @@ describe('nowReducer', () => {
 
   it('trying again after an error keeps the rerolls', () => {
     expect(run(ask, received, rerolled, { type: 'failed', message: 'x' }, ask)).toEqual({ step: 'loading', rerolls: 1 })
+  })
+})
+
+describe('nowReducer focus steps', () => {
+  const began = (id: string, minutes: number): NowEvent => ({ type: 'began', session: { id, minutes, startedAt: 0 } })
+  const focusing = [ask, received, rerolled, received, { type: 'start' }, began('f1', 25)] as const
+
+  it('done ends the session and returns to asking', () => {
+    expect(run(...focusing, { type: 'reset' })).toEqual({ step: 'asking' })
+  })
+
+  it('more time starts a new session with the same length', () => {
+    expect(run(...focusing, began('f2', 25))).toMatchObject({ step: 'focusing', session: { id: 'f2', minutes: 25 } })
+  })
+
+  it('stuck offers five more minutes', () => {
+    expect(run(...focusing, { type: 'stuck' })).toMatchObject({ step: 'stuck', rerolls: 1 })
+    expect(run(...focusing, { type: 'stuck' }, began('f2', STUCK_MINUTES))).toMatchObject({ step: 'focusing', session: { minutes: 5 } })
+  })
+
+  it('stop goes back to the same card', () => {
+    expect(run(...focusing, { type: 'back' })).toEqual({ step: 'showing', result, rerolls: 1 })
   })
 })
 
