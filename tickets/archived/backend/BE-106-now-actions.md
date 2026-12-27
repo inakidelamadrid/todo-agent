@@ -1,9 +1,9 @@
 # BE-106: POST /now/{suggestionId}/action
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 10, §8 · Milestone M9 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 10, §8 · Milestone M9 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** BE-088, BE-105
 - **Can run in parallel with:** M10 frontend presentational tickets
@@ -86,3 +86,4 @@ M9 demo in `/docs`, with `make api-dev db=test` (BE-122): `POST /now` → take `
 
 - 2026-12-26: Corrected before starting. `SuggestionAction` moved to BE-104, and the finished-task case is defined.
 - 2026-12-26: Sweep up to d959129 (PR #88): the M9 demo fails at the reroll step, so this ticket stays in review. See reviews/2026-12-26-d959129.md, finding 1.
+- 2026-12-27: Reviewed in the sweep up to 7368104 (PRs #91-#94).

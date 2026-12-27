@@ -280,14 +280,14 @@ Two halves of one loop:
 - [BE-103](../tickets/archived/backend/BE-103-now-why-line.md): The "why" line for a suggestion. Depends on: BE-102
 - [BE-104](../tickets/archived/backend/BE-104-suggestions-table-repository.md): suggestions table and repository. Depends on: BE-082, BE-101, BE-102
 - [BE-105](../tickets/archived/backend/BE-105-post-now.md): POST /now. Depends on: BE-085, BE-093, BE-103, BE-104
-- [BE-106](../tickets/backend/BE-106-now-actions.md): POST /now/{suggestionId}/action. Depends on: BE-088, BE-105
+- [BE-106](../tickets/archived/backend/BE-106-now-actions.md): POST /now/{suggestionId}/action. Depends on: BE-088, BE-105
 
 ### M10 What now? in the browser
 
-- [FE-045](../tickets/frontend/FE-045-now-types-client.md): What now? types and API client. Depends on: BE-106, FE-032
-- [FE-046](../tickets/frontend/FE-046-now-questions.md): Energy and time questions. Depends on: FE-045, FE-040
-- [FE-047](../tickets/frontend/FE-047-now-card.md): What now? card and the kind reset. Depends on: FE-045, FE-040
-- [FE-048](../tickets/frontend/FE-048-wire-what-now.md): Wire What now?: #now, the n shortcut, rerolls. Depends on: FE-035, FE-040, FE-046, FE-047
+- [FE-045](../tickets/archived/frontend/FE-045-now-types-client.md): What now? types and API client. Depends on: BE-106, FE-032
+- [FE-046](../tickets/archived/frontend/FE-046-now-questions.md): Energy and time questions. Depends on: FE-045, FE-040
+- [FE-047](../tickets/archived/frontend/FE-047-now-card.md): What now? card and the kind reset. Depends on: FE-045, FE-040
+- [FE-048](../tickets/archived/frontend/FE-048-wire-what-now.md): Wire What now?: #now, the n shortcut, rerolls. Depends on: FE-035, FE-040, FE-046, FE-047
 
 ### M11 Focus timer
 

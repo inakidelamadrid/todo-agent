@@ -1,9 +1,9 @@
 # FE-046: Energy and time questions
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 9 · Milestone M10 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 9 · Milestone M10 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** FE-045, FE-040
 - **Can run in parallel with:** FE-047
@@ -84,3 +84,4 @@ The repo has no component-test library, so logic lives in pure helpers that are 
 - Context question → later (default is any context).
 
 ## Notes / log
+- 2026-12-27: Reviewed in the sweep up to 7368104 (PRs #91-#94).

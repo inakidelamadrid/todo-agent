@@ -97,6 +97,7 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 - `models.py`, `repository.py`: one `suggestions` row per main pick, with its score factors; deleting a task deletes them (BE-104).
 - `router.py`: `POST /now` returns one task, its why and up to two alternates, or `task: null`; a body is required, `{}` is enough (BE-105). `POST /now/{suggestionId}/action` records `started`, `rerolled` or `not-today` once (`409` after that); `not-today` snoozes to tomorrow, Mexico City (BE-106).
 - A task rerolled or marked not-today within 6 hours is left out while another candidate exists (`without_recent_skips`); if all were skipped, the skip penalty ranks them.
+- Web: `web/src/features/now/` is the `#now` screen (`n` opens it): two skippable questions, then one card with Start, Another and Not today. Flow rules live in `model/flow.ts`; the third Another offers a break (FE-045 to FE-048).
 
 ## Naming: `make` and make.com
 
@@ -130,6 +131,7 @@ Work flows through epics, tickets, two builder workspaces and a reviewer: see `A
 
 - Keep responses **shorter than usual**: lead with the result, skip filler and long recaps.
 - Do not use the webdev tools unless the user explicitly asks.
+- Do not use `claude-in-chrome` for frontend tasks unless the user asks. Check with tests and the build, and say the change was not checked in a browser.
 
 ## Ticket work: start ritual
 
