@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": "26.15.1"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -36,5 +39,8 @@
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vitest": "^4.1.12"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }

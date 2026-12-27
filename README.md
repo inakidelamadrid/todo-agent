@@ -36,7 +36,8 @@ make api-dev                          # API on 127.0.0.1:8000
 Then, in a second terminal, because apparently one wasn't enough for you:
 
 ```bash
-cd web && npm install && cd ..
+nvm install                           # the Node version in .nvmrc
+cd web && npm ci && cd ..
 make web-dev                          # web on 127.0.0.1:5173
 ```
 

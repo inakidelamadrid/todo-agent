@@ -7,6 +7,23 @@
 - **Backend tests:** pytest, run in parallel with pytest-xdist (`pytest -n auto`) for speed. Use FastAPI's `TestClient` for endpoint tests, and cover the API-key protection on every protected route.
 - **Test database for manual checks:** `make db-test-create` builds an empty `<dev-db>_test`; `make db-test-reset` rebuilds only that one. `db=test` works on `api-dev`, `api-migrate`, `db-psql` and `db-backup`, and `api-dev db=test` sets `DUMP_PARSER=off` unless you pass another value (BE-121, BE-122). `api-test` keeps its own throwaway databases.
 
+## Node version
+
+Every workspace uses the exact Node version in `.nvmrc`. `web/package.json` (`engines`) requires the same one, and `web/.npmrc` makes `npm ci` and `npm install` fail on any other.
+
+**After pulling a `main` that changes `.nvmrc` or `web/package-lock.json`**, run this once in the workspace, before any web work:
+
+```bash
+. ~/.nvm/nvm.sh && nvm install && (cd web && npm ci)   # nvm install reads .nvmrc
+node -v                                                # must match .nvmrc
+make web-test && make web-build
+```
+
+- A new shell starts on nvm's default version. Run `. ~/.nvm/nvm.sh && nvm use` first in each one; agents whose commands each open a new shell put it in front of every Node command.
+- `make web-test`, `make web-build` and `npm run` don't check the version, so check `node -v` yourself.
+- On `EBADENGINE`, switch Node. Never use `--force`, turn off `engine-strict`, or edit `engines` to get past it.
+- To change the version, update `.nvmrc`, `engines` and the lockfile together, in their own ticket.
+
 ## Code style: functional programming
 
 Applies to the whole codebase: frontend controllers, models, and backend.
