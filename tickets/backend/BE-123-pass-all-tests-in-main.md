@@ -1,6 +1,6 @@
 # BE-123: Get the main workspace passing every test
 
-- **Status:** todo
+- **Status:** done
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
@@ -48,11 +48,11 @@ Run everything from `/Users/ignacio/todo-agent`, and stop any API test run in th
 
 ## Acceptance criteria
 
-- [ ] `make api-test` finishes with no failures, errors or skipped tests
-- [ ] `make web-test` finishes with no failures
-- [ ] `make web-build` succeeds
-- [ ] The three together take less than 30 seconds; the measured time is in the log
-- [ ] `git status` doesn't list `.env.db`
+- [x] `make api-test` finishes with no failures, errors or skipped tests
+- [x] `make web-test` finishes with no failures
+- [x] `make web-build` succeeds
+- [x] The three together take less than 30 seconds; the measured time is in the log
+- [x] `git status` doesn't list `.env.db`
 
 ## If something goes wrong
 
@@ -66,3 +66,12 @@ Run everything from `/Users/ignacio/todo-agent`, and stop any API test run in th
 - Turning on the push gate → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
 
 ## Notes / log
+
+- 2026-12-27: Ignacio did the setup steps. Claude Code then ran the three commands together in this workspace, on `main` at `dcd22b5`, to record the results:
+  - `make api-test`: 628 passed, no failures, errors or skipped tests
+  - `make web-test`: 248 passed in 41 files
+  - `make web-build`: succeeded, with only Vite's chunk size warning
+  - Total time: **20.5 seconds** (limit: 30)
+- `git status` doesn't list `.env.db`.
+- `web/package.json` gained an `allowScripts` entry for `fsevents@2.3.3`. npm 11 blocks install scripts that aren't approved there, and this is the approval. `fsevents` is an optional, macOS-only package. The entry is committed with this ticket so every clone shares it and the workspace is clean, which `make release-check` (BE-125) will require.
+- Node is pinned to **26.15.1** (active LTS), because the workspace was on 25.9.0, which has been out of support since June 2026. `.nvmrc` selects the version for nvm, `engines` in `web/package.json` requires it, and `engine-strict=true` in `web/.npmrc` makes `npm ci` and `npm install` fail on any other version. `npm run` doesn't check it. After `npm ci` on 26.15.1, the same 628 API tests, 248 web tests and the web build pass again.
