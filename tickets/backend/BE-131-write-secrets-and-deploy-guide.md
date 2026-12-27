@@ -39,7 +39,7 @@ None.
 1. **Before you start:** two-factor sign-in on Render, GitHub and the password manager; the costs; the region measurement.
 2. **The settings:** a table with each name, where its value comes from, and whether it is secret. Names only.
 3. **The production make.com scenario:** a copy of the development one with its own webhook address and key, named so the two can't be confused. Point to the `make-com-security` skill.
-4. **First transfer:** password manager entry → generate → Blueprint form → paste → clear the clipboard. Generate keys inside the password manager, or with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
+4. **First transfer:** password manager entry → generate → Blueprint form → paste → clear the clipboard. Generate keys inside the password manager, or with `openssl rand -hex 32`.
    - `CLERK_JWT_PUBLIC_KEY` goes in as one line with `\n`, the form `make clerk-key-fix` prints.
    - `CLERK_AUTHORIZED_PARTIES` is `http://localhost:5173` until the web app is hosted.
 5. **Releasing:** pull `main`, `make release-check`, `git push origin main:production`.

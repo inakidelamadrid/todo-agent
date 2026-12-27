@@ -5,14 +5,14 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.1, §5.2, §5.5
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Depends on:** [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Can run in parallel with:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md)
 - **Public endpoint?** no (no endpoints)
-- **Review size:** ~100 lines, 2 files plus tests, ~12 min
+- **Review size:** ~120 lines, `render.yaml` plus 1 check script, ~12 min
 
 ## Goal
 
-`render.yaml` describes the whole production setup, a test proves it holds no secret, and a release that changes only `web/` doesn't rebuild the API.
+`render.yaml` describes the whole production setup, a check proves it holds no secret, and a release that changes only `web/` doesn't rebuild the API.
 
 ## Why this ticket exists
 
@@ -27,18 +27,21 @@ With the setup in the repo, a deploy is repeatable and every change to it is rev
 
 ## Design
 
-- **Pattern:** configuration as code, with a test as its guard.
+- **Pattern:** configuration as code, with a shell check as its guard.
 - **Data flow:** push to `production` → did a watched path change? → build → migrate → start → `/health` → traffic moves over.
 
 ## Packages
 
-| Package | New? | Used for | Why this one |
-|---|---|---|---|
-| `pyyaml` | already in `uv.lock` through `uvicorn[standard]` | reading `render.yaml` in the test | Listed in the `dev` group so the test doesn't rely on another package bringing it |
+None in the project. The check uses `jq` and one new command-line tool:
+
+| Tool | Used for | Why this one |
+|---|---|---|
+| [`yq`](https://github.com/mikefarah/yq) (`brew install yq`) | turning `render.yaml` into JSON for `jq` | macOS has nothing that reads YAML. One program, and nothing is added to `api/` |
 
 ## Details
 
-- **Files:** `render.yaml` (new, repo root), `api/pyproject.toml` and `api/uv.lock` (changed: `pyyaml` in `dev`), `api/tests/test_render_blueprint.py` (new).
+- **Files:** `render.yaml` (new, repo root), `scripts/tests/render-blueprint.test.sh` (new, run by `make infra-test`), `README.md` (changed: `yq` in the list of tools).
+- **Setting names** come from `api/app/settings.py`: the annotated fields of `class Settings`, in capitals. The check reads them as text and doesn't import the app. Finding fewer than 10 is a failure, so a change in the file's layout can't make the check pass silently.
 
 **Web service**
 
@@ -89,32 +92,35 @@ Left out on purpose: the `TELEGRAM_*` settings (Telegram is off at first) and `A
 
 ## Steps
 
-1. Add `pyyaml` to `dev` and write the tests.
-2. Write `render.yaml` until they pass.
+1. Write the check. It takes the file's path as an optional argument, so it can be tried on a broken copy.
+2. Write `render.yaml` until it passes.
 3. Validate the file against [Render's JSON schema](https://render.com/schema/render.yaml.json) in the editor.
 
 ## Tests
 
-- `test_no_secret_has_a_value`: only `APP_ENV`, `DUMP_PARSER`, `PYTHON_VERSION` and `UV_VERSION` may have a `value`.
-- `test_every_setting_is_listed_or_left_out_on_purpose`: compares the file with `Settings.model_fields` and a named list of omissions, so a new setting can't be forgotten.
-- `test_production_never_uses_the_dev_parser`: `DUMP_PARSER` is `make` or `off`.
-- `test_database_is_not_open_to_the_internet`: `ipAllowList` is present and empty.
-- `test_service_and_database_share_a_region`
-- `test_service_deploys_the_production_branch`
-- `test_web_changes_do_not_trigger_a_build`: `rootDir` is `api`, and every filter path starts with `api/`.
+`scripts/tests/render-blueprint.test.sh` prints one line per rule and exits 1 if any is broken. A missing `yq` is a failure that says `brew install yq`, never a skip.
+
+- only `APP_ENV`, `DUMP_PARSER`, `PYTHON_VERSION` and `UV_VERSION` have a `value`
+- every setting is listed, or is in the script's named list of omissions
+- `DUMP_PARSER` is `make` or `off`
+- `ipAllowList` is present and empty
+- the service and the database share a region
+- the service deploys the `production` branch
+- `rootDir` is `api`, and every filter path starts with `api/`
 
 ## Acceptance criteria
 
 - [ ] `render.yaml` matches the tables above and passes Render's schema
 - [ ] No secret, address or user ID is in the file
 - [ ] A web-only change matches no build filter path
-- [ ] Adding a field to `Settings` without listing it fails a test
+- [ ] Adding a field to `Settings` without listing it fails `make infra-test`
 - [ ] The build and start commands work locally in a clean clone, with settings given as environment variables
-- [ ] Tests pass (`make api-test`)
+- [ ] `make infra-test` passes, and `make release-check` still finishes within 30 seconds
+- [ ] Nothing is added under `api/`
 
 ## How to verify by hand
 
-Temporarily give `API_KEYS` a `value` in `render.yaml` and run `cd api && uv run pytest tests/test_render_blueprint.py`: it fails. Undo it.
+Temporarily give `API_KEYS` a `value` in `render.yaml` and run `make infra-test`: it fails. Undo it.
 
 ## Review guide
 
@@ -122,7 +128,7 @@ Temporarily give `API_KEYS` a `value` in `render.yaml` and run `cd api && uv run
 2. The start command: if the migration fails, does uvicorn still start? It must not (`&&`).
 3. The build filter: is there a file outside `api/` that the API needs? Today there is none.
 
-Should *not* be in the diff: real values, a workflow, anything under `web/`.
+Should *not* be in the diff: real values, a workflow, anything under `api/` or `web/`.
 
 ## Out of scope
 

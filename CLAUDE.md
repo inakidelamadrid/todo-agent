@@ -34,6 +34,16 @@ Applies to the whole codebase: frontend controllers, models, and backend.
 - Frontend: function components and hooks only; no class components.
 - Backend: plain functions for routes, services, and logic; use immutable data models (e.g. frozen Pydantic models / dataclasses).
 
+## Infra code: shell, not Python
+
+Code that builds, tests, releases, deploys or monitors the app is infra. It isn't part of the app.
+
+- Write it as shell scripts in `scripts/` at the repo root, reached through `make` targets. Never put it under `api/`, and never write it in Python.
+- It must run without the project's virtualenv: `bash` 3.2 (what macOS has), `git`, `jq`, `curl`. Name any other tool in the ticket, and fail with a clear message when it is missing.
+- Fail closed: a check that can't run is a failure, never a pass.
+- `api/scripts/` is only for commands that use the app's own code, such as `telegram_webhook.py` and `export_make_schemas.py`.
+- `scripts/release-records.sh` and `scripts/release-check.sh` (BE-124, BE-125) are the examples to follow.
+
 ## Domain model: bills & payments
 
 One model, shared by frontend and backend. Change both sides together.

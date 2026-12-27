@@ -94,13 +94,14 @@ Render deploys new commits on the `production` branch (`autoDeployTrigger: commi
 | `todo-agent` (main workspace) | Only with a passing test record | Yes |
 | `todo-agent-backend`, `todo-agent-frontend`, `todo-agent-reviewer` | Never | Yes, as today |
 
-- The hook is a versioned file, `api/scripts/pre_push.py`. `make hooks-install` copies it into each clone's `.git/hooks`, because git never installs hooks by itself. A copy works on every branch, even one older than the hook. Run the command again when the hook changes.
+- The gate is infra, so all of it is shell, in `scripts/` at the repo root: no Python and nothing under `api/`. Its tests are shell too, and `make infra-test` runs them.
+- The hook is a versioned file, `scripts/pre-push.sh`. `make hooks-install` copies it into each clone's `.git/hooks`, because git never installs hooks by itself. A copy works on every branch, even one older than the hook. Run the command again when the hook changes.
 - A clone is a role workspace unless told otherwise. Only the main workspace gets the local setting `todo-agent.release=true`. It lives in that clone's git config, so it can't be committed or copied by a pull.
 - The hook checks the branch being *written to*, so `git push origin my-branch:main` is refused too. Deleting or force-pushing `main` or `production` is refused everywhere.
 
 **Proving the tests passed**
 
-- `make release-check` runs the full suite: `make api-test`, `make web-test` and `make web-build` (the type check).
+- `make release-check` runs the full suite: `make api-test`, `make web-test` and `make web-build` (the type check). BUG-004 adds `make infra-test`, the shell tests.
 - It has **30 seconds** in total. Going over the limit counts as a failure.
 - It refuses to start with uncommitted or untracked files, so the result always describes a real commit.
 - Skipped or errored tests caused by a missing database count as a failure.
@@ -188,7 +189,7 @@ Everything that isn't plain or from the database is listed in `render.yaml` with
 **First transfer**
 
 1. Create an entry for each secret in the password manager.
-2. Generate the random keys there, or with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.
+2. Generate the random keys there, or with `openssl rand -hex 32`.
 3. Create the Blueprint in Render, which asks for every `sync: false` value.
 4. Paste each value from the password manager into Render, then clear the clipboard.
 5. Deploy. If a required value is missing, the API stops at startup and names the setting, never the value.
@@ -295,17 +296,19 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 | 1 | [BE-123-pass-all-tests-in-main](../tickets/backend/BE-123-pass-all-tests-in-main.md) | You set up the main workspace until every test passes (**human**) | none |
 | 2 | [BE-124-store-last-10-test-runs](../tickets/backend/BE-124-store-last-10-test-runs.md) | Read and write `.deployreqs` | none |
 | 3 | [BE-125-run-release-check-in-30s](../tickets/backend/BE-125-run-release-check-in-30s.md) | `make release-check` runs every suite and records a pass | BE-123-pass-all-tests-in-main, BE-124-store-last-10-test-runs |
-| 4 | [BE-126-decide-who-can-push](../tickets/backend/BE-126-decide-who-can-push.md) | The push rules, as one pure function | none |
+| 4 | [BE-126-decide-who-can-push](../tickets/backend/BE-126-decide-who-can-push.md) | The push rules, as one shell function | BUG-004-release-script-gaps |
 | 5 | [BE-127-block-untested-pushes](../tickets/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
 | 6 | [BE-128-add-ready-database-check](../tickets/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
 | 7 | [BE-129-hide-api-docs-in-production](../tickets/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
-| 8 | [BE-130-describe-render-setup-in-code](../tickets/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a test that it holds no secret | BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
+| 8 | [BE-130-describe-render-setup-in-code](../tickets/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
 | 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
 | 10 | [BE-132-launch-production-on-render](../tickets/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
 | 11 | [BE-133-check-production-every-hour](../tickets/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
 | 12 | [BE-134-practice-rollback-and-restore](../tickets/backend/BE-134-practice-rollback-and-restore.md) | Run book: recovery, then rehearse it (**part human**) | BE-132-launch-production-on-render, BE-133-check-production-every-hour |
 
-- **Can start now, in parallel:** 123, 124, 126, 128 and 129.
+- **Merged:** 123, 124 and 125.
+- **Next:** [BUG-004-release-script-gaps](../tickets/bugs/BUG-004-release-script-gaps.md), priority 5. It fixes the scripts from 124 and 125 and adds `make infra-test`, which 126 and 130 need.
+- **Can start now, in parallel:** BUG-004, 128 and 129.
 - **Not ticketed on purpose:** the production Telegram bot, moving to the paid plan (the run book explains it), hosting the web app, and the worker and Redis.
 
 ## 9. Risks
