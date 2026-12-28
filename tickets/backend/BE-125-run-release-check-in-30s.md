@@ -5,8 +5,8 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md)
-- **Can run in parallel with:** [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Depends on:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md)
+- **Can run in parallel with:** [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~140 lines, 1 script plus `Makefile`, ~15 min
 
@@ -16,11 +16,11 @@
 
 ## Why this ticket exists
 
-This is the only way to create proof that a version was tested. [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md) built the store; [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md) will demand a record before a push to `main` or `production`.
+This is the only way to create proof that a version was tested. [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md) built the store; [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md) will demand a record before a push to `main` or `production`.
 
 ## Read first
 
-- `scripts/release-records.sh` from [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md).
+- `scripts/release-records.sh` from [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md).
 - `api/tests/conftest.py`, `migrated_test_db`: test databases are named `<POSTGRES_DB>_test_<worker>`, so changing `POSTGRES_DB` changes them all. Environment variables win over `.env.db` in `Settings`.
 
 ## Design
@@ -57,14 +57,14 @@ None in the project. The script needs `bash` 3.2 or later, `jq`, `perl` and `bc`
 
 ## Tests
 
-No pytest file: the script is infra, and a pytest test would make the suite test its own runner. The failure paths were checked by hand in a temporary repository with a fake `make` (see the log). [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) turns those checks into a shell test under `make infra-test`.
+No pytest file: the script is infra, and a pytest test would make the suite test its own runner. The failure paths were checked by hand in a temporary repository with a fake `make` (see the log). [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md) turns those checks into a shell test under `make infra-test`.
 
 ## Acceptance criteria
 
 - [x] On a clean `main`, `make release-check` passes and adds one record whose `tree` equals `git rev-parse "HEAD^{tree}"`
 - [x] A failing test and a dirty tree each exit 1 and add no record
 - [x] A run over 30 seconds exits 1 and adds no record (checked by the builder, PR #106)
-- [ ] A stopped database exits 1 and adds no record
+- [x] A stopped database exits 1 and adds no record
 - [x] Skipped tests count as a failure
 - [ ] It can run while `make api-test` runs in another workspace, and both pass
 
@@ -108,4 +108,6 @@ npm child. The record is written through BE-124's
 2026-12-27: ticket text rewritten to describe the merged script (PR #106).
 Checked again on `main` at `da4561e`: 628 API and 248 web tests in 20.6 s, and
 the recorded tree matches. The stopped database and the parallel run haven't
-been checked, so their boxes stay open. Three gaps found → [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md).
+been checked, so their boxes stay open. Three gaps found → [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md).
+
+2026-12-27, sweep up to 3c810e7: not archived. The stopped database adds no record. The parallel run fails: `make release-check` was stopped at 30 s while `make api-test` ran in another clone. On an idle machine it took 28.6 s and 28.7 s, and a third run was stopped at the limit. See [finding 1](../../reviews/2026-12-27-3c810e7.md#findings).

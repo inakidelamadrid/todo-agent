@@ -293,10 +293,10 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 
 | # | Ticket | What it does | Depends on |
 |---|---|---|---|
-| 1 | [BE-123-pass-all-tests-in-main](../tickets/backend/BE-123-pass-all-tests-in-main.md) | You set up the main workspace until every test passes (**human**) | none |
-| 2 | [BE-124-store-last-10-test-runs](../tickets/backend/BE-124-store-last-10-test-runs.md) | Read and write `.deployreqs` | none |
+| 1 | [BE-123-pass-all-tests-in-main](../tickets/archived/backend/BE-123-pass-all-tests-in-main.md) | You set up the main workspace until every test passes (**human**) | none |
+| 2 | [BE-124-store-last-10-test-runs](../tickets/archived/backend/BE-124-store-last-10-test-runs.md) | Read and write `.deployreqs` | none |
 | 3 | [BE-125-run-release-check-in-30s](../tickets/backend/BE-125-run-release-check-in-30s.md) | `make release-check` runs every suite and records a pass | BE-123-pass-all-tests-in-main, BE-124-store-last-10-test-runs |
-| 4 | [BE-126-decide-who-can-push](../tickets/backend/BE-126-decide-who-can-push.md) | The push rules, as one shell function | BUG-004-release-script-gaps |
+| 4 | [BE-126-decide-who-can-push](../tickets/archived/backend/BE-126-decide-who-can-push.md) | The push rules, as one shell function | BUG-004-release-script-gaps |
 | 5 | [BE-127-block-untested-pushes](../tickets/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
 | 6 | [BE-128-add-ready-database-check](../tickets/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
 | 7 | [BE-129-hide-api-docs-in-production](../tickets/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
@@ -306,9 +306,9 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 | 11 | [BE-133-check-production-every-hour](../tickets/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
 | 12 | [BE-134-practice-rollback-and-restore](../tickets/backend/BE-134-practice-rollback-and-restore.md) | Run book: recovery, then rehearse it (**part human**) | BE-132-launch-production-on-render, BE-133-check-production-every-hour |
 
-- **Merged:** 123, 124 and 125.
-- **Next:** [BUG-004-release-script-gaps](../tickets/bugs/BUG-004-release-script-gaps.md), priority 5. It fixes the scripts from 124 and 125 and adds `make infra-test`, which 126 and 130 need.
-- **Can start now, in parallel:** BUG-004, 128 and 129.
+- **Merged:** 123 to 127 and BUG-004. 125 and 127 are still in `review`: see [the sweep up to 3c810e7](../reviews/2026-12-27-3c810e7.md).
+- **Decide before 131:** BE-127 dropped the test check for `production`, so §5.3 and §7 no longer match the hook (finding 2 of that sweep).
+- **Can start now, in parallel:** 128 and 129.
 - **Not ticketed on purpose:** the production Telegram bot, moving to the paid plan (the run book explains it), hosting the web app, and the worker and Redis.
 
 ## 9. Risks

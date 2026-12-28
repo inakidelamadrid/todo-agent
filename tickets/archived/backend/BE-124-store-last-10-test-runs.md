@@ -1,12 +1,12 @@
 # BE-124: Store the last 10 test runs in `.deployreqs`
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** none
-- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](../../backend/BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](../../backend/BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~85 lines, 1 script plus `Makefile` and `.gitignore`, ~8 min
 
@@ -16,7 +16,7 @@ A small shell script reads and writes `.deployreqs`: one JSON record per passing
 
 ## Why this ticket exists
 
-The push gate needs proof that a given version of the code was tested. This ticket builds only the store. [BE-125-run-release-check-in-30s](BE-125-run-release-check-in-30s.md) writes to it and [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md) reads from it.
+The push gate needs proof that a given version of the code was tested. This ticket builds only the store. [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md) writes to it and [BE-127-block-untested-pushes](../../backend/BE-127-block-untested-pushes.md) reads from it.
 
 ## Read first
 
@@ -88,8 +88,8 @@ Should *not* be in the diff: git commands, running tests, anything under `api/`.
 
 ## Out of scope
 
-- Running the tests and writing a record → [BE-125-run-release-check-in-30s](BE-125-run-release-check-in-30s.md).
-- Reading the store in a hook → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
+- Running the tests and writing a record → [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md).
+- Reading the store in a hook → [BE-127-block-untested-pushes](../../backend/BE-127-block-untested-pushes.md).
 
 ## Notes / log
 
@@ -105,3 +105,4 @@ newest 10, malformed lines never count, atomic temp-file + mv write.
 Checked again on `main` with temporary files: 12 adds leave 10 records, the
 same tree is replaced, damaged lines are skipped, and a bad hash or a zero
 count is refused. Two gaps found → [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md).
+- 2026-12-27: Reviewed in the sweep up to 3c810e7 (PRs #104, #105, #108, #109).

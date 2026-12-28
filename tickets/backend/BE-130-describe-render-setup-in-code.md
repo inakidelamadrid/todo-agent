@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.1, §5.2, §5.5
 - **Assigned agent / harness / model:**
-- **Depends on:** [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Depends on:** [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Can run in parallel with:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~120 lines, `render.yaml` plus 1 check script, ~12 min
