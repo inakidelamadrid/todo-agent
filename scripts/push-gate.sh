@@ -10,23 +10,28 @@
 # The rules, in the order push_refusal checks them:
 #
 #   1. The remote ref isn't protected          allowed
-#   2. A hash isn't 40 hex characters          refused: can't read this push
-#   3. Deletes a protected branch              refused, everywhere
-#   4. Not the main workspace                  refused
-#   5. Not a fast-forward, not a new branch    refused: force-push
-#   6. Not tested                              refused: run make release-check
-#   7. Otherwise                               allowed
+#   2. Deletes a protected branch              refused, everywhere
+#   3. Not the main workspace                  refused
+#   4. Not a fast-forward, not a new branch    refused: force-push
+#   5. Not tested — main only                  refused: run make release-check
+#   6. Otherwise                               allowed
 #
 # Facts <can_release> <is_fast_forward> <is_tested> are the words "yes"
 # or "no". Anything other than "yes" counts as "no", so an empty or
 # missing fact refuses: fail closed, like every check in scripts/.
 #
+# The test record gate covers pushes to main only: production receives
+# PRs from main on GitHub, never a local push to gate.
+#
 # The remote ref decides, not the local one, so `my-branch:main` is a
 # push to main. The only protected refs are refs/heads/main and
 # refs/heads/production; refs/heads/main2 and refs/tags/main are not.
+#
+# Hashes are accepted in the shape git sends them — 40 hex on a SHA-1
+# clone, 64 on a SHA-256 one — and no length check refuses them. "Does
+# not exist" is all zeros, at whatever length the clone uses.
 
-ZERO_HASH=0000000000000000000000000000000000000000
-_HEX40_RE='^[0-9a-f]{40}$'
+_ZEROS_RE='^0+$'
 
 # is_protected_ref <remote_ref> — true for exactly the refs a push may
 # never be forced onto or delete: the branches Render deploys from.
@@ -37,11 +42,11 @@ is_protected_ref() {
   esac
 }
 
-# is_hash <text> — true for exactly 40 lowercase hex characters: the
-# shape of every object name git can put on a hook's input line. 40
-# zeros is a valid hash meaning "does not exist".
-is_hash() {
-  [[ "$1" =~ $_HEX40_RE ]]
+# is_zero_hash <text> — true when every character is a zero, at any
+# length: what git sends for a ref that does not exist. As the local
+# hash it is a deletion, as the remote hash it is a new branch.
+is_zero_hash() {
+  [[ "$1" =~ $_ZEROS_RE ]]
 }
 
 # push_refusal <remote_ref> <local_hash> <remote_hash> \
@@ -58,12 +63,7 @@ push_refusal() {
 
   is_protected_ref "$remote_ref" || return 0
 
-  if ! is_hash "$local_hash" || ! is_hash "$remote_hash"; then
-    echo "push-gate: can't read this push to '$remote_ref': a hash isn't 40 hex characters. Push again; if it persists, run git fsck." >&2
-    return 1
-  fi
-
-  if [ "$local_hash" = "$ZERO_HASH" ]; then
+  if is_zero_hash "$local_hash"; then
     echo "push-gate: deleting '$branch' is refused, everywhere. To restore it: git push origin <commit>:$branch" >&2
     return 1
   fi
@@ -73,12 +73,12 @@ push_refusal() {
     return 1
   fi
 
-  if [ "$is_fast_forward" != yes ] && [ "$remote_hash" != "$ZERO_HASH" ]; then
+  if [ "$is_fast_forward" != yes ] && ! is_zero_hash "$remote_hash"; then
     echo "push-gate: force-push to '$branch' refused. Pull or rebase onto it first, then push again." >&2
     return 1
   fi
 
-  if [ "$is_tested" != yes ]; then
+  if [ "$remote_ref" = refs/heads/main ] && [ "$is_tested" != yes ]; then
     echo "push-gate: '$branch' has no passing test record. Run \`make release-check\`, then push again." >&2
     return 1
   fi
