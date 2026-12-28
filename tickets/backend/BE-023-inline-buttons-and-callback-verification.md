@@ -1,6 +1,6 @@
 # BE-023: Inline buttons and verified button taps
 
-- **Status:** todo
+- **Status:** cancelled (2026-12-27: make.com receives Telegram messages now, see [EPIC-015](../../Epics/EPIC-015-telegram-capture-make-com.md))
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.2 Router step 1, §5.3, §8
 - **Assigned agent / harness / model:**

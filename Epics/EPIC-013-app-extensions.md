@@ -6,6 +6,7 @@
 - **Split from:** [EPIC-008: Telegram integration](EPIC-008-telegram-integration.md) §5.4 on 2026-12-26, when EPIC-003 milestone M8 closed. M8 covers text dumps only and never needed these tickets.
 - **Depends on:** the make.com client (BE-038) and the exported schemas (BE-041), both merged
 - **Used by:** voice notes and photos in EPIC-002 (expenses) and EPIC-003 (brain dump)
+- **On hold since 2026-12-27:** Telegram messages now reach make.com before the API ([EPIC-015](EPIC-015-telegram-capture-make-com.md)), so make.com could turn media into text by itself. Question 3 decides
 
 ## 1. Summary
 
@@ -49,7 +50,7 @@ None chosen yet. Add each one here as its own section before it gets a ticket.
 
 ### Out of scope
 
-- Downloading media from Telegram: BE-035, in EPIC-008.
+- Downloading media from Telegram. make.com does it (BE-035 is cancelled).
 - Sending voice notes and photos from a feature: EPIC-002 and EPIC-003.
 
 ## 6. Acceptance criteria
@@ -73,4 +74,7 @@ Not ticketed yet: the transcribe and OCR scenarios in make.com. The last accepta
 1. Which model or service does the transcription? The brain-dump scenario uses Claude Haiku 5.5 on text, and audio may need a different one.
    - Answer:
 2. Which other extensions belong in this epic?
+   - Answer:
+3. Where does a Telegram voice note or photo become text: inside the `telegram_capture` scenario, or through the API's port (BE-036, BE-037)?
+   - Recommended: inside the scenario. The file never has to pass through our API. Keep the port only if the web app will record or upload media.
    - Answer:

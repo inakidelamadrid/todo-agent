@@ -49,7 +49,7 @@ Hand-written instead of a package: the once-only check, about 10 lines over Redi
 3. `run_at` in the future → schedule it for that time using taskiq's supported mechanism for one-off delayed tasks (confirm in the docs; record the choice in the log). Requires the scheduler process from BE-052 to be running; until then a delayed job is stored and not run, and the ticket says so in its docstring.
 4. If sending fails, delete the `jobs:id:` key so the caller can retry, then raise `JobEnqueueFailed`.
 
-Under tests the adapter is exercised with the in-memory broker and the Docker Redis (per-worker key prefix, as in BE-017).
+Under tests the adapter is exercised with the in-memory broker and the Docker Redis (each xdist worker uses its own key prefix, `test:<worker_id>:`, and deletes its keys afterwards).
 
 ## Steps
 

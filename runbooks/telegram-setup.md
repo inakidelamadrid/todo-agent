@@ -1,5 +1,7 @@
 # Telegram Setup Runbook
 
+> **Changing (2026-12-27).** make.com will receive the bot's messages instead of the API ([EPIC-015](../Epics/EPIC-015-telegram-capture-make-com.md)). Once the bot is connected to make.com, don't run `make telegram-webhook` or `make telegram-bot-cleanup`: either one disconnects it. Section 1 and `make telegram-info` stay valid.
+
 How to obtain the three values the API needs for its Telegram integration
 (`api/.env`, gitignored — never commit real values):
 

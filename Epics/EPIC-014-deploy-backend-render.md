@@ -4,7 +4,7 @@
 - **Type:** infrastructure
 - **Owner:** Ignacio
 - **Depends on:** none. The API, login (EPIC-009) and the make.com parser (EPIC-003) are merged
-- **Used by:** every feature that needs the API away from my machine, starting with the EPIC-008 webhook
+- **Used by:** every feature that needs the API away from my machine, starting with Telegram capture through make.com (EPIC-015)
 
 ## 1. Summary
 
@@ -158,7 +158,7 @@ On 2026-12-27 this workspace could not pass the suite: 210 API tests errored bec
 - `DUMP_PARSER=off` is the fallback if make.com misbehaves: each dump is then saved as one item and nothing is lost.
 - Production has its own make.com scenario, address and key, separate from `parse_dump_dev`.
 - `/docs`, `/redoc` and `/openapi.json` are off when `APP_ENV=production`. This is a small code change.
-- Telegram stays off at first. It later gets its own production bot, because a bot has only one webhook.
+- Telegram stays off at first. It later gets its own production bot, connected to make.com (EPIC-015), because a bot has only one webhook.
 - The database starts empty. No development data is copied.
 - The region is Oregon or Virginia. Measure both from Mexico City before creating anything, because changing it later means recreating the services.
 - Until the web app is hosted, I use production from the local web app, with `API_URL` pointing at Render. The current Clerk instance stays, with `http://localhost:5173` as the allowed origin.
@@ -173,7 +173,7 @@ On 2026-12-27 this workspace could not pass the suite: 210 API tests errored bec
 | `MAKE_WEBHOOK_KEY`, `MAKE_PARSE_DUMP_URL` | Secret | The production make.com scenario |
 | `CLERK_JWT_PUBLIC_KEY`, `CLERK_AUTHORIZED_PARTIES` | Not secret, kept out of git | Clerk dashboard; the web app's origin |
 | `CLERK_ALLOWED_USER_IDS`, `ADMIN_USER_IDS` | Private | Clerk dashboard. The repo is public, so user IDs stay out of it |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `TELEGRAM_ALLOWED_USER_ID` | Secret | Left out of the first deploy (5.4) |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_ALLOWED_USER_ID` | Secret | Left out of the first deploy (5.4). Only needed for sending messages (EPIC-010) |
 
 Everything that isn't plain or from the database is listed in `render.yaml` with `sync: false`, which means "name only, ask for the value".
 

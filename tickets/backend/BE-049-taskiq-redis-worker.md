@@ -4,10 +4,10 @@
 - **Workspace:** backend
 - **Epic:** [F-6 Scheduler & notifications](../../Epics/README.md#f-6-tickets)
 - **Assigned agent / harness / model:**
-- **Depends on:** BE-017, BE-048
+- **Depends on:** BE-048
 - **Can run in parallel with:** none
 - **Public endpoint?** no
-- **Review size:** ~70 lines, 4 files, ~10 min
+- **Review size:** ~90 lines, 5 files, ~12 min
 
 ## Goal
 
@@ -21,7 +21,7 @@ Until now jobs ran inside the test process. Real background work needs a second 
 
 - Confirm every taskiq name used here against https://taskiq-python.github.io/ before coding. The ticket fixes *our* interfaces; the exact taskiq calls behind them are the implementer's to verify, not to recall.
 - https://github.com/taskiq-python/taskiq-redis: which broker classes exist and which acknowledge messages.
-- `api/app/redis.py` and the Redis settings from BE-017.
+- `.env.db.example`: `REDIS_PASSWORD` and `REDIS_PORT` already exist, but the API has never used Redis.
 - `Makefile`: `api-dev` as the model for a run target.
 
 ## Design
@@ -33,13 +33,14 @@ Until now jobs ran inside the test process. Real background work needs a second 
 
 | Package | New? | Used for | Why this one |
 |---|---|---|---|
-| `taskiq-redis` | **new** | Redis broker for taskiq | 1.2.4, MIT, released 2026-09-28. The official Redis integration; requires `redis>=8,<9`, matching BE-017. |
+| `taskiq-redis` | **new** | Redis broker for taskiq | 1.2.4, MIT, released 2026-09-28. The official Redis integration; requires `redis>=8,<9`, which it installs. |
 
 ## Details
 
 **Files**
 
 - `api/pyproject.toml`, `api/uv.lock` (changed): `uv add taskiq-redis`.
+- `api/app/settings.py` (changed): `redis_host: str = "127.0.0.1"`, `redis_port: int = 6379`, `redis_password: SecretStr = SecretStr("")`, read from `../.env.db` like the Postgres values.
 - `api/app/jobs/broker.py` (changed): `build_broker(settings) -> AsyncBroker`.
 - `Makefile` (changed): `worker-dev`. `api/README.md` (changed): a short "Background worker" section.
 - `api/tests/test_jobs_broker.py` (changed).
@@ -47,7 +48,7 @@ Until now jobs ran inside the test process. Real background work needs a second 
 **`build_broker`**
 
 - When `settings.jobs_in_memory` is true (a new setting, default `False`, set to `True` by the test fixtures) → the in-memory broker.
-- Otherwise → a Redis broker built from the BE-017 Redis settings. Choose the broker class that **acknowledges** messages (a job taken by a worker that crashes is redelivered), and say which and why in the ticket log.
+- Otherwise → a Redis broker built from the Redis settings above. Choose the broker class that **acknowledges** messages (a job taken by a worker that crashes is redelivered), and say which and why in the ticket log.
 - The Redis password is passed from `SecretStr` and never logged; the connection URL is never printed.
 
 **Make**
@@ -62,7 +63,7 @@ Runs the taskiq worker for `app.jobs.broker:broker` from `api/`.
 ## Steps
 
 1. Check `taskiq-redis` on PyPI again; add it.
-2. `build_broker` and the `jobs_in_memory` setting.
+2. The Redis settings, `build_broker` and the `jobs_in_memory` setting.
 3. `make worker-dev` and the README section.
 4. The ping script.
 5. Run it by hand.
@@ -119,3 +120,5 @@ Things that should *not* be in the diff: schedules, retries, our `JobQueue` adap
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: BE-017 is cancelled (EPIC-015), so this ticket now adds the Redis settings itself.

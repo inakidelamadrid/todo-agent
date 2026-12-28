@@ -26,7 +26,7 @@ It closes the outbound loop. The delivery logic is a plain function; a thin job 
 ## Design
 
 - **Pattern:** Outbox worker: a plain async function `deliver_due(...)`; the scheduler is only its caller.
-- **Data flow:** `SCHEDULES` (every minute) → `telegram.deliver_due` job → `deliver_due(session, sender, secret, now)` → `due_messages` → group → render → `sender.send` → `mark_sent` / `mark_attempt`.
+- **Data flow:** `SCHEDULES` (every minute) → `telegram.deliver_due` job → `deliver_due(session, sender, now)` → `due_messages` → group → render → `sender.send` → `mark_sent` / `mark_attempt`.
 
 ## Packages
 
@@ -39,7 +39,7 @@ It closes the outbound loop. The delivery logic is a plain function; a thin job 
 **Files**
 
 - `api/app/telegram/repository.py` (changed): `due_messages(session, now, limit=20)` using `FOR UPDATE SKIP LOCKED`; `mark_sent(session, id, telegram_message_id, now)`; `mark_attempt(session, id, status, scheduled_for)`.
-- `api/app/telegram/delivery.py` (new): `async def deliver_due(session, sender, secret, now, limit=20) -> DeliveryReport` (frozen: `sent`, `deferred`, `failed`).
+- `api/app/telegram/delivery.py` (new): `async def deliver_due(session, sender, now, limit=20) -> DeliveryReport` (frozen: `sent`, `deferred`, `failed`).
 - `api/tests/test_telegram_delivery.py` (new).
 
 **Behaviour**
@@ -50,7 +50,7 @@ It closes the outbound loop. The delivery logic is a plain function; a thin job 
 - `SendFailed` → `attempts + 1`; after 5 attempts → `failed`.
 - `FOR UPDATE SKIP LOCKED` lets two workers run without sending the same row twice.
 
-**Registration.** `api/app/telegram/jobs.py` (new): `async def deliver_due_job(ctx, payload)` calls `deliver_due(ctx.session, ctx.sender, secret, ctx.now)`. Register it in `JOBS` as `telegram.deliver_due` and add `Schedule(job="telegram.deliver_due", cron="* * * * *")` to `SCHEDULES`.
+**Registration.** `api/app/telegram/jobs.py` (new): `async def deliver_due_job(ctx, payload)` calls `deliver_due(ctx.session, ctx.sender, ctx.now)`. Register it in `JOBS` as `telegram.deliver_due` and add `Schedule(job="telegram.deliver_due", cron="* * * * *")` to `SCHEDULES`.
 
 ## Steps
 
@@ -104,3 +104,5 @@ Things that should *not* be in the diff: honouring 429 (BE-032); any taskiq impo
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: The `secret` argument is gone. It signed button data, and buttons were removed (EPIC-015).

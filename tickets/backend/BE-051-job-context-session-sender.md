@@ -45,7 +45,7 @@ None new. Standard library and what is already installed.
 
 - One engine and one sender per worker process, built with the same functions the web app uses (`build_engine`, `aiogram_sender` / `unconfigured_sender`). No duplicated construction logic.
 - One session per job, never shared between jobs. A job that raises still has its session closed and rolled back.
-- Structured logging: the worker calls `configure_logging()` (BE-042, if merged) and logs one event per job: `job.done` or `job.failed` with `name`, `job_id`, `attempt`, `latency_ms`, `error_type`. **Never the payload.**
+- Structured logging: the worker logs one event per job: `job.done` or `job.failed` with `name`, `job_id`, `attempt`, `latency_ms`, `error_type`. **Never the payload.**
 - The test fixtures build a `JobContext` directly with the test session and the recording sender, so job functions are tested without a worker.
 
 ## Steps

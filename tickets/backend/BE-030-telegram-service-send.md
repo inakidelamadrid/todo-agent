@@ -50,7 +50,6 @@ async def send(
     category: str,
     idempotency_key: str,
     now: datetime,
-    buttons: tuple[tuple[ButtonSpec, ...], ...] = (),
 ) -> TelegramOutbound
 ```
 
@@ -108,8 +107,10 @@ Things that should *not* be in the diff: delivery, retries, grouping of rows.
 ## Out of scope
 
 - Delivering queued rows → BE-031.
-- Edit and delete → BE-033.
+- Editing or deleting a sent message, and buttons: not planned (EPIC-015).
 
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: Buttons removed: make.com owns the bot's incoming side (EPIC-015).

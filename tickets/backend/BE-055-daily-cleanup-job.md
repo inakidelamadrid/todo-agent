@@ -4,28 +4,28 @@
 - **Workspace:** backend
 - **Epic:** [F-6 Scheduler & notifications](../../Epics/README.md#f-6-tickets)
 - **Assigned agent / harness / model:**
-- **Depends on:** BE-052, BE-054, BE-011
+- **Depends on:** BE-052, BE-054
 - **Can run in parallel with:** none
 - **Public endpoint?** no
 - **Review size:** ~40 lines, 3 files, ~6 min
 
 ## Goal
 
-Once a day, Telegram update records and job failure records older than 30 days are deleted.
+Once a day, job failure records older than 30 days are deleted.
 
 ## Why this ticket exists
 
-Both tables grow forever otherwise. It is also the first real scheduled job, showing how little a feature needs to add: one function, one registry entry, one schedule line.
+The table grows forever otherwise. It is also the first real scheduled job, showing how little a feature needs to add: one function, one registry entry, one schedule line.
 
 ## Read first
 
-- `delete_updates_before` (BE-011), `delete_failures_before` (BE-054).
+- `delete_failures_before` (BE-054).
 - `api/app/jobs/schedules.py`.
 
 ## Design
 
-- **Pattern:** Thin job: compute the cutoff, call two repository functions.
-- **Data flow:** 03:30 daily → `system.cleanup` → cutoff = `ctx.now - 30 days` → two deletes → log counts.
+- **Pattern:** Thin job: compute the cutoff, call one repository function.
+- **Data flow:** 03:30 daily → `system.cleanup` → cutoff = `ctx.now - 30 days` → one delete → log the count.
 
 ## Packages
 
@@ -40,7 +40,7 @@ None new. Standard library and what is already installed.
 - `api/tests/test_cleanup_job.py` (new).
 
 - `RETENTION_DAYS = 30`, a named constant.
-- Logs `job.cleanup` with the two deleted counts.
+- Logs `job.cleanup` with the deleted count.
 - Safe to run twice in a day (the second run deletes nothing).
 
 ## Steps
@@ -57,7 +57,7 @@ None new. Standard library and what is already installed.
 
 ## Acceptance criteria
 
-- [ ] Rows older than 30 days are removed from both tables; newer rows stay
+- [ ] Rows older than 30 days are removed; newer rows stay
 - [ ] The job is declared in `SCHEDULES`
 - [ ] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
@@ -83,8 +83,10 @@ Things that should *not* be in the diff: cleaning the Telegram outbox (sent mess
 
 ## Assumptions
 
-- 30 days retention for both tables (my recommendation; you did not answer this one).
+- 30 days retention (my recommendation; you did not answer this one).
 
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: Telegram update records left out, because EPIC-015 removes that table.

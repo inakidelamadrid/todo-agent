@@ -1,6 +1,7 @@
 # EPIC-010: Telegram notification policy and outbox (infra)
 
 - **Status:** in-tickets
+- **Changed on 2026-12-27** by [EPIC-015](EPIC-015-telegram-capture-make-com.md): make.com receives everything sent to the bot. The API still sends messages, so this epic goes ahead, without inline buttons or bot commands. BE-028 is cancelled.
 - **Type:** infrastructure (part of foundation **F-6 Scheduler & notifications**)
 - **Owner:** Ignacio
 - **Split from:** [EPIC-008: Telegram integration](EPIC-008-telegram-integration.md) on 2026-11-22, so the bot can talk (replies and playground test messages) before any queue or policy exists.
@@ -16,7 +17,7 @@ Messages the app starts on its own go through `service.send(...)`: the message i
 - One notification policy for every app-initiated message, enforced centrally.
 - Nothing is dropped by the policy: deferred messages go out when the quiet window ends.
 - Telegram's 429 limits are respected; repeated failure for important categories falls back to email.
-- The owner can change quiet hours and pause from the web app and the bot.
+- The owner can change quiet hours and pause from the web app.
 
 ## 3. Non-goals
 
@@ -27,13 +28,13 @@ Messages the app starts on its own go through `service.send(...)`: the message i
 
 Moved from EPIC-008 §5.3:
 
-- `service.send(chat, template, data, buttons?, category, idempotency_key)` stores an outbound row and returns its status (`queued` or `deferred` with `scheduledFor`).
+- `service.send(chat, template, data, category, idempotency_key)` stores an outbound row and returns its status (`queued` or `deferred` with `scheduledFor`).
 - **Quiet hours** and **pause**: messages are deferred, not dropped, except categories marked urgent. Default quiet hours 20:00 to 08:00; no category breaks through by default (`urgentCategories` is configurable).
 - **Per-category caps** (e.g. 1 grouped radar message per day).
 - **Grouping window:** messages to the same chat within X minutes can merge.
 - **Telegram rate limits:** a queue with throttling; on 429, honour `retry_after`.
 - **Failure handling:** retries with backoff. If Telegram is unreachable for longer than N minutes, important categories fall back to email (EPIC-007).
-- `/pause` and `/resume` commands; `GET`/`PATCH /settings/notifications`; a notification settings form in the web app.
+- `GET`/`PATCH /settings/notifications`; a notification settings form in the web app.
 - `GET /integrations/telegram/status` and its status card: webhook status, queue depth, last successful send, error rate (EPIC-008 §5.6), here because queue depth needs the outbox.
 
 ## 5. Data model
@@ -47,7 +48,7 @@ Moved from EPIC-008 §5.3:
 
 - [ ] Every app-initiated message goes through `service.send`. Quiet hours, pause, caps, grouping and 429 back-off are enforced centrally.
 - [ ] A message sent during quiet hours is deferred and delivered when the window ends.
-- [ ] `/pause` and `/resume` work, and the settings form changes the policy.
+- [ ] The settings form changes the policy, including pause.
 - [ ] Important categories fall back to email when Telegram stays unreachable.
 
 ## 7. Ticket breakdown
@@ -62,13 +63,13 @@ Backend:
 - [BE-025](../tickets/backend/BE-025-notification-policy-caps-grouping.md): Notification policy: per-category caps and grouping. Depends on: BE-024
 - [BE-026](../tickets/backend/BE-026-notification-policy-storage.md): Store the notification policy (table and repository). Depends on: BE-025
 - [BE-027](../tickets/backend/BE-027-notification-settings-endpoints.md): GET and PATCH /settings/notifications. Depends on: BE-026
-- [BE-028](../tickets/backend/BE-028-pause-resume-commands.md): /pause and /resume commands. Depends on: BE-021, BE-026
+- [BE-028](../tickets/backend/BE-028-pause-resume-commands.md): /pause and /resume commands — **cancelled**
 - [BE-029](../tickets/backend/BE-029-telegram-outbound-table.md): Outbound message table and enqueue. Depends on: BE-010 (for the models module)
 - [BE-030](../tickets/backend/BE-030-telegram-service-send.md): telegram service send(): the one function features call. Depends on: BE-020, BE-025, BE-026, BE-029
 - [BE-031](../tickets/backend/BE-031-outbound-delivery-worker.md): Deliver due outbound messages. Depends on: BE-019, BE-030, BE-051, BE-052
 - [BE-032](../tickets/backend/BE-032-rate-limit-and-backoff.md): Honour Telegram 429 retry_after and back off. Depends on: BE-031
 - [BE-034](../tickets/backend/BE-034-email-fallback.md): Fall back to email when Telegram stays unreachable — **blocked**. Depends on: BE-031, BE-032, EPIC-007
-- [BE-043](../tickets/backend/BE-043-telegram-status-endpoint.md): GET /integrations/telegram/status. Depends on: BE-011, BE-019, BE-029
+- [BE-043](../tickets/backend/BE-043-telegram-status-endpoint.md): GET /integrations/telegram/status. Depends on: BE-019, BE-029
 
 Frontend:
 

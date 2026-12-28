@@ -1,6 +1,6 @@
 # BE-035: Download media with size and type limits
 
-- **Status:** todo
+- **Status:** cancelled (2026-12-27: make.com receives Telegram messages now, see [EPIC-015](../../Epics/EPIC-015-telegram-capture-make-com.md))
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.2 Media, §7
 - **Assigned agent / harness / model:**
