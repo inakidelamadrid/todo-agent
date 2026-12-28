@@ -1,11 +1,11 @@
 # BUG-004: The release scripts can lose records and accept an unclean run
 
-- **Status:** todo
-- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-125-run-release-check-in-30s](../backend/BE-125-run-release-check-in-30s.md) (merged)
+- **Depends on:** [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md) (merged)
 - **Blocks:** [BE-126-decide-who-can-push](../backend/BE-126-decide-who-can-push.md), which uses `make infra-test`
 - **Public endpoint?** no (no endpoints)
 
@@ -64,3 +64,4 @@ Found on 2026-12-27 on `main` at `da4561e`, by running both scripts in a tempora
    marker file is written at all; a corrupt hidden lockfile, a version
    mismatch (even when the root file is older) and a jq failure all fail
    closed. Verified against the real install and in the fixture tests.
+- 2026-12-27: Reviewed in the sweep up to 3c810e7 (PRs #104, #105, #108, #109).

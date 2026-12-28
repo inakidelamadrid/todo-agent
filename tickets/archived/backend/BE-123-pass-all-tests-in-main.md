@@ -1,12 +1,12 @@
 # BE-123: Get the main workspace passing every test
 
 - **Status:** done
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** none
-- **Can run in parallel with:** [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Can run in parallel with:** [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](../../backend/BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](../../backend/BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~20 min of human steps
 
@@ -58,12 +58,12 @@ Run everything from `/Users/ignacio/todo-agent`, and stop any API test run in th
 
 - **`InvalidPasswordError`:** `.env.db` doesn't match the running Postgres. Copy it again from `todo-agent-backend`; don't invent a new password.
 - **A test needs `api/.env` or `web/.env.local`:** write the test's name in the log. That is a bug in the test, not something to fix with a settings file.
-- **Over 30 seconds:** stop and decide what to do before [BE-125-run-release-check-in-30s](BE-125-run-release-check-in-30s.md) starts.
+- **Over 30 seconds:** stop and decide what to do before [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md) starts.
 
 ## Out of scope
 
 - Running the app in this workspace, which would need `api/.env` and `web/.env.local`.
-- Turning on the push gate → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
+- Turning on the push gate → [BE-127-block-untested-pushes](../../backend/BE-127-block-untested-pushes.md).
 
 ## Notes / log
 
@@ -75,3 +75,4 @@ Run everything from `/Users/ignacio/todo-agent`, and stop any API test run in th
 - `git status` doesn't list `.env.db`.
 - `web/package.json` gained an `allowScripts` entry for `fsevents@2.3.3`. npm 11 blocks install scripts that aren't approved there, and this is the approval. `fsevents` is an optional, macOS-only package. The entry is committed with this ticket so every clone shares it and the workspace is clean, which `make release-check` (BE-125) will require.
 - Node is pinned to **26.15.1** (active LTS), because the workspace was on 25.9.0, which has been out of support since June 2026. `.nvmrc` selects the version for nvm, `engines` in `web/package.json` requires it, and `engine-strict=true` in `web/.npmrc` makes `npm ci` and `npm install` fail on any other version. `npm run` doesn't check it. After `npm ci` on 26.15.1, the same 628 API tests, 248 web tests and the web build pass again.
+- 2026-12-27: Reviewed in the sweep up to 3c810e7 (PRs #104, #105, #108, #109).

@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.4, §5.6, §7
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-131-write-secrets-and-deploy-guide](BE-131-write-secrets-and-deploy-guide.md)
+- **Depends on:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-131-write-secrets-and-deploy-guide](BE-131-write-secrets-and-deploy-guide.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~60 min of human steps

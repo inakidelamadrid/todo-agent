@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-126-decide-who-can-push](../backend/BE-126-decide-who-can-push.md) (in review, PR #109 — the hash-length half touches `push-gate.sh`)
+- **Depends on:** [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md) (in review, PR #109 — the hash-length half touches `push-gate.sh`)
 - **Can run in parallel with:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~60 lines, 3 scripts plus tests, ~30 min

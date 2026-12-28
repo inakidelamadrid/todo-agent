@@ -2,7 +2,11 @@
 
 | Since | Report | Severity | Item |
 |---|---|---|---|
-| 2026-12-27 | 2026-12-27-939e4ae | medium | Two `test_now_repository` tests depend on test order, so `make api-test` fails now and then (BUG-001) |
+| 2026-12-27 | 2026-12-27-3c810e7 | medium | `make release-check` takes 28.6 to 30+ s of its 30 s limit, and fails beside another workspace's `make api-test` (BE-125) |
+| 2026-12-27 | 2026-12-27-3c810e7 | medium | Nothing checks for a test record on the way to `production`, and EPIC-014, BE-131 and BE-132 still describe the old gate |
+| 2026-12-27 | 2026-12-27-3c810e7 | low | The "missing jq" hook test fails for lack of `bash`, so it doesn't test jq |
+| 2026-12-27 | 2026-12-27-3c810e7 | low | `make hooks-install` fails with a raw `cd` error when `.git/hooks` doesn't exist |
+| 2026-12-27 | 2026-12-27-3c810e7 | low | BE-127: the hook still has to be installed in `todo-agent-backend` and `todo-agent-frontend` |
 | 2026-12-27 | 2026-12-27-939e4ae | medium | A snoozed task can start a focus session from 18:00 Mexico City (UTC date used) (BUG-002) |
 | 2026-12-27 | 2026-12-27-939e4ae | low | Leaving `#now` during a session loses the timer (BUG-003) |
 | 2026-12-27 | 2026-12-27-939e4ae | low | FE-049 and FE-050 are merged but their browser checks are open |
