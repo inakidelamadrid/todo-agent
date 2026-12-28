@@ -29,3 +29,7 @@ manual-validations/*
 
 # Passing test-run records for the push gate (BE-124); machine-local.
 .deployreqs
+
+# Per-workspace checklist copies of workspace-follow-ups.md (its
+# instructions say clone by clone: each workspace marks its own boxes).
+workspace-follow-ups.local.md

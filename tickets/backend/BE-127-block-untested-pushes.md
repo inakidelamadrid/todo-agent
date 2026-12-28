@@ -111,4 +111,6 @@ Should *not* be in the diff: running the test suite from the hook, a change to t
 
 ## Notes / log
 
+
+- 2026-12-27: the human steps below are tracked, workspace by workspace, in `workspace-follow-ups.md` (each clone checks its own gitignored `workspace-follow-ups.local.md`).
 - 2026-12-27, from Nacho, before implementation finished: the SHA size gate is removed for all workspaces — `push-gate.sh` accepts hashes in the shape git sends them (40 hex SHA-1, 64 SHA-256) and detects "does not exist" as all zeros at any length. The test record gate covers pushes to `main` only: `production` receives PRs from `main` on GitHub, so a local push to `production` is not test-gated (and releases no longer need `git push origin main:production`). Role workspaces' only restriction is unchanged: they can't push to `main` or `production`. This supersedes BE-126's refusal rows 2 (malformed hash) and 6 (untested, both branches); BUG-005's hash-length half is obsolete.
