@@ -47,7 +47,7 @@ None. `bash` 3.2 or later, `git` and `jq`. No Python and no virtualenv.
   - `can_release`: `yes` when `git config --local --type=bool --get todo-agent.release` prints `true`. `--local` means a global setting can't turn it on.
   - `tree`: `git rev-parse <local hash>^{tree}`
   - `is_fast_forward`: `git merge-base --is-ancestor <remote hash> <local hash>`. If the remote commit isn't known locally, treat it as not a fast-forward; the message suggests `git pull`.
-  - `is_tested`: `yes` only when `tree` passes `is_hash`, and `get` exits 0 **and** prints a record.
+  - `is_tested`: `yes` only when `get` exits 0 **and** prints a record. Weighed by `push_refusal` for pushes to `main` only: production receives PRs from `main` on GitHub and is never test-gated.
 - **Fails closed:** any git error, a line without exactly four words, a missing `jq` or a missing script beside the hook refuses a protected push. Don't rely on `set -e` for this: it is ignored inside `if` and `||`. Start each fact as `no` and set `yes` only after its command succeeds.
 - **Exit codes:** 0 allows, 1 refuses. One refused branch refuses the whole push.
 - **`CLAUDE.md`**, under "Never send without asking": "Never use `git push --no-verify`. The pre-push hook is the only test gate before production; if it refuses, report why."
@@ -67,9 +67,9 @@ None. `bash` 3.2 or later, `git` and `jq`. No Python and no virtualenv.
 - a feature branch push succeeds without proof
 - a role clone can't push `main`
 - `my-branch:main` is refused
-- a release clone needs a record
-- a release clone pushes `production` with a record
-- a new commit needs a new record
+- a release clone pushing `main` needs a record
+- a release clone pushes `production` without a record
+- a new commit needs a new record (`main`)
 - a force-push and a delete are refused
 - a push is refused when `jq` isn't on the `PATH`
 - the hook still works on a branch without the scripts
@@ -79,7 +79,8 @@ None. `bash` 3.2 or later, `git` and `jq`. No Python and no virtualenv.
 
 - [ ] All four workspaces have the hook, and only `todo-agent` has `todo-agent.release=true`
 - [ ] Each role workspace is refused on `main` and `production`, including `my-branch:main`, and can still push a feature branch
-- [ ] `todo-agent` is refused without a matching record and allowed after `make release-check`
+- [ ] `todo-agent` is refused on `main` without a matching record and allowed after `make release-check`
+- [ ] A push to `production` needs no record (the test gate covers `main` only)
 - [ ] The hook takes less than a second
 - [ ] `CLAUDE.md` forbids `--no-verify`
 - [ ] `make infra-test` passes, and `make release-check` still finishes within 30 seconds
@@ -90,8 +91,9 @@ None. `bash` 3.2 or later, `git` and `jq`. No Python and no virtualenv.
 `--dry-run` runs the hook without sending anything. The hook only runs when there is something to push, so make a commit on a scratch branch first.
 
 1. In `todo-agent-backend`: `git push --dry-run origin HEAD:main` → refused.
-2. In `todo-agent`, on an untested commit: `git push --dry-run origin HEAD:production` → refused, naming `make release-check`.
+2. In `todo-agent`, on an untested commit: `git push --dry-run origin HEAD:main` → refused, naming `make release-check`.
 3. Run `make release-check`, then repeat step 2 → allowed.
+4. In `todo-agent`: `git push --dry-run origin HEAD:production` → allowed without a record.
 
 ## Review guide
 
@@ -106,3 +108,7 @@ Should *not* be in the diff: running the test suite from the hook, a change to t
 - Merges made on GitHub. No local hook sees them, which is why Render follows `production` → [BE-130-describe-render-setup-in-code](BE-130-describe-render-setup-in-code.md).
 
 ## Notes / log
+
+## Notes / log
+
+- 2026-12-27, from Nacho, before implementation finished: the SHA size gate is removed for all workspaces — `push-gate.sh` accepts hashes in the shape git sends them (40 hex SHA-1, 64 SHA-256) and detects "does not exist" as all zeros at any length. The test record gate covers pushes to `main` only: `production` receives PRs from `main` on GitHub, so a local push to `production` is not test-gated (and releases no longer need `git push origin main:production`). Role workspaces' only restriction is unchanged: they can't push to `main` or `production`. This supersedes BE-126's refusal rows 2 (malformed hash) and 6 (untested, both branches); BUG-005's hash-length half is obsolete.

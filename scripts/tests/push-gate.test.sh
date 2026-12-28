@@ -30,8 +30,8 @@ allowed() {
   check "$name (silent)" "" "$out"
 }
 
-# refused <name> <needle> ...: a refused push is exit 1 and the message
-# contains <needle>.
+# refused <name> <needle> <remote_ref> <local> <remote> <release> <ff> <tested>:
+# a refused push is exit 1 and the message contains <needle>.
 refused() {
   local name=$1 needle=$2 remote_ref=$3 local=$4 remote=$5 release=$6 ff=$7 tested=$8
   out=$(. "$SCRIPT"; push_refusal "$remote_ref" "$local" "$remote" "$release" "$ff" "$tested" 2>&1)
@@ -45,18 +45,19 @@ refused() {
 
 HEX_A=$(printf 'a%.0s' $(seq 40))
 HEX_B=$(printf 'b%.0s' $(seq 40))
+HEX64_A=$(printf 'a%.0s' $(seq 64))
 ZEROS=$(printf '0%.0s' $(seq 40))
+ZEROS64=$(printf '0%.0s' $(seq 64))
 
 check "loading push-gate.sh prints nothing" "" "$LOAD_OUT"
 
-# is_hash: 40 lowercase hex in, anything else out.
+# is_zero_hash: every character a zero, any length — "does not exist".
 . "$SCRIPT"
-check "is_hash accepts 40 hex" "0" "$(is_hash "$HEX_A"; echo $?)"
-check "is_hash accepts 40 zeros" "0" "$(is_hash "$ZEROS"; echo $?)"
-check "is_hash rejects 39 hex" "1" "$(is_hash "${HEX_A#a}"; echo $?)"
-check "is_hash rejects uppercase" "1" "$(is_hash "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; echo $?)"
-check "is_hash rejects non-hex" "1" "$(is_hash "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"; echo $?)"
-check "is_hash rejects empty" "1" "$(is_hash ""; echo $?)"
+check "is_zero_hash accepts 40 zeros" "0" "$(is_zero_hash "$ZEROS"; echo $?)"
+check "is_zero_hash accepts 64 zeros" "0" "$(is_zero_hash "$ZEROS64"; echo $?)"
+check "is_zero_hash rejects a hash with a letter" "1" "$(is_zero_hash "${ZEROS}a"; echo $?)"
+check "is_zero_hash rejects a real hash" "1" "$(is_zero_hash "$HEX_A"; echo $?)"
+check "is_zero_hash rejects empty" "1" "$(is_zero_hash ""; echo $?)"
 
 # is_protected_ref: exactly main and production.
 check "refs/heads/main is protected" "0" "$(is_protected_ref refs/heads/main; echo $?)"
@@ -72,36 +73,47 @@ allowed "row 1: feature branch in a role workspace" \
 allowed "row 1: feature branch, untested" \
   refs/heads/feature "$HEX_A" "$HEX_B" yes yes no
 
-# Table row 2: a hash that isn't 40 hex can't be judged.
-refused "row 2: malformed hash" "can't read this push" \
-  refs/heads/main short "$HEX_B" yes yes yes
+# Hash shapes: git sends real hashes (40 hex on SHA-1, 64 on SHA-256);
+# no length check refuses them.
+allowed "hashes: 64-hex push accepted (SHA-256 clone)" \
+  refs/heads/main "$HEX64_A" "$HEX_B" yes yes yes
 
-# Table row 3: deleting a protected branch is refused, even in the main
-# workspace (local hash of 40 zeros, remote exists).
-refused "row 3: deleting main in the main workspace" "deleting" \
+# Table row 2: deleting a protected branch is refused, even in the main
+# workspace (local hash of all zeros, remote exists).
+refused "row 2: deleting main in the main workspace" "deleting" \
   refs/heads/main "$ZEROS" "$HEX_B" yes yes yes
+refused "row 2: deleting production with 64-hex zeros" "deleting" \
+  refs/heads/production "$ZEROS64" "$HEX64_A" yes yes yes
 
-# Table row 4: a role workspace can never push main or production.
-refused "row 4: role workspace pushes main" "only the main workspace" \
+# Table row 3: a role workspace can never push main or production.
+refused "row 3: role workspace pushes main" "only the main workspace" \
   refs/heads/main "$HEX_A" "$HEX_B" no yes yes
-refused "row 4: role workspace pushes production" "only the main workspace" \
+refused "row 3: role workspace pushes production" "only the main workspace" \
   refs/heads/production "$HEX_A" "$HEX_B" no yes yes
 
-# Table row 5: not a fast-forward and not a new branch is a force-push,
+# Table row 4: not a fast-forward and not a new branch is a force-push,
 # refused even with full proof.
-refused "row 5: force-push with proof" "force-push" \
+refused "row 4: force-push with proof" "force-push" \
   refs/heads/main "$HEX_A" "$HEX_B" yes no yes
 
-# Table row 5, exception: the remote hash of 40 zeros is a new branch, so
-# the first push of production is allowed with proof, even though git
-# can't call it a fast-forward.
-allowed "row 5: first push of production with proof (new branch)" \
+# Table row 4, exception: the remote hash of all zeros is a new branch,
+# so the first push is allowed with proof, even though git can't call it
+# a fast-forward.
+allowed "row 4: first push of production with proof (new branch)" \
   refs/heads/production "$HEX_A" "$ZEROS" yes no yes
+allowed "row 5: main new branch with record allowed" \
+  refs/heads/main "$HEX_A" "$ZEROS" yes no yes
 
-# Table row 6: an untested push to a protected branch is refused, and the
-# message names the command that produces the proof.
-refused "row 6: untested push" "make release-check" \
+# Table row 5: the test record gate covers pushes to main only.
+refused "row 5: untested push to main" "make release-check" \
   refs/heads/main "$HEX_A" "$HEX_B" yes yes no
+
+# Production is not test-gated: it only receives PRs from main on
+# GitHub, so a fast-forward push needs no record.
+allowed "row 5: production push without record allowed" \
+  refs/heads/production "$HEX_A" "$HEX_B" yes yes no
+allowed "row 5: production new branch without record allowed" \
+  refs/heads/production "$HEX_A" "$ZEROS" yes no yes
 
 # An empty fact counts as "no": each of the three, in the row where it
 # would otherwise allow the push.
@@ -109,8 +121,12 @@ refused "empty can_release" "only the main workspace" \
   refs/heads/main "$HEX_A" "$HEX_B" "" yes yes
 refused "empty is_fast_forward" "force-push" \
   refs/heads/main "$HEX_A" "$HEX_B" yes "" yes
-refused "empty is_tested" "make release-check" \
+refused "empty is_tested on main" "make release-check" \
   refs/heads/main "$HEX_A" "$HEX_B" yes yes ""
+
+# An empty is_tested weighs nothing for production.
+allowed "empty is_tested ignored for production" \
+  refs/heads/production "$HEX_A" "$HEX_B" yes yes ""
 
 echo
 if [ "$FAILURES" -gt 0 ]; then
