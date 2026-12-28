@@ -1,6 +1,6 @@
 # BE-028: /pause and /resume commands
 
-- **Status:** todo
+- **Status:** cancelled (2026-12-27: make.com receives Telegram messages now, see [EPIC-015](../../Epics/EPIC-015-telegram-capture-make-com.md))
 - **Workspace:** backend
 - **Epic:** [EPIC-010: Telegram notification policy and outbox](../../Epics/EPIC-010-telegram-notification-policy-outbox.md) (moved from EPIC-008)
 - **Assigned agent / harness / model:**

@@ -298,7 +298,7 @@ Two halves of one loop:
 
 ### Remaining (later phases, not yet ticketed)
 
-- Telegram capture (plain messages → dumps) plus `/now`, `/inbox`, `/done`, and expense routing to EPIC-002.
+- Telegram commands `/now`, `/inbox`, `/done`. Capturing plain messages moved to [EPIC-015](EPIC-015-telegram-capture-make-com.md), and accepting expenses to [EPIC-002](EPIC-002-expense-tracking-telegram.md).
 - Notes entity (accepting `note` items).
 - AI "Break it down" (`POST /tasks/{id}/breakdown`), and recurrence.
 - Inbox nudges, the morning top-3 message, the halfway focus check-in (F-6, EPIC-010).

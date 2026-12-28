@@ -1,6 +1,6 @@
 # EPIC-011: Telegram debugger: route explainer and replay (infra)
 
-- **Status:** in-tickets
+- **Status:** cancelled (2026-12-27). It explains the API's Telegram router, which [EPIC-015](EPIC-015-telegram-capture-make-com.md) removes. All its tickets are cancelled
 - **Type:** infrastructure (developer tooling)
 - **Owner:** Ignacio
 - **Split from:** [EPIC-008: Telegram integration](EPIC-008-telegram-integration.md) §5.7 on 2026-11-22, so the first playground slice (update log, template preview, send test message) can ship without it.

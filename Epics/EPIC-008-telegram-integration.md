@@ -2,7 +2,13 @@
 
 > **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Its run book is complete, so Make work can start (`CLAUDE.md`, "Make gate").
 
-- **Status:** in-tickets
+> **Inbound half retired (2026-12-27).** make.com now receives Telegram messages and calls the API: see [EPIC-015](EPIC-015-telegram-capture-make-com.md). This replaces the "API first" decision in section 4 and everything about the webhook, allowlist, router, buttons and media below. The text stays as a record.
+>
+> - **Still in use:** the sender, the templates, `service.reply`, and the playground's Templates and Test message tabs. EPIC-010 builds on them.
+> - **To be removed by EPIC-015:** the webhook, its router and handlers, the `telegram_updates` table, and the Updates and Explain tabs.
+> - **Cancelled tickets:** BE-014, BE-016, BE-017, BE-022, BE-023, BE-033, BE-035, BE-040, BE-042, BE-044, BE-045, BE-046, BE-070, BE-071 and FE-024. Everything else in section 9 is merged.
+
+- **Status:** done (outbound and playground merged; inbound retired)
 - **Type:** infrastructure (formalizes foundation **F-7 Telegram channel**)
 - **Owner:** Ignacio
 - **Depends on:** F-2 Scoped API keys, F-6 Scheduler & notifications (Redis queue); EPIC-009 User login for the debugger playground (5.7)

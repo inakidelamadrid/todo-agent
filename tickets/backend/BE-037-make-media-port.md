@@ -1,6 +1,6 @@
 # BE-037: Transcribe and OCR port, fake and Make adapter
 
-- **Status:** todo
+- **Status:** blocked (2026-12-27: make.com can read media before calling the API, so decide EPIC-013 question 3 first)
 - **Workspace:** backend
 - **Epic:** [EPIC-013: App Extensions](../../Epics/EPIC-013-app-extensions.md) §5.1 (moved from EPIC-008)
 - **Assigned agent / harness / model:**

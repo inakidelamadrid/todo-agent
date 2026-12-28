@@ -18,6 +18,10 @@ Work is split by side. Each side has its own folder, numbering and agent workspa
 
 The Make gate was lifted by Nacho on 2026-12-25: Make tickets (BE-036, BE-037, BE-041, BE-091, BE-112, BE-117) can start once their `Depends on:` tickets are merged. Ignore the older "Do not start" notes and `blocked` statuses in them. Details: the root `CLAUDE.md`, "Make gate".
 
+## Cancelled tickets
+
+A ticket whose `Status` starts with `cancelled` must not be started. The line says why and what replaces it. The file stays in place as a record.
+
 ## Priority
 
 Every ticket carries a `Priority` field, 5 (highest) to 1 (lowest):

@@ -4,8 +4,8 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-010: Telegram notification policy and outbox](../../Epics/EPIC-010-telegram-notification-policy-outbox.md) (moved from EPIC-008)
 - **Assigned agent / harness / model:**
-- **Depends on:** BE-010 (for the models module)
-- **Can run in parallel with:** BE-018 to BE-028
+- **Depends on:** none (BE-010 is merged)
+- **Can run in parallel with:** BE-024 to BE-027
 - **Public endpoint?** no
 - **Review size:** ~110 lines, 3 files + generated migration, ~15 min
 
@@ -47,7 +47,6 @@ None new. Standard library and what is already installed.
 | `chat_id` | `BigInteger` | not null |
 | `template` | `String(40)` | not null |
 | `data` | `JSONB` | object of string → string |
-| `buttons` | `JSONB` | rows of `{text, action, arg}`; default `[]` |
 | `category` | `String(30)` | not null |
 | `status` | `String(10)` | CHECK: `queued`, `deferred`, `sent`, `failed` |
 | `idempotency_key` | `String(120)` | **unique**, not null |
@@ -60,7 +59,7 @@ Index on `(status, scheduled_for)`. The row stores the template name and data, n
 
 **Functions**
 
-- `NewOutbound`: frozen model with `chat_id, template, data, buttons, category, idempotency_key, status, scheduled_for`.
+- `NewOutbound`: frozen model with `chat_id, template, data, category, idempotency_key, status, scheduled_for`.
 - `async def enqueue(session, new: NewOutbound) -> tuple[TelegramOutbound, bool]`: insert with `ON CONFLICT (idempotency_key) DO NOTHING`; returns the stored row and whether it was created now.
 - `async def count_sent_since(session, category: str, since: datetime) -> int`: rows with `status = 'sent'` and `sent_at >= since`. Feeds the cap in BE-025.
 
@@ -115,3 +114,5 @@ Things that should *not* be in the diff: sending, policy decisions, a worker.
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: No `buttons` column: a tap would go to make.com, which doesn't handle buttons yet (EPIC-015). BE-159 will drop `telegram_updates` from the same models module.

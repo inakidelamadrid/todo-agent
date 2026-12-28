@@ -1,0 +1,100 @@
+# BE-136: `expenses` table and migration
+
+- **Status:** todo
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Workspace:** backend
+- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
+- **Assigned agent / harness / model:**
+- **Depends on:** [BE-135-define-expense-fields](BE-135-define-expense-fields.md)
+- **Can run in parallel with:** BE-139, BE-141, BE-144
+- **Public endpoint?** no
+- **Review size:** ~80 lines, 2 files plus migration and tests, ~10 min
+
+## Goal
+
+Expenses can be stored, and the database itself guarantees at most one expense per inbox item and per bill payment.
+
+## Why this ticket exists
+
+The two links are what stop double counting. Unique constraints hold even when two requests arrive together; a check in Python doesn't.
+
+## Read first
+
+- `api/app/bills/models.py`: CHECK constraints that mirror the schemas.
+- `api/migrations/env.py`: every models module must be imported there.
+- **`ON DELETE SET NULL` with a two-column key:** when the referenced payment goes away, Postgres sets both columns to null.
+
+## Design
+
+- **Pattern:** the database enforces the contract; the schemas give friendly errors.
+
+## Packages
+
+None new.
+
+## Details
+
+**`api/app/expenses/models.py`** (new): `Expense`, table `expenses`.
+
+| Column | Type | Rules |
+|---|---|---|
+| `id` | UUID | primary key |
+| `description` | `String(120)` | CHECK 1–120 |
+| `amount_cents` | int | CHECK 1–`MAX_CENTS` |
+| `currency` | `String(3)` | CHECK in `Currency` |
+| `category` | `String(20)` | CHECK in `ExpenseCategory` |
+| `payment_type` | `String(10)`, null | CHECK null or in `PaymentType` |
+| `spent_on` | date | not null |
+| `note` | `String(200)` | default `""` |
+| `inbox_item_id` | UUID, null | → `inbox_items.id`, `ON DELETE SET NULL`, unique |
+| `bill_id`, `bill_period` | UUID, `String(7)`, null | together → `payments(bill_id, period)`, `ON DELETE SET NULL`, unique together |
+| `created_at`, `updated_at` | timestamptz | server-managed |
+
+- CHECK `ck_expenses_bill_link`: `bill_id` and `bill_period` are both null or both set.
+- Indexes: `spent_on`, and `(category, spent_on)`.
+- Migration: `make api-revision` with the message `create expenses`. Import the module in `api/migrations/env.py`.
+
+Deleting a bill deletes its payments, which clears the link and **keeps** the expense (EPIC-002 §5.5).
+
+## Steps
+
+1. The model and the `env.py` import.
+2. The migration, read line by line.
+3. Tests against the real test database.
+
+## Tests
+
+`api/tests/test_expense_models.py`
+
+- `test_two_expenses_for_one_inbox_item_are_refused`
+- `test_two_expenses_for_one_bill_payment_are_refused`
+- `test_many_expenses_without_links_are_allowed`
+- `test_half_a_bill_link_is_refused`
+- `test_deleting_a_bill_keeps_its_expense_and_clears_both_columns`
+- `test_unknown_category_is_refused`
+
+## Acceptance criteria
+
+- [ ] `make api-migrate` applies the migration, and its downgrade removes the table
+- [ ] Both unique rules hold in the database
+- [ ] Deleting a bill never deletes an expense
+- [ ] Tests pass (`make api-test`)
+- [ ] The diff stays within the review size above, or the ticket was split
+
+## How to verify by hand
+
+`make api-migrate db=test`, then `make db-psql db=test` and `\d expenses`.
+
+## Review guide
+
+1. The two foreign keys and what each does on delete.
+2. The migration: does it create only this table?
+
+Should *not* be in the diff: queries, routes, changes to `payments`.
+
+## Out of scope
+
+- Reading and writing → [BE-137-save-and-find-expenses](BE-137-save-and-find-expenses.md).
+- Creating expenses from payments → [BE-145-record-expense-when-bill-paid](BE-145-record-expense-when-bill-paid.md).
+
+## Notes / log

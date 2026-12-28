@@ -1,6 +1,6 @@
 # BE-076: `POST /admin/telegram/replay`: run a composed update for real
 
-- **Status:** todo
+- **Status:** cancelled (2026-12-27: make.com receives Telegram messages now, see [EPIC-015](../../Epics/EPIC-015-telegram-capture-make-com.md))
 - **Workspace:** backend
 - **Epic:** [EPIC-011: Telegram debugger: explain and replay](../../Epics/EPIC-011-telegram-debugger-explain-replay.md) (moved from EPIC-008)
 - **Assigned agent / harness / model:**

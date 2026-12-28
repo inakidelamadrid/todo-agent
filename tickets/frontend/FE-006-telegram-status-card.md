@@ -47,7 +47,6 @@ export interface TelegramStatus {
   readonly webhook: { readonly urlHost: string; readonly pendingUpdateCount: number;
                       readonly lastErrorAt: string | null; readonly lastErrorMessage: string | null } | null
   readonly outbound: { readonly queued: number; readonly deferred: number; readonly failed: number; readonly lastSentAt: string | null }
-  readonly updates: { readonly last24h: number; readonly failed24h: number }
 }
 ```
 
@@ -63,7 +62,7 @@ export interface TelegramStatus {
 
 Tones map to existing tokens (`--paid`, `--due-soon`, `--muted-foreground`); no red alarm styling, per the ADHD conventions.
 
-**Component.** Props: `{ status: TelegramStatus | null; load: 'loading' | 'ready' | 'error'; onRetry: () => void }`. Shows the dot, title and detail, then a quiet definition list: webhook host, waiting, deferred, updates in 24 h. States: loading skeleton; error with Retry; ready. `role="status"`. Works at phone width.
+**Component.** Props: `{ status: TelegramStatus | null; load: 'loading' | 'ready' | 'error'; onRetry: () => void }`. Shows the dot, title and detail, then a quiet definition list: webhook host, waiting, deferred. States: loading skeleton; error with Retry; ready. `role="status"`. Works at phone width.
 
 ## Steps
 
@@ -111,3 +110,5 @@ Things that should *not* be in the diff: fetching; the rail chip.
 ## Notes / log
 
 The agent adds progress notes, decisions and open questions here.
+
+- 2026-12-27: Update counts removed from the type and the card, matching BE-043 (EPIC-015).

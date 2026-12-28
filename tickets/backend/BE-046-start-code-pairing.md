@@ -1,6 +1,6 @@
 # BE-046: Pair the bot with a one-time /start code
 
-- **Status:** blocked (deferred by owner for further investigation; open question 3)
+- **Status:** cancelled (2026-12-27: make.com receives Telegram messages now, see [EPIC-015](../../Epics/EPIC-015-telegram-capture-make-com.md))
 - **Workspace:** backend
 - **Epic:** [EPIC-008: Telegram integration](../../Epics/EPIC-008-telegram-integration.md) §5.2 Allowlist, open question 3
 - **Assigned agent / harness / model:**

@@ -1,200 +1,261 @@
-# EPIC-002: Expense tracking via Telegram, with heat maps
+# EPIC-002: Expenses
 
-> **Make replaces n8n (2026-12-23).** Where this epic says n8n, read Make: a hosted service that only answers the API and never calls it. See the [plan](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit). Its run book is complete, so Make work can start (`CLAUDE.md`, "Make gate").
+> **Redefined on 2026-12-27.** This epic used to cover Telegram logging and heat maps too. Telegram, make.com and access tokens are now [EPIC-015](EPIC-015-telegram-capture-make-com.md). The file keeps its old name so that existing links work.
 
-- **Status:** draft
+- **Status:** in-tickets
 - **Owner:** Ignacio
-- **Depends on:** F-1 User login (web), F-2 Scoped API keys (n8n), F-3 Google Drive (optional receipt storage), F-5 AI summaries (optional weekly digest). See `Epics/README.md`.
-- **Related:** the bills view (bill payments count as spending), EPIC-001 (child support as a category).
+- **Depends on:** none. Login (EPIC-009), bills, the inbox (EPIC-003) and the `parse_dump` scenario are merged
+- **Related:** EPIC-015 sends expenses in from Telegram. EPIC-005 can use the totals in the weekly reset
 
 ## 1. Summary
 
-Log everyday expenses by sending a **Telegram message**: text, a receipt photo or a voice note. An **n8n** workflow parses the message with AI, sends the structured expense to the API, and replies with a confirmation I can correct right there. In the web app, I review spending with **heat maps**: category × month, a day-by-day year calendar, and year-over-year.
+The brain dump already recognises expenses, but they stop at the inbox: accepting one answers `409`. Bill payments are recorded, but not as spending. This epic gives both a home.
+
+1. **Record:** accept an expense from the inbox, add one by hand, or pay a bill.
+2. **Manage:** an Expenses section to list, edit and delete them.
+3. **See:** weekly and monthly graphs of where the money goes.
+
+Every expense has a category and a payment type (credit, debit, cash…).
 
 ## 2. Goals
 
-- Logging an expense takes under 10 seconds, from my phone, in natural language.
-- Parsing is accurate enough that I rarely correct anything, and correcting is one tap.
-- No duplicates, no lost messages.
-- Visual answers to "where does my money go?" by category, month and year.
-- One source of truth: the API validates and stores, while n8n is replaceable plumbing.
+- An expense found in a dump becomes a saved expense in one tap.
+- Paying a bill records the expense by itself.
+- Any mistake can be fixed.
+- One look answers "how much this week or month, on what, and paid how?"
+- Graph totals always match the list, per currency.
 
-## 3. Non-goals (for this epic)
+## 3. Non-goals
 
-- Bank or card syncing (open banking).
-- Multi-user, shared household expenses.
-- Investment tracking or net worth.
-- Converting currencies for totals (shown per currency, as in the bills view).
+- Telegram, make.com capture and access tokens (EPIC-015).
+- Receipt photos and voice notes (EPIC-013 first).
+- Tracking individual cards or accounts, or card statements.
+- Bank syncing and CSV import.
+- Converting between currencies.
+- Editing the category or payment type lists in the app.
 
-## 4. Channels and roles
+**Kept for later, from the old version of this epic:** heat maps (category × month, year calendar, year over year), budgets, the weekly digest, and child support as a source.
 
-| Actor | Role |
+## 4. User stories
+
+1. I dump `450 uber ayer con la de crédito`. The inbox shows MXN 450.00, Transport, Credit, yesterday. I accept it and it appears in Expenses.
+2. The category is wrong, so I change it before accepting.
+3. I dump `pay gym 600`. Nothing has been spent, so it becomes a task.
+4. I set my internet bill to Credit. When I mark it paid, a credit expense appears by itself.
+5. This month I pay it in cash. I use **Pay and override type**, choose Cash, and the bill's setting stays on Credit.
+6. I undo a bill payment and its expense goes away.
+7. I add an expense by hand, edit it, or delete it and undo that.
+8. I switch between Week and Month, step back through earlier periods, and filter by category or payment type.
+
+## 5. Requirements
+
+### 5.1 Data model
+
+**Expense**
+
+| Field | Type / rules |
 |---|---|
-| **Me (Telegram)** | Send expenses; confirm or correct them; ask quick questions ("how much on dining this month?") |
-| **Telegram bot** | The conversational front door; only answers my Telegram user ID |
-| **n8n workflow** | Receives the bot update → parses (AI/OCR/STT) → calls the API → replies |
-| **API** | Validates, de-duplicates, stores, and serves aggregates for the heat maps |
-| **Me (web)** | Browse, edit and delete expenses; manage categories; view heat maps |
+| `id` | UUID, server-generated |
+| `description` | 1–120 characters, trimmed |
+| `amountCents` | int, 1–1 000 000 000 |
+| `currency` | `MXN` \| `USD` |
+| `category` | One of the fixed list below |
+| `paymentType` | `credit` \| `debit` \| `cash` \| `transfer` \| `other`, or null when unknown |
+| `spentOn` | `YYYY-MM-DD`. Not in the future when entered by hand or accepted from the inbox |
+| `note` | 0–200 characters, default `""` |
+| `inboxItemId` | UUID or null; unique, so one inbox item makes at most one expense |
+| `billId` + `billPeriod` | Both set or both null; unique together, so one bill payment makes at most one expense |
+| `createdAt` / `updatedAt` | server-managed, UTC |
 
-## 5. User stories
+**Categories**
 
-1. I text `450 uber` and an expense is created: MXN 450.00, transport, merchant Uber, today. The bot confirms in one line.
-2. I text `Costco 2,380 groceries ayer` (Spanish/English mixed) and the parser understands *ayer* = yesterday.
-3. I send a **receipt photo**. OCR extracts the total, merchant and date, and the photo is optionally stored in Drive.
-4. I send a **voice note**: "gasté 300 en gasolina". It's transcribed and parsed.
-5. The bot replies with inline buttons: **Change category · Edit amount · Undo**. Each fix is one tap.
-6. When parsing is uncertain (no amount found, ambiguous currency), the bot **asks** instead of guessing.
-7. Sending the same message twice (a Telegram retry) never creates two expenses.
-8. In the web app I see a **category × month heat map** for the selected year and click a cell to list its expenses.
-9. I see a **year calendar heat map**, day by day, to spot spending spikes.
-10. I compare **year over year**, month by month.
-11. Bill payments from the bills view appear in spending **without logging them again**.
-12. Optionally, I get a **weekly Telegram digest**: total spent, top categories, biggest changes from last week.
+- **Everyday:** `groceries`, `dining`, `transport`, `fuel`, `health`, `kids`, `home`, `personal-care`, `entertainment`, `shopping`, `travel`, `gifts`, `education`, `other` (the default).
+- **Shared with bills:** `utilities`, `telecom`, `streaming`, `software`. A bill's `line` is its expense's category.
 
-## 6. Functional requirements
+Both lists are fixed in code on both sides, like a bill's `line`.
 
-### 6.1 Telegram bot
-- Create the bot with BotFather and keep its token in n8n credentials only.
-- **Allowlist:** process only updates from my Telegram user ID and silently drop everything else.
-- **Inputs:** text, photo (receipt), voice note, plus commands:
-  - `/undo` removes the last expense;
-  - `/today` and `/month` give quick totals;
-  - `/help`.
-- **Replies:** a one-line confirmation, e.g. `✓ MXN 450.00 · Transport · Uber · Nov 14`, with inline keyboard buttons for category, amount and undo.
+**Changes to bills**
 
-### 6.2 n8n workflow
-1. **Telegram Trigger** (webhook).
-2. **Allowlist check.**
-3. **Branch by type:**
-   - text → AI parse;
-   - photo → OCR (vision model) → AI parse;
-   - voice → speech-to-text → AI parse.
-4. **AI parse** to a strict JSON schema: `{amount, currency, category, merchant, note, spentAt, confidence}`.
-   - Default currency MXN; default date today, in the user's timezone (America/Mexico_City).
-   - The category must come from the API's category list (fetched and cached).
-5. **Below the confidence threshold:** ask a clarifying question; don't call the API.
-6. **`POST /expenses`** with the **n8n API key** (scope `expenses:write`) and an **idempotency key** = `telegram:<chat_id>:<message_id>`.
-7. **Reply** with the confirmation and buttons. Callback buttons call `PATCH /expenses/{id}` or `DELETE /expenses/{id}`.
-8. **On API error:** reply with a short message, and retry later for 5xx or network errors (no data loss).
-
-**Hosting options:** n8n Cloud, or self-hosted (Docker next to Postgres/Redis) behind a tunnel or a reverse proxy with HTTPS. Telegram webhooks require a public HTTPS URL.
-
-**Portability:** all business rules live in the API, so the bot can later move into FastAPI (e.g. a `/telegram/webhook`) without changing the data.
-
-### 6.3 API: expenses
-- `POST /expenses` (scoped key or user session):
-  - validates the payload;
-  - honours the `Idempotency-Key` header: a repeat returns the original expense;
-  - returns `201`.
-- `GET /expenses` with filters: `from`, `to`, `category`, `currency`, `source`, `q` (search the merchant and note), with pagination.
-- `GET` / `PATCH` / `DELETE /expenses/{id}`.
-- `GET /categories`, plus `POST`/`PATCH` for managing them (web only).
-- **Aggregates for the heat maps (server-side, fast):**
-  - `GET /spending/heatmap?year=YYYY&currency=MXN&include=bills,support` → category × month matrix.
-  - `GET /spending/calendar?year=YYYY&currency=MXN` → day-by-day totals.
-  - `GET /spending/yoy?years=2025,2026&currency=MXN` → monthly totals per year.
-- **"Include" sources:**
-  - `expenses` always;
-  - `bills` (payments from the bills feature, mapped to their line as category);
-  - `support` (EPIC-001 payments).
-  - This avoids double logging.
-
-### 6.4 Categories (starter set; editable)
-- **Everyday:** groceries, dining, transport, fuel, health, kids, home, personal care, entertainment, shopping, travel, gifts, education, other.
-- **From other features (read-only mapping):**
-  - utilities, telecom, streaming and software come from bill lines;
-  - child support comes from EPIC-001.
-- Each category has a name, colour (from the design tokens), an icon and an `archived` flag. Renaming keeps history.
-
-### 6.5 Heat maps (web)
-1. **Category × month (primary):**
-   - rows are categories, columns are Jan–Dec of the selected year;
-   - cell intensity is a sequential scale of the spending amount, and empty cells stay calm;
-   - the row total and column total sit on the edges;
-   - hover/tap shows the exact amount and count; clicking opens a drill-down list.
-2. **Year calendar:** one square per day, intensity by daily total, with week rows. Clicking a day lists that day's expenses.
-3. **Year over year:** monthly totals per year as grouped columns or two lines. A heat-map strip variant is optional.
-- **Controls:** year picker, currency toggle (MXN / USD, never mixed), include toggles (Bills, Child support), category filter.
-- **Design:** Midnight Transit (`DESIGN.md`).
-  - The intensity scale comes from the tokens, one ramp per theme, colourblind-safe and with legible contrast in light and dark.
-  - Each category keeps its own colour only in legends and chips; the heat itself uses a single ramp, so cells are comparable.
-- **States:** loading skeleton, an empty year ("Send your first expense to the bot"), errors with retry.
-- **Mobile:** the category × month grid scrolls horizontally with a sticky category column. The calendar shows the selected month.
-
-### 6.6 Optional: digest and budgets (later)
-- Weekly digest by Telegram (F-5 summary from aggregates only).
-- Monthly budgets per category, with a Telegram alert at 80% and 100%.
-
-## 7. Data model (draft)
-
-| Entity | Key fields |
+| Where | New field |
 |---|---|
-| `Expense` | id, amountCents, currency, categoryId, merchant, note, spentAt (`YYYY-MM-DD`), source (`telegram`/`web`/`import`), sourceRef (e.g. `telegram:<chat>:<msg>`), receiptFileId?, parseConfidence?, createdAt, updatedAt |
-| `Category` | id, slug, name, colorToken, icon, kind (`expense`/`bill-line`/`support`), archived |
-| `IdempotencyKey` | key (unique), expenseId, createdAt (kept N days) |
-| `ApiKey` (F-2) | id, label, hashedKey, scopes[], createdAt, lastUsedAt, revokedAt |
+| `Bill` | `paymentType`: the usual one, or null when not set. Existing bills start as null |
+| `Payment` | `paymentType`: the one really used for that payment |
 
-Indexes: `(spentAt)`, `(categoryId, spentAt)`, a unique `sourceRef`.
+### 5.2 API
 
-## 8. Security and privacy
+All routes sit behind the shared auth dependency.
 
-- **Bot:** a user-ID allowlist, and the bot token stays in n8n only.
-- **n8n:** its own API key with scope `expenses:write` (+ `expenses:read` for quick totals), revocable on its own. No admin rights.
-- **Webhook:** the secret-token header is checked (Telegram supports `secret_token`). HTTPS only.
-- **Receipts:** stored in Drive (F-3), referenced by ID. OCR text is not persisted beyond what's needed.
-- **AI provider:** send only the message text, image or audio needed to parse it. Never send history.
-- **Rate limits:** on `POST /expenses` per key.
+- `GET /expenses?from=&to=&category=&paymentType=&currency=`: newest first. Without dates, the current month. The range is at most one year.
+- `POST /expenses`
+- `GET` / `PATCH` / `DELETE /expenses/{id}`
+- `GET /expenses/summary?from=&to=&bucket=day|week|month&currency=&category=&paymentType=`: totals per bucket, per category and per payment type, for one currency. Empty buckets are included as 0. Weeks start on Monday.
 
-## 9. Epic acceptance criteria
+The server does the adding up, so the graphs never sum amounts themselves.
 
-- [ ] Text, photo and voice each create a correct expense in ≤10 s on a typical day, and the bot confirms with buttons.
-- [ ] Ambiguous inputs trigger a question, not a wrong expense.
-- [ ] Re-delivered Telegram updates never create duplicates (idempotency).
-- [ ] Only my Telegram account can use the bot.
-- [ ] The heat maps (category × month, calendar, YoY) match the database totals exactly, per currency, with include toggles working.
-- [ ] Bill payments appear in spending without being logged again, and nothing is counted twice.
-- [ ] Heat maps are legible in light and dark, at desktop and mobile widths.
+### 5.3 From the inbox
 
-## 10. Proposed ticket breakdown (draft)
+- `POST /inbox/{id}/accept` on an `expense` item creates the expense in the same transaction and returns it. It accepts edits, as tasks do.
+- A second accept still answers `409`.
+- **Accept all** keeps skipping expenses. Money is confirmed one item at a time.
+- Accepting requires a supported currency. Inbox items allow any 3-letter code today, so the form asks me to choose when it isn't `MXN` or `USD`.
 
-- **Backend:**
-  - BE: F-2 scoped API keys.
-  - BE: expenses + categories API with idempotency.
-  - BE: heat map, calendar and YoY aggregates (including bills/support sources).
-  - BE (optional): Telegram webhook secret validation helper.
-- **Ops:**
-  - Ops: n8n hosting and HTTPS.
-  - Ops: n8n workflow (text → photo → voice), exported JSON kept in `integrations/n8n/`.
-- **Frontend:**
-  - FE: expenses list and edit.
-  - FE: category management.
-  - FE: heat maps (category × month, calendar, YoY) with filters.
-- **Later:** digest, budgets.
+### 5.4 Better parsing
 
-## 11. Risks
+**Spent or to be paid.** An `expense` is money already spent. Money still to be paid is a `task`, and its summary keeps the amount.
 
-- **Parsing errors** (amounts, dates, slang). Mitigation: a strict schema, confidence threshold, one-tap fixes, and a test set of real messages.
-- **n8n availability or hosting.** Mitigation: Telegram retries + idempotency, health checks, and an easy move into FastAPI.
-- **AI cost and latency** for photos and voice. Mitigation: use the cheaper model for text, vision only for photos, caching.
-- **Category drift.** Mitigation: a fixed list from the API, with corrections feeding a merchant → category mapping.
+| Dump | Becomes |
+|---|---|
+| `pagué 250 de gasolina` | expense |
+| `lunch 189.90` | expense |
+| `pay gym 600`, `pagar internet 499` | task: "Pay gym 600" |
 
-## 12. Open questions (answer in place)
+**Three new fields on an expense**
 
-1. Where will n8n run: n8n Cloud or self-hosted (where)?
-   - Answer:
-2. Which AI provider/models for text parsing, OCR and speech-to-text?
-   - Answer:
-3. Should receipt photos be stored (in Drive), or only the parsed data?
-   - Answer:
-4. Is the starter category list right? Add or remove any.
-   - Answer:
-5. Should the heat maps include bills and child support by default?
-   - Answer:
-6. Which languages for the bot replies: Spanish, English or mixed like the input?
-   - Answer:
-7. Default currency MXN, and how should USD be marked in messages (e.g. `usd 20`, `$20 usd`)?
-   - Answer:
-8. Do you want the weekly digest and/or budgets in this epic, or later?
-   - Answer:
-9. Should expenses be backfilled (CSV import from a bank or spreadsheet)?
-   - Answer:
+| Field | Rule |
+|---|---|
+| `category` | From the list in 5.1; `other` when unsure |
+| `paymentType` | Only when the text says so ("en efectivo", "con débito"); otherwise null. Never guessed: "con tarjeta" alone is null |
+| `spentOn` | Resolved against `today` ("ayer" is yesterday); today when no date is given |
+
+- The Pydantic model, prompt, exported schemas and blueprint change together (`integrations/make/`).
+- **Order matters.** The API rejects unknown fields, so it must accept the new ones, as optional, before the scenario sends them.
+- Three of the 20 end-to-end cases expect "pay gym 600" or "pagar internet 499" to be an expense. They change to `task`, and new cases cover the three fields.
+- Older inbox items without these fields still work: `other`, no payment type, and the day the item was created.
+
+### 5.5 Bills create expenses
+
+Marking a bill paid creates its expense in the same transaction, so one never exists without the other.
+
+| Expense field | Comes from |
+|---|---|
+| `description` | The bill's name |
+| `amountCents`, `spentOn` | The payment's `actualCents` and `paidAt` |
+| `currency`, `category` | The bill's `currency` and `line` |
+| `paymentType` | The payment |
+
+**Which payment type is used** (`PUT /bills/{id}/payments/{period}` gains an optional `paymentType`):
+
+1. The one sent with the payment.
+2. Otherwise, the one already on that payment, when correcting it.
+3. Otherwise, the bill's.
+4. Otherwise null, shown as "Not set".
+
+**Rules**
+
+- **Paying again** for the same period updates the same expense.
+- **Undo** deletes the expense.
+- **Changing the bill later** never changes past expenses.
+- **A payment of 0** creates no expense.
+- **Deleting a bill** deletes its payments, as today, but keeps its expenses, because the money was spent. They become ordinary expenses.
+- **In the Expenses section**, a bill's expense shows its bill. Only its note can be edited there. The rest is changed or undone from Bills, and the API answers `409` otherwise, so the two can't disagree.
+- **Bills already paid** before this epic get their expenses once, from a migration.
+
+**In the web app**
+
+- The bill form has a **Payment type** field.
+- The Mark paid popover shows the bill's type and has two buttons:
+  - **Mark paid** uses the bill's type.
+  - **Pay and override type** asks for a type for this payment only. The bill's setting doesn't change.
+
+### 5.6 Expenses section (web)
+
+- A new `#expenses` screen in the navigation, with the period, the totals, the graphs and the list.
+- **Controls:** Week or Month, previous and next, MXN or USD, category, and payment type.
+- **List:** grouped by day, with description, category, payment type and amount.
+- **Add and edit:** the same sheet pattern as bills.
+- **Delete:** immediate, with Undo in the toast.
+- **States:** loading, empty period, no expenses at all, error with retry, phone width, light and dark.
+
+### 5.7 Graphs
+
+| Graph | Week | Month |
+|---|---|---|
+| **Spending in the period** | One bar per day, Monday to Sunday | One bar per day |
+| **Trend** | The last 8 weeks | The last 6 months |
+| **By category** | Ranked bars | Ranked bars |
+
+Built with [Recharts](https://recharts.org/) directly, styled with our own tokens. The first graph ticket settles these points before the others build on them:
+
+- **Style.** Flat bars, hairline grid and tabular figures. `DESIGN.md` forbids gradients and glows on the page.
+- **Themes.** Colours come from our CSS variables, so light and dark work without extra code.
+- **Size.** Load the graphs only when the Expenses screen opens, so the other screens don't get heavier.
+- **Colour.** One new chart colour, as a dark and light pair. Bill line inks mean bill categories, and 18 category colours would be unreadable.
+- **Accessibility.** Each graph has a text summary, works by keyboard, and doesn't animate under reduced motion.
+
+## 6. Security and privacy
+
+- Every endpoint needs credentials.
+- Descriptions, notes and amounts never go to logs.
+- make.com receives only the dump text, never saved expenses.
+- Only the type of payment is stored, never a card number or a bank name.
+
+## 7. Epic acceptance criteria
+
+- [ ] `450 uber ayer en efectivo` becomes an inbox item with the right amount, category, payment type and date, and accepting it creates one expense.
+- [ ] `pay gym 600` becomes a task, never an expense.
+- [ ] A payment type that isn't in the text is never invented.
+- [ ] Accepting the same item twice never creates two expenses.
+- [ ] Paying a bill creates one expense with the bill's payment type. Paying again updates it, and undo removes it.
+- [ ] **Pay and override type** changes that payment only.
+- [ ] Expenses can be added, edited, deleted and restored with Undo.
+- [ ] Weekly and monthly totals match the list exactly, per currency, including on the first and last day of a period.
+- [ ] MXN and USD are never added together.
+- [ ] The graphs are readable in light and dark and at phone width, and usable with a keyboard.
+- [ ] An inbox item created before this epic can still be accepted.
+
+## 8. Ticket breakdown
+
+Unfolded on 2026-12-27.
+
+| # | Ticket | What it does | Depends on |
+|---|---|---|---|
+| 1 | [BE-135-define-expense-fields](../tickets/backend/BE-135-define-expense-fields.md) | Schemas, categories and payment types | none |
+| 2 | [BE-136-create-expenses-table](../tickets/backend/BE-136-create-expenses-table.md) | The table, with unique links to inbox items and bill payments | BE-135 |
+| 3 | [BE-137-save-and-find-expenses](../tickets/backend/BE-137-save-and-find-expenses.md) | The functions that read and write expenses | BE-136 |
+| 4 | [BE-138-expense-crud-routes](../tickets/backend/BE-138-expense-crud-routes.md) | The CRUD routes | BE-137 |
+| 5 | [BE-139-total-expenses-by-period](../tickets/backend/BE-139-total-expenses-by-period.md) | Day, week and month totals (pure) | BE-135 |
+| 6 | [BE-140-expense-summary-route](../tickets/backend/BE-140-expense-summary-route.md) | `GET /expenses/summary` | BE-137, BE-138, BE-139 |
+| 7 | [BE-141-store-parsed-expense-details](../tickets/backend/BE-141-store-parsed-expense-details.md) | Three new columns on inbox items | BE-135 |
+| 8 | [BE-142-teach-parser-spent-vs-to-pay](../tickets/backend/BE-142-teach-parser-spent-vs-to-pay.md) | Prompt, schemas, blueprint and test cases (**part human**) | BE-141 |
+| 9 | [BE-143-accept-expense-from-inbox](../tickets/backend/BE-143-accept-expense-from-inbox.md) | Accepting creates an expense | BE-137, BE-141 |
+| 10 | [BE-144-add-payment-type-to-bills](../tickets/backend/BE-144-add-payment-type-to-bills.md) | The field on bills and payments | BE-135 |
+| 11 | [BE-145-record-expense-when-bill-paid](../tickets/backend/BE-145-record-expense-when-bill-paid.md) | Create, update and undo the expense with the payment | BE-138, BE-144, FE-071 |
+| 12 | [BE-146-add-expenses-for-paid-bills](../tickets/backend/BE-146-add-expenses-for-paid-bills.md) | One-time migration for past payments | BE-145 |
+| 13 | [FE-056-expense-types-and-client](../tickets/frontend/FE-056-expense-types-and-client.md) | Types, period rules and API client | BE-138 |
+| 14 | [FE-057-expenses-list-screen](../tickets/frontend/FE-057-expenses-list-screen.md) | `#expenses`, the period controls and the list | FE-056 |
+| 15 | [FE-058-add-and-edit-expense](../tickets/frontend/FE-058-add-and-edit-expense.md) | The form sheet | FE-057 |
+| 16 | [FE-059-delete-expense-with-undo](../tickets/frontend/FE-059-delete-expense-with-undo.md) | Delete and restore | FE-058, FE-071 |
+| 17 | [FE-060-accept-expense-in-inbox](../tickets/frontend/FE-060-accept-expense-in-inbox.md) | Edit and accept in the inbox | BE-143, FE-058 |
+| 18 | [FE-061-set-bill-payment-type](../tickets/frontend/FE-061-set-bill-payment-type.md) | The field in the bill form | BE-144, FE-056 |
+| 19 | [FE-062-pay-and-override-type](../tickets/frontend/FE-062-pay-and-override-type.md) | The second button in Mark paid | BE-145, FE-061 |
+| 20 | [FE-063-add-recharts-bar-chart](../tickets/frontend/FE-063-add-recharts-bar-chart.md) | Install Recharts and build one bar chart in our style | none |
+| 21 | [FE-064-show-spending-by-day](../tickets/frontend/FE-064-show-spending-by-day.md) | The first real graph | BE-140, FE-057, FE-063 |
+| 22 | [FE-065-show-trend-and-categories](../tickets/frontend/FE-065-show-trend-and-categories.md) | The other two graphs | FE-064 |
+| 23 | [FE-071-undo-bill-delete-without-copies](../tickets/frontend/FE-071-undo-bill-delete-without-copies.md) | Delete only when the Undo toast closes (needed before BE-145) | none |
+
+- **Can start now, in parallel:** BE-135, FE-063 and FE-071.
+- **First useful result:** BE-135 to BE-138, then FE-056 to FE-058: expenses by hand, without graphs or the parser.
+- **FE-071 was added while writing the tickets.** Today, Undo after deleting a bill creates a copy of it and pays it again. Once payments record expenses, that would count the money twice, so BE-145 waits for it.
+- **Not ticketed on purpose:** everything under "Kept for later" in section 3.
+
+## 9. Risks
+
+- **Counting twice:** I mark a bill paid and also dump "pagué internet 499". The inbox item waits for me, so I can discard it. Spotting it automatically can come later.
+- **Wrong category, type or date from the parser.** Nothing is saved until I accept it, and all three can be edited.
+
+## 10. Open questions (answer in place)
+
+1. "Pay gym 600" is parsed as an expense today, though nothing has been spent yet. What should it become?
+   - Answer: A task. The parser also learns categories and payment types. (answered)
+2. Should bill payments appear in the graphs?
+   - Answer: Yes. Paying a bill creates an expense. Its payment type is set on the bill and can be overridden with **Pay and override type**. (answered)
+3. Is the category list right, and is a fixed list enough?
+   - Answer: (assumed) Yes, fixed for now, plus the four bill lines.
+4. Are the three graphs in 5.7 the ones you want?
+   - Answer: (assumed) Yes, with heat maps later. They are built with Recharts, not EvilCharts. (answered)
+5. Which payment types?
+   - Answer: (assumed) Credit, debit, cash, transfer and other.
+6. Should bills already paid get expenses too?
+   - Answer: (assumed) Yes, once, so the trend graphs have history.
+7. When a bill is deleted, what happens to its expenses?
+   - Answer: (assumed) They stay.
