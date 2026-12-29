@@ -21,7 +21,7 @@ And it's locked. Everything needs credentials except the health checks and the T
 
 ## Turn it on
 
-You need Docker, [uv](https://docs.astral.sh/uv/), Node with npm, and a Clerk account. Follow these in order. In. Order.
+You need Docker, [uv](https://docs.astral.sh/uv/), Node with npm, and a Clerk account. The infra checks also want `jq` and [`yq`](https://github.com/mikefarah/yq) (`brew install jq yq`). Follow these in order. In. Order.
 
 ```bash
 cp .env.db.example .env.db            # change BOTH passwords, genius

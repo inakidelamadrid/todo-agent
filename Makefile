@@ -152,7 +152,7 @@ infra-test: ## Run the shell tests for the infra scripts
 		"$$test" || status=1; \
 	done; exit $$status
 
-release-check: ## Run every test in 30 s and record the pass for a release
+release-check: ## Run every test in 60 s and record the pass for a release
 	@scripts/release-check.sh
 
 hooks-install: ## Install the pre-push gate in this clone

@@ -103,7 +103,7 @@ repo=$(repo_with_make "fast" "$WORK/make-fast")
 start=$(perl -MTime::HiRes=time -e 'print time')
 (cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh | cat >/dev/null)
 elapsed=$(perl -MTime::HiRes=time -e "printf '%.0f', time - $start")
-check "piped fast run finishes well under 30 s" "yes" "$([ "$elapsed" -lt 10 ] && echo yes || echo no)"
+check "piped fast run finishes well under the limit" "yes" "$([ "$elapsed" -lt 10 ] && echo yes || echo no)"
 
 # BUG-004 row 5: branch switches must not trip the package check when the
 # lockfile contents didn't change.
