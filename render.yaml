@@ -1,0 +1,90 @@
+# Production on Render (EPIC-014): one web service and one Postgres database.
+#
+# This repo is public. A secret, an address or a user ID never goes in this
+# file: `sync: false` lists the name only, and Render's dashboard holds the
+# value. `make infra-test` checks it (scripts/tests/render-blueprint.test.sh).
+#
+# Render asks for `sync: false` values only when the Blueprint is first
+# created. For a setting added later, enter the value in the dashboard
+# before merging the code that needs it.
+
+services:
+  - type: web
+    runtime: python
+    name: todo-agent-api
+    plan: free
+    region: oregon # same as the database; neither can change after creation
+    branch: production # never main: merges on GitHub skip the release check
+    autoDeployTrigger: commit
+    rootDir: api
+    # These paths start at the repo root, even with rootDir set: `api/**`, not
+    # `**`. An ignored path wins over an included one. A release that changes
+    # only web/ or the API tests doesn't rebuild the API.
+    buildFilter:
+      paths:
+        - api/**
+      ignoredPaths:
+        - api/tests/**
+    buildCommand: uv sync --frozen --no-dev
+    # Migrations run here because the free plan has no pre-deploy step. If one
+    # fails, uvicorn never starts and the previous version keeps serving.
+    # That version is still running while migrations apply, so every migration
+    # must work with the old code too: drop a column only in a later deploy,
+    # once nothing uses it.
+    startCommand: uv run --no-sync alembic upgrade head && uv run --no-sync uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DUMP_PARSER
+        value: make
+      - key: PYTHON_VERSION
+        value: "3.14.3"
+      - key: UV_VERSION
+        value: "0.10.2"
+
+      - key: POSTGRES_HOST
+        fromDatabase:
+          name: todo-agent-db
+          property: host
+      - key: POSTGRES_PORT
+        fromDatabase:
+          name: todo-agent-db
+          property: port
+      - key: POSTGRES_USER
+        fromDatabase:
+          name: todo-agent-db
+          property: user
+      - key: POSTGRES_PASSWORD
+        fromDatabase:
+          name: todo-agent-db
+          property: password
+      - key: POSTGRES_DB
+        fromDatabase:
+          name: todo-agent-db
+          property: database
+
+      - key: API_KEYS
+        sync: false
+      - key: MAKE_WEBHOOK_KEY
+        sync: false
+      - key: MAKE_PARSE_DUMP_URL
+        sync: false
+      - key: CLERK_JWT_PUBLIC_KEY
+        sync: false
+      - key: CLERK_AUTHORIZED_PARTIES
+        sync: false
+      - key: CLERK_ALLOWED_USER_IDS
+        sync: false
+      - key: ADMIN_USER_IDS
+        sync: false
+
+databases:
+  - name: todo-agent-db
+    plan: 0.1c-256mb
+    region: oregon
+    postgresMajorVersion: "17"
+    databaseName: todo_agent
+    user: todo_agent
+    diskSizeGB: 1
+    ipAllowList: [] # only our own services can connect, not the internet

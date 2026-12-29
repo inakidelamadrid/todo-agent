@@ -1,10 +1,10 @@
 # BE-130: Describe the Render setup in `render.yaml`
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.1, §5.2, §5.5
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** Engine / Claude Code / claude-opus-5-6
 - **Depends on:** [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Can run in parallel with:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md)
 - **Public endpoint?** no (no endpoints)
@@ -115,7 +115,7 @@ Left out on purpose: the `TELEGRAM_*` settings (Telegram is off at first) and `A
 - [ ] A web-only change matches no build filter path
 - [ ] Adding a field to `Settings` without listing it fails `make infra-test`
 - [ ] The build and start commands work locally in a clean clone, with settings given as environment variables
-- [ ] `make infra-test` passes, and `make release-check` still finishes within 30 seconds
+- [ ] `make infra-test` passes, and `make release-check` still finishes within 60 seconds
 - [ ] Nothing is added under `api/`
 
 ## How to verify by hand
@@ -141,3 +141,6 @@ Should *not* be in the diff: real values, a workflow, anything under `api/` or `
 - **The build filter and `rootDir` work together as described.** Render documents each one but not the combination. [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md) tests it with a real push.
 
 ## Notes / log
+
+- 2026-12-29: `render.yaml` passes Render's schema. Its own build and start commands ran in a clean clone against an empty throwaway Postgres 17, and a wrong database password stopped the start before uvicorn.
+- 2026-12-29: the four `make release-check` steps took 28 to 45 s on a busy machine, over the old 30 s limit. Nacho raised it to 60 s in this ticket; making it configurable stays in BUG-005. This check adds about 0.1 s. `infra-test` takes about 10 s, nearly all of it in the older `pre-push` and `release-check` tests.

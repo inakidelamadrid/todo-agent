@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release check (BE-125): every suite in 30 seconds, then a proof record.
+# Release check (BE-125): every suite in 60 seconds, then a proof record.
 #
 # Infra, not app: lives beside release-records.sh and needs only bash,
 # coreutils, perl (monotonic clock) and jq — no virtualenv, no GNU timeout
@@ -19,7 +19,7 @@ set -uo pipefail
 # so kill -KILL -$pid reaches the step and all of its children.
 set -m
 
-LIMIT_SECONDS=30
+LIMIT_SECONDS=60
 RELEASE_DB=todo_agent_release
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
@@ -76,7 +76,7 @@ run_step() {
   local name=$1; shift
   local remaining start elapsed rc
   remaining=$(echo "$LIMIT_SECONDS - ($(now) - $START)" | bc)
-  [ "$(echo "$remaining > 0" | bc)" = 1 ] || die "$name: the 30 s budget is already spent."
+  [ "$(echo "$remaining > 0" | bc)" = 1 ] || die "$name: the $LIMIT_SECONDS s budget is already spent."
 
   : > "$STEP_LOG"
   start=$(now)
@@ -104,7 +104,7 @@ run_step() {
   if [ "$rc" != 0 ]; then
     tail -n 40 "$STEP_LOG" >&2
     if [ "$rc" -gt 128 ]; then
-      die "$name: stopped at the 30 s budget."
+      die "$name: stopped at the $LIMIT_SECONDS s budget."
     fi
     die "$name failed (exit $rc)"
   fi
