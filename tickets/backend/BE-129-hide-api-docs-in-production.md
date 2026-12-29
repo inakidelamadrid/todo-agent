@@ -1,10 +1,10 @@
 # BE-129: Hide the API docs pages in production
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.4
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** Engine / pi + ollama / kimi-k3.1-pro:cloud
 - **Depends on:** none
 - **Can run in parallel with:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md)
 - **Public endpoint?** no (it removes three public pages in production)
