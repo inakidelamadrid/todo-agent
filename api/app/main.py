@@ -92,6 +92,12 @@ def _openapi_with_api_key_scheme(app: FastAPI) -> Callable[[], dict[str, Any]]:
     return _custom_openapi
 
 
+def docs_urls(app_env: str) -> dict[str, str | None]:
+    if app_env == "production":
+        return {"docs_url": None, "redoc_url": None, "openapi_url": None}
+    return {"docs_url": "/docs", "redoc_url": "/redoc", "openapi_url": "/openapi.json"}
+
+
 def create_app() -> FastAPI:
     settings = get_settings()  # raises at startup when API_KEYS is missing/empty
     if not clerk_enabled(settings):
@@ -119,7 +125,12 @@ def create_app() -> FastAPI:
             "TELEGRAM_PLAYGROUND_ENABLED must be false when APP_ENV is production"
         )
 
-    app = FastAPI(title="todo-agent API", version=settings.app_version, lifespan=_lifespan)
+    app = FastAPI(
+        title="todo-agent API",
+        version=settings.app_version,
+        lifespan=_lifespan,
+        **docs_urls(settings.app_env),
+    )
     app.openapi = _openapi_with_api_key_scheme(app)  # type: ignore[method-assign]
     app.include_router(public.router)
     # Public by ticket BE-008: guarded by the Telegram secret token, not an API key.
