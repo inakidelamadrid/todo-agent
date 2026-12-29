@@ -2,6 +2,13 @@
 
 | Since | Report | Severity | Item |
 |---|---|---|---|
+| 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-151, BE-152 and BE-158 test "every route" by walking `app.routes`, which lists none of the API's routes |
+| 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-136, BE-141, BE-144, BE-148 and BE-153 can run in parallel but each adds a migration: two merged together break `main` |
+| 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-027 and BE-056 mount with `require_api_key`, so the web app would get `401` |
+| 2026-12-29 | 2026-12-29-b7a92a8 | low | BE-158 deletes `telegram/repository.py`, where EPIC-010 puts the outbox functions |
+| 2026-12-29 | 2026-12-29-b7a92a8 | low | BE-156 doesn't say what happens to an edited Telegram message |
+| 2026-12-29 | 2026-12-29-b7a92a8 | low | `tickets/README.md` says BE-036 and BE-037 can start; EPIC-013 question 3 blocks them |
+| 2026-12-29 | 2026-12-29-b7a92a8 | low | Stale references: BE-026, BE-027 and BE-048 name cancelled tickets; archived tickets and BUG-005 have broken links |
 | 2026-12-27 | 2026-12-27-3c810e7 | medium | `make release-check` takes 28.6 to 30+ s of its 30 s limit, and fails beside another workspace's `make api-test` (BE-125) |
 | 2026-12-27 | 2026-12-27-3c810e7 | medium | Nothing checks for a test record on the way to `production`, and EPIC-014, BE-131 and BE-132 still describe the old gate |
 | 2026-12-27 | 2026-12-27-3c810e7 | low | The "missing jq" hook test fails for lack of `bash`, so it doesn't test jq |

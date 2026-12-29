@@ -207,27 +207,27 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 ### Inbound: webhook, allowlist, idempotency, router
 
-- [BE-004](../tickets/backend/BE-004-telegram-settings.md): Telegram settings (bot token, webhook secret, allowed user ID). Depends on: none
-- [BE-005](../tickets/backend/BE-005-aiogram-and-update-fixtures.md): Add aiogram and parse recorded update payloads. Depends on: none
-- [BE-006](../tickets/backend/BE-006-inbound-update-mapping.md): Map aiogram's Update to our own InboundUpdate. Depends on: BE-005
-- [BE-007](../tickets/backend/BE-007-telegram-secret-guard.md): Webhook guard: require_telegram_secret dependency. Depends on: BE-004
-- [BE-008](../tickets/backend/BE-008-telegram-webhook-route.md): Webhook route that accepts and parses updates. Depends on: BE-006, BE-007
-- [BE-009](../tickets/backend/BE-009-telegram-allowlist.md): Allowlist: only the owner's updates are processed. Depends on: BE-008
-- [BE-010](../tickets/backend/BE-010-telegram-update-model.md): TelegramUpdate table and migration. Depends on: none
-- [BE-011](../tickets/backend/BE-011-telegram-update-repository.md): Repository: claim an update once, mark its outcome. Depends on: BE-006, BE-010
-- [BE-012](../tickets/backend/BE-012-webhook-idempotency.md): Webhook processes each update once. Depends on: BE-009, BE-011
-- [BE-013](../tickets/backend/BE-013-update-router-core.md): Router: callback, command and default routes. Depends on: BE-006
+- [BE-004](../tickets/archived/backend/BE-004-telegram-settings.md): Telegram settings (bot token, webhook secret, allowed user ID). Depends on: none
+- [BE-005](../tickets/archived/backend/BE-005-aiogram-and-update-fixtures.md): Add aiogram and parse recorded update payloads. Depends on: none
+- [BE-006](../tickets/archived/backend/BE-006-inbound-update-mapping.md): Map aiogram's Update to our own InboundUpdate. Depends on: BE-005
+- [BE-007](../tickets/archived/backend/BE-007-telegram-secret-guard.md): Webhook guard: require_telegram_secret dependency. Depends on: BE-004
+- [BE-008](../tickets/archived/backend/BE-008-telegram-webhook-route.md): Webhook route that accepts and parses updates. Depends on: BE-006, BE-007
+- [BE-009](../tickets/archived/backend/BE-009-telegram-allowlist.md): Allowlist: only the owner's updates are processed. Depends on: BE-008
+- [BE-010](../tickets/archived/backend/BE-010-telegram-update-model.md): TelegramUpdate table and migration. Depends on: none
+- [BE-011](../tickets/archived/backend/BE-011-telegram-update-repository.md): Repository: claim an update once, mark its outcome. Depends on: BE-006, BE-010
+- [BE-012](../tickets/archived/backend/BE-012-webhook-idempotency.md): Webhook processes each update once. Depends on: BE-009, BE-011
+- [BE-013](../tickets/archived/backend/BE-013-update-router-core.md): Router: callback, command and default routes. Depends on: BE-006
 - [BE-014](../tickets/backend/BE-014-update-router-keywords.md): Router: caption keywords. Depends on: BE-013
-- [BE-015](../tickets/backend/BE-015-handler-registry-dispatch.md): Handler registry and dispatch from the webhook. Depends on: BE-012, BE-013
+- [BE-015](../tickets/archived/backend/BE-015-handler-registry-dispatch.md): Handler registry and dispatch from the webhook. Depends on: BE-012, BE-013
 - [BE-016](../tickets/backend/BE-016-session-store-pending-mode.md): Session store port and pending mode in the router. Depends on: BE-015
 - [BE-017](../tickets/backend/BE-017-redis-session-store.md): Redis client and Redis-backed session store. Depends on: BE-016
 
 ### Outbound: sender, templates, buttons
 
-- [BE-018](../tickets/backend/BE-018-telegram-sender-port.md): Sender port and a recording fake. Depends on: none
-- [BE-019](../tickets/backend/BE-019-aiogram-sender-adapter.md): aiogram Bot adapter for the sender port. Depends on: BE-004, BE-005, BE-018
-- [BE-020](../tickets/backend/BE-020-message-templates.md): Message templates with central HTML escaping. Depends on: none
-- [BE-021](../tickets/backend/BE-021-help-reply-end-to-end.md): The bot replies: /help works end to end. Depends on: BE-015, BE-019, BE-020
+- [BE-018](../tickets/archived/backend/BE-018-telegram-sender-port.md): Sender port and a recording fake. Depends on: none
+- [BE-019](../tickets/archived/backend/BE-019-aiogram-sender-adapter.md): aiogram Bot adapter for the sender port. Depends on: BE-004, BE-005, BE-018
+- [BE-020](../tickets/archived/backend/BE-020-message-templates.md): Message templates with central HTML escaping. Depends on: none
+- [BE-021](../tickets/archived/backend/BE-021-help-reply-end-to-end.md): The bot replies: /help works end to end. Depends on: BE-015, BE-019, BE-020
 - [BE-022](../tickets/backend/BE-022-signed-callback-data.md): Signed callback data (HMAC) for inline buttons. Depends on: BE-004
 - [BE-023](../tickets/backend/BE-023-inline-buttons-and-callback-verification.md): Inline buttons and verified button taps. Depends on: BE-021, BE-022
 - [BE-033](../tickets/backend/BE-033-working-on-it-edit.md): "Working on it…" then edit: service edit and delete. Depends on: BE-021, BE-050, BE-051
@@ -241,7 +241,7 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 ### Ops, observability, security
 
-- [BE-039](../tickets/backend/BE-039-make-telegram-webhook-info.md): make telegram-webhook and make telegram-info. Depends on: BE-004, BE-005
+- [BE-039](../tickets/archived/backend/BE-039-make-telegram-webhook-info.md): make telegram-webhook and make telegram-info. Depends on: BE-004, BE-005
 - [BE-040](../tickets/backend/BE-040-bot-setup-runbook-commands.md): Bot setup runbook and command list script. Depends on: BE-013, BE-039
 - [BE-042](../tickets/backend/BE-042-structured-webhook-logs.md): Structured logs for the webhook (never message text). Depends on: BE-015
 - [BE-044](../tickets/backend/BE-044-webhook-rate-limit.md): Rate limit on the webhook. Depends on: BE-008
@@ -249,7 +249,7 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 ### Frontend
 
-- [FE-002](../tickets/frontend/FE-002-extract-shared-api-request.md): Extract the shared API request helper (no behaviour change). Depends on: none
+- [FE-002](../tickets/archived/frontend/FE-002-extract-shared-api-request.md): Extract the shared API request helper (no behaviour change). Depends on: none
 
 ### Debugger playground (5.7)
 
@@ -261,29 +261,29 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 Backend:
 
-- [BE-065](../tickets/backend/BE-065-admin-settings.md): Admin settings: `ADMIN_USER_IDS` and the pure `is_admin`. Depends on: none
-- [BE-066](../tickets/backend/BE-066-require-admin-dependency.md): `require_admin`: the shared admin-only dependency. Depends on: BE-065
-- [BE-067](../tickets/backend/BE-067-me-roles.md): `GET /me` returns `roles`. Depends on: BE-065
-- [BE-068](../tickets/backend/BE-068-playground-switch-and-router.md): Playground switch, `APP_ENV`, and the guarded `/admin/telegram` router. Depends on: BE-066
-- [BE-069](../tickets/backend/BE-069-playground-actions-table.md): `playground_actions` table and its two repository functions. Depends on: none
+- [BE-065](../tickets/archived/backend/BE-065-admin-settings.md): Admin settings: `ADMIN_USER_IDS` and the pure `is_admin`. Depends on: none
+- [BE-066](../tickets/archived/backend/BE-066-require-admin-dependency.md): `require_admin`: the shared admin-only dependency. Depends on: BE-065
+- [BE-067](../tickets/archived/backend/BE-067-me-roles.md): `GET /me` returns `roles`. Depends on: BE-065
+- [BE-068](../tickets/archived/backend/BE-068-playground-switch-and-router.md): Playground switch, `APP_ENV`, and the guarded `/admin/telegram` router. Depends on: BE-066
+- [BE-069](../tickets/archived/backend/BE-069-playground-actions-table.md): `playground_actions` table and its two repository functions. Depends on: none
 - [BE-070](../tickets/backend/BE-070-list-recent-updates-repository.md): Repository: list recent Telegram updates with filters. Depends on: BE-011
 - [BE-071](../tickets/backend/BE-071-playground-updates-endpoint.md): `GET /admin/telegram/updates`: the update log. Depends on: BE-068, BE-069, BE-070
-- [BE-077](../tickets/backend/BE-077-template-catalog.md): Template catalog: names and required fields (pure). Depends on: BE-020
-- [BE-078](../tickets/backend/BE-078-playground-templates-endpoints.md): `GET /admin/telegram/templates` and `POST …/templates/preview`. Depends on: BE-068, BE-069, BE-077
-- [BE-079](../tickets/backend/BE-079-playground-test-message-endpoint.md): `POST /admin/telegram/test-message`: send a test to the owner's chat now. Depends on: BE-021, BE-068, BE-069, BE-077
+- [BE-077](../tickets/archived/backend/BE-077-template-catalog.md): Template catalog: names and required fields (pure). Depends on: BE-020
+- [BE-078](../tickets/archived/backend/BE-078-playground-templates-endpoints.md): `GET /admin/telegram/templates` and `POST …/templates/preview`. Depends on: BE-068, BE-069, BE-077
+- [BE-079](../tickets/archived/backend/BE-079-playground-test-message-endpoint.md): `POST /admin/telegram/test-message`: send a test to the owner's chat now. Depends on: BE-021, BE-068, BE-069, BE-077
 
 Frontend:
 
-- [FE-018](../tickets/frontend/FE-018-session-roles.md): Session roles: `/me` client, `isAdmin` and a small store. Depends on: BE-067
-- [FE-019](../tickets/frontend/FE-019-screen-switch-admin-entry.md): Screen switch from the URL hash, and an admin-only rail entry. Depends on: FE-018
-- [FE-020](../tickets/frontend/FE-020-playground-shell.md): Playground shell: tabs and the 'off' and 'not an admin' states. Depends on: FE-019
-- [FE-021](../tickets/frontend/FE-021-playground-client-read.md): Playground client, part 1: probe, updates, templates; connect the gate. Depends on: FE-020, BE-068, BE-071, BE-078
-- [FE-022](../tickets/frontend/FE-022-playground-client-actions.md): Playground client, part 2: send test message. Depends on: FE-021, BE-079
-- [FE-023](../tickets/frontend/FE-023-update-log-panel.md): Update log panel (presentational, all states). Depends on: FE-020
+- [FE-018](../tickets/archived/frontend/FE-018-session-roles.md): Session roles: `/me` client, `isAdmin` and a small store. Depends on: BE-067
+- [FE-019](../tickets/archived/frontend/FE-019-screen-switch-admin-entry.md): Screen switch from the URL hash, and an admin-only rail entry. Depends on: FE-018
+- [FE-020](../tickets/archived/frontend/FE-020-playground-shell.md): Playground shell: tabs and the 'off' and 'not an admin' states. Depends on: FE-019
+- [FE-021](../tickets/archived/frontend/FE-021-playground-client-read.md): Playground client, part 1: probe, updates, templates; connect the gate. Depends on: FE-020, BE-068, BE-071, BE-078
+- [FE-022](../tickets/archived/frontend/FE-022-playground-client-actions.md): Playground client, part 2: send test message. Depends on: FE-021, BE-079
+- [FE-023](../tickets/archived/frontend/FE-023-update-log-panel.md): Update log panel (presentational, all states). Depends on: FE-020
 - [FE-024](../tickets/frontend/FE-024-wire-update-log.md): Wire the update log to the API. Depends on: FE-021, FE-023
-- [FE-027](../tickets/frontend/FE-027-template-preview-panel.md): Template preview panel (presentational, all states). Depends on: FE-020
-- [FE-028](../tickets/frontend/FE-028-wire-template-preview.md): Wire the template preview to the API. Depends on: FE-021, FE-027
-- [FE-029](../tickets/frontend/FE-029-send-test-message.md): Send test message: panel, confirmation and wiring. Depends on: FE-021, FE-022, FE-028
+- [FE-027](../tickets/archived/frontend/FE-027-template-preview-panel.md): Template preview panel (presentational, all states). Depends on: FE-020
+- [FE-028](../tickets/archived/frontend/FE-028-wire-template-preview.md): Wire the template preview to the API. Depends on: FE-021, FE-027
+- [FE-029](../tickets/archived/frontend/FE-029-send-test-message.md): Send test message: panel, confirmation and wiring. Depends on: FE-021, FE-022, FE-028
 
 Not ticketed yet (later tools): callback decoder (with composing callback taps and button preview), policy explainer (after EPIC-010), session peek, health, a screen for the action record, an admins table.
 
