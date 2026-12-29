@@ -142,7 +142,7 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 
 ## Make gate: lifted
 
-Nacho completed the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) and lifted the gate on 2026-12-25. Make tickets (BE-036, BE-037, BE-041, BE-091, BE-112, BE-117) follow the normal start ritual: check `Depends on:` and start.
+Nacho completed the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9CR3d-_2G2cZE1G6QpDTNHF5aK0SGBGfb-lU/edit) and lifted the gate on 2026-12-25. Make tickets (BE-041, BE-091, BE-112, BE-117) follow the normal start ritual: check `Depends on:` and start. BE-036 and BE-037 are blocked again for another reason: EPIC-013 question 3 comes first (PR #113).
 
 - The "Do not start" notes and `blocked (Make run book not complete)` statuses still in those tickets are out of date. This section replaces them.
 - Never paste a Make key or webhook address into a chat, a ticket, a document or the repository.

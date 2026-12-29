@@ -173,25 +173,25 @@ Backend tickets and frontend tickets can run in parallel until FE-013, which nee
 
 **Backend**
 
-1. [BE-058](../tickets/backend/BE-058-clerk-settings.md): Clerk settings and parsers. Depends on: none
-2. [BE-059](../tickets/backend/BE-059-principal-and-claim-checks.md): `Principal` types and pure claim checks. Depends on: none
-3. [BE-060](../tickets/backend/BE-060-token-decoder-port-and-fake.md): Token decoder port, `verify_session`, fake. Depends on: BE-059
-4. [BE-061](../tickets/backend/BE-061-rs256-token-decoder-pyjwt.md): RS256 decoder with `pyjwt[crypto]`. Depends on: BE-058, BE-060
-5. [BE-062](../tickets/backend/BE-062-require-principal-dependency.md): `require_principal` dependency. Depends on: BE-058, BE-060
-6. [BE-063](../tickets/backend/BE-063-switch-routers-to-require-principal.md): Switch routers, refuse to start without Clerk settings. Depends on: BE-061, BE-062
-7. [BE-064](../tickets/backend/BE-064-me-endpoint-require-user.md): `GET /me` and `require_user`. Depends on: BE-063
+1. [BE-058](../tickets/archived/backend/BE-058-clerk-settings.md): Clerk settings and parsers. Depends on: none
+2. [BE-059](../tickets/archived/backend/BE-059-principal-and-claim-checks.md): `Principal` types and pure claim checks. Depends on: none
+3. [BE-060](../tickets/archived/backend/BE-060-token-decoder-port-and-fake.md): Token decoder port, `verify_session`, fake. Depends on: BE-059
+4. [BE-061](../tickets/archived/backend/BE-061-rs256-token-decoder-pyjwt.md): RS256 decoder with `pyjwt[crypto]`. Depends on: BE-058, BE-060
+5. [BE-062](../tickets/archived/backend/BE-062-require-principal-dependency.md): `require_principal` dependency. Depends on: BE-058, BE-060
+6. [BE-063](../tickets/archived/backend/BE-063-switch-routers-to-require-principal.md): Switch routers, refuse to start without Clerk settings. Depends on: BE-061, BE-062
+7. [BE-064](../tickets/archived/backend/BE-064-me-endpoint-require-user.md): `GET /me` and `require_user`. Depends on: BE-063
 
 **Frontend**
 
-1. [FE-009](../tickets/frontend/FE-009-install-clerk-provider.md): Install the Clerk SDK, `ClerkProvider`. Depends on: none
-2. [FE-010](../tickets/frontend/FE-010-auth-gate.md): `AuthGate` and its four views. Depends on: FE-009
-3. [FE-011](../tickets/frontend/FE-011-sign-in-screen.md): Styled sign-in screen. Depends on: FE-010
-4. [FE-012](../tickets/frontend/FE-012-bearer-token-in-request.md): Bearer token in the request helper. Depends on: FE-002
-5. [FE-013](../tickets/frontend/FE-013-wire-session-token-to-api.md): Send Clerk's token with every API call. Depends on: FE-010, FE-012, BE-063
-6. [FE-014](../tickets/frontend/FE-014-account-control-sign-out.md): Account control and sign-out. Depends on: FE-010
-7. [FE-015](../tickets/frontend/FE-015-handle-401-session-ended.md): `401` ends the session calmly. Depends on: FE-013
-8. [FE-016](../tickets/frontend/FE-016-handle-403-not-allowed-screen.md): `403` not-allowed screen. Depends on: FE-015
-9. [FE-017](../tickets/frontend/FE-017-remove-api-key-from-dev-proxy.md): Remove the API key from the Vite dev proxy. Depends on: FE-013
+1. [FE-009](../tickets/archived/frontend/FE-009-install-clerk-provider.md): Install the Clerk SDK, `ClerkProvider`. Depends on: none
+2. [FE-010](../tickets/archived/frontend/FE-010-auth-gate.md): `AuthGate` and its four views. Depends on: FE-009
+3. [FE-011](../tickets/archived/frontend/FE-011-sign-in-screen.md): Styled sign-in screen. Depends on: FE-010
+4. [FE-012](../tickets/archived/frontend/FE-012-bearer-token-in-request.md): Bearer token in the request helper. Depends on: FE-002
+5. [FE-013](../tickets/archived/frontend/FE-013-wire-session-token-to-api.md): Send Clerk's token with every API call. Depends on: FE-010, FE-012, BE-063
+6. [FE-014](../tickets/archived/frontend/FE-014-account-control-sign-out.md): Account control and sign-out. Depends on: FE-010
+7. [FE-015](../tickets/archived/frontend/FE-015-handle-401-session-ended.md): `401` ends the session calmly. Depends on: FE-013
+8. [FE-016](../tickets/archived/frontend/FE-016-handle-403-not-allowed-screen.md): `403` not-allowed screen. Depends on: FE-015
+9. [FE-017](../tickets/archived/frontend/FE-017-remove-api-key-from-dev-proxy.md): Remove the API key from the Vite dev proxy. Depends on: FE-013
 
 **Later (not ticketed)**
 
