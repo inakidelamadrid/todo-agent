@@ -1,10 +1,10 @@
 # BE-128: Add a public `GET /ready` database check
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.7
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** Engine / pi + ollama / kimi-k3.1-pro:cloud
 - **Depends on:** none
 - **Can run in parallel with:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** **yes**, approved by Nacho on 2026-12-27. It takes no input, runs one fixed query with a 2-second limit, and answers only `200` or `503` with a fixed body
