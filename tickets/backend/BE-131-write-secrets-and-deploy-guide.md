@@ -1,10 +1,10 @@
 # BE-131: Write the secrets and first deploy guide
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.5, §5.6, §5.10
-- **Assigned agent / harness / model:**
+- **Assigned agent / harness / model:** Engine / Claude Code / claude-opus-5-6
 - **Depends on:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md), [BE-130-describe-render-setup-in-code](BE-130-describe-render-setup-in-code.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
@@ -77,3 +77,7 @@ Should *not* be in the diff: changes to code or to `render.yaml`.
 - Rollback, restore, a failed hourly check and the paid plan → [BE-134-practice-rollback-and-restore](BE-134-practice-rollback-and-restore.md).
 
 ## Notes / log
+
+- 2026-12-29: Nacho asked for the guide in Google Drive. The steps are in [How to deploy the API to Render](https://docs.google.com/document/d/1rYr531_D3YxnKx1IC0KH9qG0zqrHX3jmIbO4hmyJwgg/edit), and `runbooks/render-production.md` links to it, so there is one copy to maintain. The document is private.
+- 2026-12-29: every setting in `render.yaml` was checked against the guide. The steps have not been tried on Render; BE-132 does that.
+- 2026-12-29: still open: the push hook asks for no test record on `production` (BE-127). The guide says never to skip `make release-check`, but nothing enforces it.
