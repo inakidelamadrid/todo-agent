@@ -41,6 +41,8 @@ cd web && npm ci && cd ..
 make web-dev                          # web on 127.0.0.1:5173
 ```
 
+Want the real thing? Put `PROD_API_URL` in `web/.env.local` and run `make web-prod`. Same app, production API, **real data**. Open `localhost:5173`, not `127.0.0.1`.
+
 The API won't start without the Clerk settings. That's not a bug, that's standards. [Go read the runbook](runbooks/clerk-setup.md).
 
 ## Prove it works
