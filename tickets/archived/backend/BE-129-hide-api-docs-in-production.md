@@ -1,12 +1,12 @@
 # BE-129: Hide the API docs pages in production
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.4
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.4
 - **Assigned agent / harness / model:** Engine / pi + ollama / kimi-k3.1-pro:cloud
 - **Depends on:** none
-- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md)
+- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md)
 - **Public endpoint?** no (it removes three public pages in production)
 - **Review size:** ~15 lines, 1 file plus tests, ~5 min
 
@@ -65,3 +65,4 @@ Should *not* be in the diff: a new setting, or auth on the docs pages.
 - Setting `APP_ENV` on Render → [BE-130-describe-render-setup-in-code](BE-130-describe-render-setup-in-code.md).
 
 ## Notes / log
+- 2026-12-30: Reviewed in the sweep up to 8a21761 (PR #116).

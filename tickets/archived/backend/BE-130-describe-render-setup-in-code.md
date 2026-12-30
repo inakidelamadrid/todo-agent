@@ -1,11 +1,11 @@
 # BE-130: Describe the Render setup in `render.yaml`
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.1, §5.2, §5.5
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.1, §5.2, §5.5
 - **Assigned agent / harness / model:** Engine / Claude Code / claude-opus-5-6
-- **Depends on:** [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Depends on:** [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) (for `make infra-test`), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Can run in parallel with:** [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~120 lines, `render.yaml` plus 1 check script, ~12 min
@@ -133,7 +133,7 @@ Should *not* be in the diff: real values, a workflow, anything under `api/` or `
 ## Out of scope
 
 - Creating the services → [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md).
-- The paid plan and `preDeployCommand` → [BE-134-practice-rollback-and-restore](BE-134-practice-rollback-and-restore.md) documents them.
+- The paid plan and `preDeployCommand` → [BE-134-practice-rollback-and-restore](../../backend/BE-134-practice-rollback-and-restore.md) documents them.
 
 ## Assumptions
 
@@ -144,3 +144,4 @@ Should *not* be in the diff: real values, a workflow, anything under `api/` or `
 
 - 2026-12-29: `render.yaml` passes Render's schema. Its own build and start commands ran in a clean clone against an empty throwaway Postgres 17, and a wrong database password stopped the start before uvicorn.
 - 2026-12-29: the four `make release-check` steps took 28 to 45 s on a busy machine, over the old 30 s limit. Nacho raised it to 60 s in this ticket; making it configurable stays in BUG-005. This check adds about 0.1 s. `infra-test` takes about 10 s, nearly all of it in the older `pre-push` and `release-check` tests.
+- 2026-12-30: Reviewed in the sweep up to 8a21761 (PR #117). Two gaps in the check: finding 3 of the report.

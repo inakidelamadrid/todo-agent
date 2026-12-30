@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1, §5.4, §9
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
+- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** every ticket up to [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~30 min of human steps, 20 of them waiting

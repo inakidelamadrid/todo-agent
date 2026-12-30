@@ -1,12 +1,12 @@
 # BE-128: Add a public `GET /ready` database check
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.7
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.7
 - **Assigned agent / harness / model:** Engine / pi + ollama / kimi-k3.1-pro:cloud
 - **Depends on:** none
-- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Can run in parallel with:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** **yes**, approved by Nacho on 2026-12-27. It takes no input, runs one fixed query with a 2-second limit, and answers only `200` or `503` with a fixed body
 - **Review size:** ~50 lines, 3 files plus tests, ~8 min
 
@@ -16,7 +16,7 @@
 
 ## Why this ticket exists
 
-`/health` never touches the database, so it stays `ok` during a database outage. The hourly check ([BE-133-check-production-every-hour](BE-133-check-production-every-hour.md)) needs a route that notices. Render's own check stays on `/health`: if it used `/ready`, a database problem would restart the API in a loop.
+`/health` never touches the database, so it stays `ok` during a database outage. The hourly check ([BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md)) needs a route that notices. Render's own check stays on `/health`: if it used `/ready`, a database problem would restart the API in a loop.
 
 ## Read first
 
@@ -90,6 +90,7 @@ Should *not* be in the diff: a version or host in the answer, a change to `/heal
 
 ## Out of scope
 
-- Calling `/ready` every hour → [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md).
+- Calling `/ready` every hour → [BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md).
 
 ## Notes / log
+- 2026-12-30: Reviewed in the sweep up to 8a21761 (PR #115). With a frozen database and an open connection, `/ready` takes 4 s instead of 2: finding 4 of the report.

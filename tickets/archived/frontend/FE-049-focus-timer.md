@@ -1,9 +1,9 @@
 # FE-049: Focus timer (presentational)
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §6 · Milestone M11 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 11, §6 · Milestone M11 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** FE-040, FE-031
 - **Can run in parallel with:** everything in M9–M10
@@ -84,3 +84,4 @@ The repo has no component-test library, so logic lives in pure helpers that are 
 
 ## Notes / log
 - 2026-12-27: Sweep up to 939e4ae (PR #97): tests and build pass; the browser check was not run, so this stays in review. See reviews/2026-12-27-939e4ae.md.
+- 2026-12-30: Archived in the sweep up to 8a21761. The code review was finished earlier; only hand checks held it open, and the reviewer no longer does those (decided by Nacho on 2026-12-30). Unticked boxes were not checked.

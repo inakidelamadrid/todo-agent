@@ -297,18 +297,19 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 | 2 | [BE-124-store-last-10-test-runs](../tickets/archived/backend/BE-124-store-last-10-test-runs.md) | Read and write `.deployreqs` | none |
 | 3 | [BE-125-run-release-check-in-30s](../tickets/backend/BE-125-run-release-check-in-30s.md) | `make release-check` runs every suite and records a pass | BE-123-pass-all-tests-in-main, BE-124-store-last-10-test-runs |
 | 4 | [BE-126-decide-who-can-push](../tickets/archived/backend/BE-126-decide-who-can-push.md) | The push rules, as one shell function | BUG-004-release-script-gaps |
-| 5 | [BE-127-block-untested-pushes](../tickets/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
-| 6 | [BE-128-add-ready-database-check](../tickets/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
-| 7 | [BE-129-hide-api-docs-in-production](../tickets/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
-| 8 | [BE-130-describe-render-setup-in-code](../tickets/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
-| 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
-| 10 | [BE-132-launch-production-on-render](../tickets/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
+| 5 | [BE-127-block-untested-pushes](../tickets/archived/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
+| 6 | [BE-128-add-ready-database-check](../tickets/archived/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
+| 7 | [BE-129-hide-api-docs-in-production](../tickets/archived/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
+| 8 | [BE-130-describe-render-setup-in-code](../tickets/archived/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
+| 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/archived/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
+| 10 | [BE-132-launch-production-on-render](../tickets/archived/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
 | 11 | [BE-133-check-production-every-hour](../tickets/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
 | 12 | [BE-134-practice-rollback-and-restore](../tickets/backend/BE-134-practice-rollback-and-restore.md) | Run book: recovery, then rehearse it (**part human**) | BE-132-launch-production-on-render, BE-133-check-production-every-hour |
 
-- **Merged:** 123 to 127 and BUG-004. 125 and 127 are still in `review`: see [the sweep up to 3c810e7](../reviews/2026-12-27-3c810e7.md).
-- **Decide before 131:** BE-127 dropped the test check for `production`, so §5.3 and §7 no longer match the hook (finding 2 of that sweep).
-- **Can start now, in parallel:** 128 and 129.
+- **Done:** 123, 124, 126 to 132 and BUG-004. Nacho reported the first production deployment as verified on 2026-12-30. 125 is merged but still in `review`: one of three runs beside another workspace's tests hit the time limit ([sweep up to 8a21761](../reviews/2026-12-30-8a21761.md)).
+- **Can start now:** 133. 134 follows it: don't trust production with real data before that.
+- **Still to observe, with the next releases:** checks 10 and 11 of 132, whether a web-only release skips the build and whether a mixed one builds.
+- **Protecting `production`:** decided on 2026-12-29. [BUG-006-production-accepts-direct-pushes](../tickets/bugs/BUG-006-production-accepts-direct-pushes.md) replaces the push in §5.3 with a pull request, and will update §5.3 and §7.
 - **Not ticketed on purpose:** the production Telegram bot, moving to the paid plan (the run book explains it), hosting the web app, and the worker and Redis.
 
 ## 9. Risks
