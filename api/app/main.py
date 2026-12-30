@@ -18,6 +18,7 @@ from fastapi import Depends, FastAPI
 from app.bills.router import bills_router, payments_router
 from app.db import build_engine, dispose_engine
 from app.focus.router import focus_router
+from app.http_cache import no_store
 from app.inbox.dev_parser import dev_split_parser
 from app.inbox.parser import unconfigured_parser
 from app.inbox.parsers.make import make_dump_parser
@@ -131,6 +132,9 @@ def create_app() -> FastAPI:
         lifespan=_lifespan,
         **docs_urls(settings.app_env),
     )
+    # One middleware for the whole app (BE-161): every route's answer says
+    # no-store unless the route set its own value.
+    app.middleware("http")(no_store)
     app.openapi = _openapi_with_api_key_scheme(app)  # type: ignore[method-assign]
     app.include_router(public.router)
     # Public by ticket BE-008: guarded by the Telegram secret token, not an API key.

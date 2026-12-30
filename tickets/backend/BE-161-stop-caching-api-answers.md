@@ -1,6 +1,6 @@
 # BE-161: Stop caches from keeping API answers
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.6
@@ -53,11 +53,11 @@ The existing `/ready` tests still pass unchanged.
 
 ## Acceptance criteria
 
-- [ ] `200`, `204`, `401`, `404` and `422` answers all carry `Cache-Control: no-store`
-- [ ] The header is set in one place
-- [ ] Protected routes still answer `401` without a valid credential
-- [ ] Tests pass (`make api-test`)
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] `200`, `204`, `401`, `404` and `422` answers all carry `Cache-Control: no-store`
+- [x] The header is set in one place (a test reads `ready`'s source and refuses the literal header name)
+- [x] Protected routes still answer `401` without a valid credential
+- [x] Tests pass (`make api-test`)
+- [x] The diff stays within the review size above
 
 ## How to verify by hand
 
@@ -75,3 +75,6 @@ Should *not* be in the diff: CORS rules, or a header set per route.
 - Headers for the site's own files → [BE-165-add-web-security-headers](BE-165-add-web-security-headers.md).
 
 ## Notes / log
+
+- 2026-12-30: `api/app/http_cache.py` (one `no_store` middleware), registered once in `create_app`; `ready`'s hand-set line removed; `api/tests/test_http_cache.py` — 8 tests. `make api-test`: 645 pass.
+- 2026-12-30: learned while testing: FastAPI resolves dependencies before body validation, so a `422` and `/ready` need a DB-backed client in the tests.
