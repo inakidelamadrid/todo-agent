@@ -8,7 +8,7 @@ TEST_DB_NAME = $(if $(filter test,$(db)),$(or $(POSTGRES_DB),$(shell awk -F= '$$
 POSTGRES_DB_ENV = $(if $(filter test,$(db)),POSTGRES_DB="$(TEST_DB_NAME)")
 DUMP_PARSER_ENV = $(if $(filter test,$(db)),DUMP_PARSER="$(or $(DUMP_PARSER),off)")
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-prod web-test web-build
+.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check health-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-prod web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -151,6 +151,9 @@ infra-test: ## Run the shell tests for the infra scripts
 	@status=0; for test in scripts/tests/*.test.sh; do \
 		"$$test" || status=1; \
 	done; exit $$status
+
+health-check: ## Check production once by hand (needs PRODUCTION_API_URL)
+	@scripts/check-health.sh
 
 release-check: ## Run every test in 60 s and record the pass for a release
 	@scripts/release-check.sh
