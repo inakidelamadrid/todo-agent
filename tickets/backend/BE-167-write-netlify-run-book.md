@@ -1,6 +1,6 @@
 # BE-167: Write the Netlify run book
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.3, §5.5, §5.9, §5.10
@@ -60,11 +60,11 @@ None.
 
 ## Acceptance criteria
 
-- [ ] Someone who hasn't read the epic can follow the guide from start to finish
-- [ ] Every setting the build script checks is in the guide, and no other
-- [ ] Neither the repo nor the guide contains a real value, address or user ID
-- [ ] Every link and `make` target exists
-- [ ] Nacho approved creating and changing the Google Docs
+- [x] Someone who hasn't read the epic can follow the guide from start to finish
+- [x] Every setting the build script checks is in the guide, and no other
+- [x] Neither the repo nor the guide contains a real value, address or user ID
+- [x] Every link and `make` target exists
+- [x] Nacho approved creating and changing the Google Docs (declined in the first session on 2026-12-30, then asked a second agent to do both the same day)
 
 ## Review guide
 
@@ -78,3 +78,8 @@ Should *not* be in the diff: changes to code, `netlify.toml` or `render.yaml`.
 - Trying the undo steps for real → [BE-171-practice-web-rollback](BE-171-practice-web-rollback.md).
 
 ## Notes / log
+
+- 2026-12-30: repo files done — `runbooks/netlify-production.md` (new), the link in `runbooks/render-production.md`, and `runbooks/clerk-setup.md`'s "later" origin now points to the Netlify guide. `make infra-test` passes.
+- 2026-12-30: **Nacho declined creating or changing the Google Docs in this session.** The proposed guide's full text is in the BE-165 branch's conversation; handed to another agent.
+- Open before BE-168: paste the guide as a private Doc, hand its link into `runbooks/netlify-production.md` (the `REPLACE-BEFORE-LAUNCH` placeholder), and add the Netlify half of "How to release". The deployment facts above were checked against Netlify's deploy-management docs on 2026-12-30 (page updated 2026-12-10): Publish deploy, Lock/Unlock to stop auto publishing, clear-cache retry, 30-day retention.
+- 2026-12-30: the guide exists as a private Doc, linked from `runbooks/netlify-production.md`, and "How to release" has its Netlify half. Its text differs from the first session's proposal where Netlify's docs or our scripts disagreed: a changed setting needs a build that **clears the cache** (otherwise the skip rule can skip it), a deploy ID comes first in its permanent address, credits reset with the billing cycle and not on the 1st, and several menu paths. The docs don't settle whether unlocking publishes the newest deploy, or the exact name of the clear-cache option: check both in BE-168 and BE-171.
