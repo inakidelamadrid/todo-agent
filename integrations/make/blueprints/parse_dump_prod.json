@@ -5,14 +5,22 @@
             "id": 1,
             "module": "gateway:CustomWebHook",
             "version": 1,
-            "parameters": {},
+            "parameters": {
+                "hook": 3237016
+            },
             "mapper": {},
             "metadata": {
                 "designer": {
                     "x": 0,
                     "y": 0
                 },
-                "restore": {},
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "label": "parse-dump-prod-webhook"
+                        }
+                    }
+                },
                 "parameters": [
                     {
                         "name": "hook",
@@ -64,7 +72,9 @@
             "id": 4,
             "module": "anthropic-claude:makeAnApiCall",
             "version": 1,
-            "parameters": {},
+            "parameters": {
+                "__IMTCONN__": 13083078
+            },
             "filter": null,
             "mapper": {
                 "url": "/v1/messages",
@@ -96,6 +106,15 @@
                             "items": [
                                 null
                             ]
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "anthropic-claude"
+                            },
+                            "label": "anthropic-claude-prod"
                         }
                     }
                 },
