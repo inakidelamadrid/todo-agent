@@ -1,6 +1,6 @@
 # BE-165: Add security headers to the web app
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.6
@@ -80,12 +80,12 @@ None. `base64 --decode` works on macOS and Linux.
 
 ## Acceptance criteria
 
-- [ ] Every case above is tested
-- [ ] The host list was compared with Clerk's page, and the log has the date
-- [ ] The repo contains no real Clerk host
-- [ ] `make infra-test` passes, and `make release-check` still finishes within its limit
-- [ ] Nothing is added under `api/`
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] Every case above is tested
+- [x] The host list was compared with Clerk's page, and the log has the date
+- [x] The repo contains no real Clerk host (the tests use `test.host.example`)
+- [x] `make infra-test` passes, and `make release-check` still finishes within its limit
+- [x] Nothing is added under `api/`
+- [x] The diff stays within the review size above
 
 ## How to verify by hand
 
@@ -104,3 +104,8 @@ Should *not* be in the diff: `*` or `https:` as a source, or an enforced policy.
 - Collecting reports. The browser console is enough for one user.
 
 ## Notes / log
+
+- 2026-12-30: `scripts/netlify-headers.sh` (key → host → `_headers` text), called by the build after `_redirects`; the text is staged outside `web/dist`, so a failed step never truncates the published file. `scripts/tests/netlify-headers.test.sh` (12 cases) and three new build-test cases; `make infra-test` passes.
+- 2026-12-30: Clerk's CSP page read and compared: last updated 2026-12-18, its required directives match the table above — FAPI host, `challenges.cloudflare.com`, `*.protect.clerk.com` (with the required `:*` port in connect-src), `img.clerk.com`, `blob:` workers, inline styles. No `frame-src 'self'` and no Stripe or telemetry hosts: the React SDK and the shortest list.
+- 2026-12-30: learned: macOS collation interleaves case, so a `case *\[!a-z…]*` range let `T` through; the scripts now run under `LC_ALL=C`.
+- Pending for Nacho: the hand check with the real development key (the agent never holds it), before BE-168.
