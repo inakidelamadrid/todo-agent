@@ -1,6 +1,6 @@
 # FE-075: Design the waking notice
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
@@ -65,13 +65,13 @@ export interface WakingNoticeProps {
 
 ## Acceptance criteria
 
-- [ ] Both phases match the table and read well in light and dark
-- [ ] It works at 320px wide
-- [ ] Nothing moves under reduced motion
-- [ ] It isn't shown anywhere except the development screen
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
-- [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] Both phases match the table and read well in light and dark
+- [x] It works at 320px wide
+- [x] Nothing moves under reduced motion
+- [x] It isn't shown anywhere except the development screen
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] The pull request says that the change was not checked in a browser, unless Nacho asked for it
+- [x] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
 
@@ -89,3 +89,6 @@ Should *not* be in the diff: a store, `fetch` or a timer.
 - Connecting it → [FE-076-show-waking-notice](FE-076-show-waking-notice.md).
 
 ## Notes / log
+
+- 2026-12-30: Both phases are presentational; `#waking-notice` stacks their previews without adding preview props to the component.
+- 2026-12-30: On phones the notice sits below the 68px navigation rail; from `md` it returns to 16px from the top.
