@@ -1,9 +1,9 @@
 # FE-042: Edit an item before accepting
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 5, §5.4 · Milestone M7 ([outline](../../outlines/Phase_1_outline_EPIC-003.md))
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md) §4 story 5, §5.4 · Milestone M7 ([outline](../../../outlines/Phase_1_outline_EPIC-003.md))
 - **Assigned agent / harness / model:**
 - **Depends on:** FE-034
 - **Can run in parallel with:** FE-043, FE-044
@@ -76,3 +76,4 @@ Capture "call dentist", Edit → set size M, context phone, due Friday → Accep
 ## Notes / log
 
 - 2026-12-22: Form model and tests, responsive edit sheet, inbox wiring. Web tests (213), build and lint pass; browser-checked at 390px and 1280px with a stubbed API. The diff exceeded the ~150-line review estimate; the dispatcher approved sending the PR as-is.
+- 2026-12-30: Archived in the sweep up to 8a21761. The code review was finished earlier; only hand checks held it open, and the reviewer no longer does those (decided by Nacho on 2026-12-30). Unticked boxes were not checked.

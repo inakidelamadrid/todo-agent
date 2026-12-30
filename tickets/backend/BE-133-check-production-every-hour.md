@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.7
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
+- **Depends on:** [BE-128-add-ready-database-check](../archived/backend/BE-128-add-ready-database-check.md), [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~110 lines, 1 script, 1 workflow and a test, ~12 min
@@ -16,7 +16,7 @@ Every hour GitHub wakes the API, checks `/ping`, `/health` and `/ready`, and ema
 
 ## Why this ticket exists
 
-Render checks the API from the inside. This check runs somewhere else, so it still works when Render doesn't. The code needs only [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md) and can be written before the launch, but the last acceptance criteria need [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md).
+Render checks the API from the inside. This check runs somewhere else, so it still works when Render doesn't. The code needs only [BE-128-add-ready-database-check](../archived/backend/BE-128-add-ready-database-check.md) and can be written before the launch, but the last acceptance criteria need [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md).
 
 ## Read first
 

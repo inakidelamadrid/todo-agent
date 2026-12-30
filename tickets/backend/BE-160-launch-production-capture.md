@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-015: Telegram capture and access tokens](../../Epics/EPIC-015-telegram-capture-make-com.md) §5.4
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-157-switch-dev-bot-to-make-com](BE-157-switch-dev-bot-to-make-com.md), [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
+- **Depends on:** [BE-157-switch-dev-bot-to-make-com](BE-157-switch-dev-bot-to-make-com.md), [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** BE-158, BE-159
 - **Public endpoint?** no
 - **Review size:** a short run book section, ~45 min of your time
