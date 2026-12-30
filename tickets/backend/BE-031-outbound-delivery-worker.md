@@ -99,7 +99,6 @@ Things that should *not* be in the diff: honouring 429 (BE-032); any taskiq impo
 ## Out of scope
 
 - 429 and backoff → BE-032.
-- Email fallback → BE-034.
 
 ## Notes / log
 

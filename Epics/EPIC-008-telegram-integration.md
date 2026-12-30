@@ -17,10 +17,7 @@
 - **Used by:**
   - EPIC-002: expenses;
   - EPIC-003: brain dump, `/now`, focus check-ins;
-  - EPIC-004: grouped reminders and the digest;
-  - EPIC-005: reset invite and summary;
-  - EPIC-006: `/vault` uploads;
-  - EPIC-001: payer alerts. The ex-spouse is never contacted on Telegram unless decided otherwise.
+  - EPIC-004: grouped reminders and the digest.
 
 ## 1. Summary
 
@@ -67,8 +64,6 @@ Only one webhook can be registered per bot. Use **separate bots for dev and prod
   - `/done`: finish the current focus task (EPIC-003)
   - `/today`, `/month`: spending totals (EPIC-002)
   - `/radar`: what's coming up (EPIC-004)
-  - `/reset`: start the weekly reset (EPIC-005)
-  - `/vault`: next photo or PDF goes to the vault (EPIC-006)
   - `/undo`: undo the last action
   - `/pause`, `/resume`: pause notifications
   - `/help`
@@ -108,7 +103,7 @@ Only one webhook can be registered per bot. Use **separate bots for dev and prod
 - **Inline buttons:**
   - callback data is **signed** (HMAC) and compact (≤64 bytes: action + ID + signature), so forged or replayed taps are rejected;
   - buttons expire after N days.
-- **Central policies, outbox, 429 back-off and email fallback:** moved to [EPIC-010](EPIC-010-telegram-notification-policy-outbox.md).
+- **Central policies, outbox and 429 back-off:** moved to [EPIC-010](EPIC-010-telegram-notification-policy-outbox.md).
 
 ### 5.4 Make contract (AI flows)
 - The API calls Make with **authenticated webhooks** (the `x-make-apikey` header) for:
@@ -201,7 +196,7 @@ A screen for understanding and testing the bot. It explains decisions the code a
 
 ## 9. Ticket breakdown
 
-51 tickets (40 backend, 11 frontend) after the splits, in build order within each group. Each is one reviewable change. Blocked tickets wait on the dependency named in their Status line. BE-033 needs the F-6 tickets (BE-050, BE-051), listed in `Epics/README.md`. Policy and outbox tickets (BE-024 to BE-032, BE-034, BE-043, FE-003 to FE-007) are in EPIC-010; explain and replay (BE-072 to BE-076, FE-025, FE-026, FE-030) in EPIC-011; transcription and OCR (BE-036, BE-037) in EPIC-013.
+50 tickets (39 backend, 11 frontend) after the splits, in build order within each group. Each is one reviewable change. Blocked tickets wait on the dependency named in their Status line. BE-033 needs the F-6 tickets (BE-050, BE-051), listed in `Epics/README.md`. Policy and outbox tickets (BE-024 to BE-032, BE-043, FE-003 to FE-007) are in EPIC-010; explain and replay (BE-072 to BE-076, FE-025, FE-026, FE-030) in EPIC-011; transcription and OCR (BE-036, BE-037) in EPIC-013.
 
 **Start anywhere here (no dependencies):** BE-004, BE-005, BE-010, BE-018, BE-020, FE-002.
 
@@ -289,8 +284,8 @@ Not ticketed yet (later tools): callback decoder (with composing callback taps a
 
 ### Not ticketed here
 
-- Feature commands (`/now`, `/inbox`, `/radar`, `/vault`, …): each owning epic registers its handler in `HANDLERS` (BE-015). Until then they answer "That isn't available yet."
-- Make contracts for `parse_dump`, `parse_expense`, `extract_document`: EPIC-003, EPIC-002, EPIC-006.
+- Feature commands (`/now`, `/inbox`, `/radar`, …): each owning epic registers its handler in `HANDLERS` (BE-015). Until then they answer "That isn't available yet."
+- Make contracts for `parse_dump`, `parse_expense`: EPIC-003, EPIC-002.
 - Alerting on failures (§5.6) and scheduled clean-up of old updates: F-6.
 - Production hosting for the webhook: undecided; only the ngrok dev set-up is covered.
 - Spanish templates: replies are English only for now.
@@ -310,7 +305,7 @@ Not ticketed yet (later tools): callback decoder (with composing callback taps a
    - Answer: Quiet hours 20:00 - 8:00
    - (assumed) No category breaks through quiet hours by default; `urgentCategories` is configurable (BE-024, BE-027).
 6. Should important notifications fall back to email when Telegram fails?
-   - Answer: Yes (deferred)
+   - Answer: No. The email epic was removed on 2026-12-30.
 7. Keep voice notes and photos after parsing, or discard them by default?
    - Answer: Ask whether to keep (always)
    - (assumed) An unanswered prompt discards after 24 hours; nothing is stored before a Keep (BE-045).

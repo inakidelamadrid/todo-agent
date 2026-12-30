@@ -5,7 +5,7 @@
 - **Status:** in-tickets
 - **Owner:** Ignacio
 - **Depends on:** none. Login (EPIC-009), bills, the inbox (EPIC-003) and the `parse_dump` scenario are merged
-- **Related:** EPIC-015 sends expenses in from Telegram. EPIC-005 can use the totals in the weekly reset
+- **Related:** EPIC-015 sends expenses in from Telegram
 
 ## 1. Summary
 
@@ -34,7 +34,7 @@ Every expense has a category and a payment type (credit, debit, cash…).
 - Converting between currencies.
 - Editing the category or payment type lists in the app.
 
-**Kept for later, from the old version of this epic:** heat maps (category × month, year calendar, year over year), budgets, the weekly digest, and child support as a source.
+**Kept for later, from the old version of this epic:** heat maps (category × month, year calendar, year over year), budgets and the weekly digest.
 
 ## 4. User stories
 

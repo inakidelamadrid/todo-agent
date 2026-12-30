@@ -53,7 +53,7 @@ None new.
 
 Example: `{"text": "comprar leche mañana", "language": "es", "durationSeconds": 3.2}`.
 
-Only the two generic operations are defined here. `parse_expense` and `extract_document` return feature-shaped data and are defined by EPIC-002 and EPIC-006.
+Only the two generic operations are defined here. `parse_expense` returns feature-shaped data and is defined by EPIC-002.
 
 ## Steps
 

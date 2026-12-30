@@ -5,9 +5,7 @@
 - **Depends on:** F-1 User login, F-6 Scheduler & notifications, F-7 Telegram channel
 - **Reads from:**
   - Bills (existing): due dates and payment status;
-  - EPIC-001 Child support: obligations and pending signatures;
-  - EPIC-003 Tasks with due dates;
-  - EPIC-006 Documents vault: expiry dates.
+  - EPIC-003 Tasks with due dates.
 
 > **Design principle (ADHD):** losing track of time is the problem, not laziness. The radar makes upcoming deadlines **visible early, in one place, without panic**.
 
@@ -15,12 +13,10 @@
 
 One merged, time-ordered view of **everything with a date coming up in the next 14 days, plus anything past its date**:
 - bills;
-- child support payments and signatures;
 - task deadlines;
-- expiring documents;
 - one-off appointments.
 
-Each item shows its type, how far away it is, and the one action that clears it ("Mark paid", "Request signature", "Open task", "Renew"). Telegram sends **staged, capped nudges** (7 / 3 / 1 days, and on the day), and a short daily radar digest is optional.
+Each item shows its type, how far away it is, and the one action that clears it ("Mark paid", "Open task"). Telegram sends **staged, capped nudges** (7 / 3 / 1 days, and on the day), and a short daily radar digest is optional.
 
 ## 2. Goals
 
@@ -40,7 +36,7 @@ Each item shows its type, how far away it is, and the one action that clears it 
 1. I open **Radar** and see the next 14 days on a horizontal line, plus a "Past its date" section first. Each item is a station coloured by type.
 2. Each item shows:
    - its title;
-   - its type chip (Bill · Child support · Task · Document · Appointment);
+   - its type chip (Bill · Task · Appointment);
    - its date and "in N days";
    - its amount, when it has one;
    - its **primary action**.
@@ -60,9 +56,7 @@ The radar has one adapter per source. Each adapter maps its records into a commo
 | Source | Becomes a radar item when… | Primary action |
 |---|---|---|
 | Bills | An occurrence in the window is unpaid | Mark paid (opens the amount popover) |
-| Child support (EPIC-001) | The month is unpaid or partial, or the acknowledgment is pending more than N days | Record payment · Remind recipient |
 | Tasks (EPIC-003) | A task has a `dueDate` in the window and isn't done or dropped | Open · Start focus |
-| Documents (EPIC-006) | A document's `expiresAt` is within its own lead time (e.g. passport 6 months) | Open document · Mark renewed |
 | Appointments (this epic) | The `startsAt` is in the window | Open · Done |
 
 - New sources plug in as adapters, with no changes to the radar UI.
@@ -71,10 +65,9 @@ The radar has one adapter per source. Each adapter maps its records into a commo
 ### 5.2 Window and priority
 - Default window: 14 days ahead, plus everything past its date (up to 60 days back).
 - **Priority:** past its date → due today → money items → hard deadlines → the rest.
-- Documents use **per-type lead times** (passport 180 days, ID or licence 60, insurance 30, all configurable) so renewals surface early enough.
 
 ### 5.3 Reminders (F-6)
-- **Stages:** 7 days, 3 days, 1 day, and the day itself (configurable per type; e.g. bills 3/1/0, documents 90/30/7).
+- **Stages:** 7 days, 3 days, 1 day, and the day itself (configurable per type; e.g. bills 3/1/0).
 - **Grouping:** reminders due on the same day merge into **one** Telegram message.
 - **Caps:** at most 1 grouped radar message per day, plus 1 "due today" message. Quiet hours and global pause (EPIC-003) apply.
 - Per-item reminder snooze, separate from the item's actual date.
@@ -85,14 +78,14 @@ The radar has one adapter per source. Each adapter maps its records into a commo
 - Can be created from a brain dump (EPIC-003 can parse `appointment`).
 
 ### 5.5 Actions
-- Actions call the owning feature's API: the bills payment PUT, EPIC-001 payment or reminder, EPIC-003 task complete, EPIC-006 document renew.
+- Actions call the owning feature's API: the bills payment PUT, EPIC-003 task complete.
 - After an action, the radar refreshes that item only, with an optimistic update and rollback on failure, as in FE-001.
 
 ## 6. UX notes
 
 - **Design:** Midnight Transit.
   - The radar is a **single line** for the next N days, with the TODAY tick at the left.
-  - Stations are coloured by type: bill lines keep their ink, and child support, task, document and appointment get new tokens.
+  - Stations are coloured by type: bill lines keep their ink, and task and appointment get new tokens.
   - Below the line sits the grouped list (Past its date · Today · This week · Later).
 - **Summary chip in the app rail:** "Radar: 2 today" with a dot, matching the existing rail status idiom.
 - **Mobile:** the list comes first; the line becomes a compact horizontal scroller.
@@ -117,15 +110,14 @@ The radar has one adapter per source. Each adapter maps its records into a commo
 
 ## 9. Security and privacy
 
-- `/radar` aggregates sensitive sources (child support, documents). F-1 login is required, with no API-key-only access except a scoped read for the Telegram digest (`radar:read`).
-- Telegram messages show **titles and dates only** by default. Amounts and document numbers appear only if I enable them.
+- `/radar` aggregates personal data (bills, tasks, appointments). F-1 login is required, with no API-key-only access except a scoped read for the Telegram digest (`radar:read`).
+- Telegram messages show **titles and dates only** by default. Amounts appear only if I enable them.
 
 ## 10. Epic acceptance criteria
 
-- [ ] The radar shows unpaid bills, pending child support items, due tasks, expiring documents and appointments in one sorted view, with correct "in N days".
+- [ ] The radar shows unpaid bills, due tasks and appointments in one sorted view, with correct "in N days".
 - [ ] Each item's primary action works from the radar and removes or updates the item.
 - [ ] Staged Telegram reminders arrive grouped, respect caps, quiet hours and pause, and per-item snooze works.
-- [ ] Document lead times surface renewals early (e.g. a passport 6 months before expiry).
 - [ ] Past-its-date items are first, calmly styled, and actionable.
 - [ ] Adding a new source requires only a new adapter (proven with appointments).
 
@@ -135,7 +127,7 @@ The radar has one adapter per source. Each adapter maps its records into a commo
   - Radar aggregation + bills adapter.
   - Appointments API.
   - Reminder scheduler (F-6) with grouping, caps and quiet hours.
-  - Adapters for support, tasks and documents (as those epics land).
+  - Tasks adapter.
   - Reminder settings.
 - **Frontend:**
   - Radar view (line + grouped list).
@@ -154,13 +146,11 @@ The radar has one adapter per source. Each adapter maps its records into a commo
 
 1. Default window: 7, 14 or 30 days?
    - Answer:
-2. Reminder stages per type (bills, child support, tasks, documents, appointments)?
+2. Reminder stages per type (bills, tasks, appointments)?
    - Answer:
 3. Daily radar digest: yes or no? At what time?
    - Answer:
 4. Show amounts in Telegram messages, or titles only?
    - Answer:
-5. Which document types, with what lead times (passport, INE, licence, car insurance, health insurance, visa, other)?
-   - Answer:
-6. Do you want ICS export (subscribe in Google/Apple Calendar)?
+5. Do you want ICS export (subscribe in Google/Apple Calendar)?
    - Answer:
