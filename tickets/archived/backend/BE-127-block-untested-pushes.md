@@ -1,11 +1,11 @@
 # BE-127: Block untested pushes with a git hook
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-125-run-release-check-in-30s](BE-125-run-release-check-in-30s.md), [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md)
+- **Depends on:** [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md), [BE-126-decide-who-can-push](BE-126-decide-who-can-push.md)
 - **Can run in parallel with:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~100 lines, 2 scripts plus a test, `Makefile` and `CLAUDE.md`, ~12 min
@@ -16,7 +16,7 @@ After `make hooks-install`, git refuses any push to `main` or `production` that 
 
 ## Why this ticket exists
 
-It joins the rules ([BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md)) to the proof ([BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md), [BE-125-run-release-check-in-30s](BE-125-run-release-check-in-30s.md)) and turns the gate on.
+It joins the rules ([BE-126-decide-who-can-push](BE-126-decide-who-can-push.md)) to the proof ([BE-124-store-last-10-test-runs](BE-124-store-last-10-test-runs.md), [BE-125-run-release-check-in-30s](../../backend/BE-125-run-release-check-in-30s.md)) and turns the gate on.
 
 ## Read first
 
@@ -114,4 +114,5 @@ Should *not* be in the diff: running the test suite from the hook, a change to t
 
 - 2026-12-27: the human steps below are tracked, workspace by workspace, in `workspace-follow-ups.md` (each clone checks its own gitignored `workspace-follow-ups.local.md`).
 - 2026-12-27, from Nacho, before implementation finished: the SHA size gate is removed for all workspaces — `push-gate.sh` accepts hashes in the shape git sends them (40 hex SHA-1, 64 SHA-256) and detects "does not exist" as all zeros at any length. The test record gate covers pushes to `main` only: `production` receives PRs from `main` on GitHub, so a local push to `production` is not test-gated (and releases no longer need `git push origin main:production`). Role workspaces' only restriction is unchanged: they can't push to `main` or `production`. This supersedes BE-126's refusal rows 2 (malformed hash) and 6 (untested, both branches); BUG-005's hash-length half is obsolete.
-- 2026-12-27, sweep up to 3c810e7: the code is reviewed. Installed and checked by dry run in `todo-agent-reviewer`; `todo-agent` has the hook and `todo-agent.release=true`; `todo-agent-backend` and `todo-agent-frontend` don't have the hook yet. See findings 2 to 4 in [the report](../../reviews/2026-12-27-3c810e7.md#findings).
+- 2026-12-27, sweep up to 3c810e7: the code is reviewed. Installed and checked by dry run in `todo-agent-reviewer`; `todo-agent` has the hook and `todo-agent.release=true`; `todo-agent-backend` and `todo-agent-frontend` don't have the hook yet. See findings 2 to 4 in [the report](../../../reviews/2026-12-27-3c810e7.md#findings).
+- 2026-12-30: Reviewed in the sweep up to 8a21761 (PR #111). The hook is installed in all four clones, and each one refuses or allows the sample pushes as described. The 30-second criterion is now 60 (PR #117).

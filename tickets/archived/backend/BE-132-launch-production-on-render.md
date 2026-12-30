@@ -1,11 +1,11 @@
 # BE-132: Launch production on Render
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.4, §5.6, §7
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.4, §5.6, §7
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-131-write-secrets-and-deploy-guide](BE-131-write-secrets-and-deploy-guide.md)
+- **Depends on:** [BE-123-pass-all-tests-in-main](BE-123-pass-all-tests-in-main.md), [BE-131-write-secrets-and-deploy-guide](BE-131-write-secrets-and-deploy-guide.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~60 min of human steps
@@ -79,8 +79,9 @@ None.
 
 ## Out of scope
 
-- The hourly check → [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md).
-- Practising a rollback and a restore → [BE-134-practice-rollback-and-restore](BE-134-practice-rollback-and-restore.md). Don't trust production with real data before that.
+- The hourly check → [BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md).
+- Practising a rollback and a restore → [BE-134-practice-rollback-and-restore](../../backend/BE-134-practice-rollback-and-restore.md). Don't trust production with real data before that.
 - The production Telegram bot. It isn't ticketed yet.
 
 ## Notes / log
+- 2026-12-30: Done: Nacho reported the first production deployment as verified. `production` is at `a9c7c36` (PR #118). The results of the single checks weren't given, so none is recorded here. Checks 10 and 11 need later releases, and `production` has had only one, so they move to `reviews/OPEN.md`.

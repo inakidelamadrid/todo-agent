@@ -23,7 +23,7 @@ Today the API runs only on my machine. This epic gives it a home on [Render](htt
 
 ## 3. Non-goals
 
-- Hosting the web app.
+- Hosting the web app. [EPIC-016](EPIC-016-deploy-frontend-netlify.md) does it.
 - The background worker, the scheduler and Redis (F-6). The API doesn't use Redis today.
 - A custom domain.
 - A staging environment.
@@ -37,7 +37,7 @@ Made on 2026-12-27.
 | Dump parser | Production accepts only `make` or `off`, and starts with `make` | `dev` is a toy splitter for development. This replaces the first idea of running it in production |
 | Plan | Free web service, paid Postgres | Free Postgres expires after 30 days and has no backups. The web service moves to a paid plan once the app is in regular use |
 | Secrets | `render.yaml` lists names, the dashboard holds values | No extra vendor, and no file of production secrets on disk |
-| Test gate | Local git hooks, no test workflow on GitHub. Only the main workspace may push to `main` or `production`, and only with proof that the full test suite passed | No spending on CI, and one place that can release |
+| Test gate | Local git hooks, no test workflow on GitHub. Only the main workspace may push to `main`, and only with proof that the full test suite passed. `production` changes only through a pull request from `main` (BUG-006) | No spending on CI, and one place that can release |
 | Deploy branch | Render deploys `production`, never `main` | Merges on GitHub skip local hooks, so `main` can hold untested code |
 | Database check | A new public `GET /ready` | `/health` doesn't touch the database, so it can't notice an outage there |
 | Hourly check | GitHub Actions, waiting up to 3 minutes | It runs outside Render, so it still works when Render doesn't |
@@ -51,7 +51,8 @@ Render facts and prices in this epic were read from its docs on 2026-12-27. The 
 ### 5.1 The Render Blueprint
 
 ```
-Main workspace ── make release-check ──▶ .deployreqs ── pre-push hook ──▶ GitHub (production)
+Main workspace ── make release-check ──▶ .deployreqs
+GitHub (main) ── pull request, merged by a person ──▶ GitHub (production)
 GitHub (production) ──▶ Render: build ──▶ migrate ──▶ API ── private network ──▶ Postgres
 GitHub Actions ── hourly: /ping, /health, /ready ─────────────────▶ API
 ```
@@ -78,21 +79,24 @@ GitHub Actions ── hourly: /ping, /health, /ready ─────────
 
 ### 5.3 Deploys and the test gate
 
-Render deploys new commits on the `production` branch (`autoDeployTrigger: commit`) when they change the API, and runs no tests. The gate is on my machine, before the push.
+Render deploys new commits on the `production` branch (`autoDeployTrigger: commit`) when they change the API, and runs no tests. I run them on my machine, before the release.
 
 **Releasing**
 
 1. Pull requests merge into `main` on GitHub, as today. Nothing is deployed.
 2. In the main workspace, pull `main`.
 3. Run `make release-check`.
-4. Run `git push origin main:production`. Render deploys it.
+4. Open a pull request from `main` to `production`, with the test record in its description.
+5. Merge it with `gh pr merge <number> --merge --match-head-commit <tested commit>`, which refuses if `main` has moved. Render deploys it.
+
+BUG-006 replaced the direct push on 2026-12-30. A GitHub ruleset on `production` requires the pull request and blocks force-pushes and deletion.
 
 **Who may push**
 
-| Workspace | Push to `main` or `production` | Push other branches |
-|---|---|---|
-| `todo-agent` (main workspace) | Only with a passing test record | Yes |
-| `todo-agent-backend`, `todo-agent-frontend`, `todo-agent-reviewer` | Never | Yes, as today |
+| Workspace | Push to `main` | Push to `production` | Push other branches |
+|---|---|---|---|
+| `todo-agent` (main workspace) | Only with a passing test record | Never | Yes |
+| `todo-agent-backend`, `todo-agent-frontend`, `todo-agent-reviewer` | Never | Never | Yes, as today |
 
 - The gate is infra, so all of it is shell, in `scripts/` at the repo root: no Python and nothing under `api/`. Its tests are shell too, and `make infra-test` runs them.
 - The hook is a versioned file, `scripts/pre-push.sh`. `make hooks-install` copies it into each clone's `.git/hooks`, because git never installs hooks by itself. A copy works on every branch, even one older than the hook. Run the command again when the hook changes.
@@ -120,17 +124,18 @@ Render deploys new commits on the `production` branch (`autoDeployTrigger: commi
 | `durationSeconds` | Total run time |
 | `apiTests`, `webTests` | How many passed |
 
-**What the hook does on a push to `main` or `production`**
+**What the hook does on a push to `main`**
 
 1. Refuses if this isn't the main workspace.
 2. Looks up the pushed commit's `tree` in `.deployreqs`.
 3. Found: the push goes through. Not found: it refuses and says to run `make release-check`.
 
-The hook never runs the tests itself, so it takes well under a second. Pushes to other branches skip steps 2 and 3.
+The hook never runs the tests itself, so it takes well under a second. It refuses every push to `production` and says to open a pull request. Pushes to other branches skip all of this.
 
 **What the gate can't do**
 
-- **It doesn't see merges made on GitHub.** A local hook runs only on `git push`, so `main` can hold untested code. That is why Render follows `production`. Never merge a pull request into `production` on GitHub.
+- **It doesn't see merges made on GitHub.** A local hook runs only on `git push`, so `main` can hold untested code. That is why Render follows `production`.
+- **Nothing on GitHub checks the test record.** A release pull request can be merged without `make release-check`, so running it first is a rule for people.
 - `git push --no-verify` skips it. It prevents mistakes, not a determined person. Agents must never use that flag; `CLAUDE.md` will say so.
 - A clone without `make hooks-install` has no gate.
 
@@ -266,13 +271,13 @@ Rules for the workflow:
 
 - [ ] The main workspace passes `make api-test`, `make web-test` and `make web-build` in under 30 seconds together.
 - [ ] A push to `main` or `production` from each of the three role workspaces is refused, including `my-branch:main`; pushing a feature branch still works.
-- [ ] In the main workspace, a push to `main` or `production` is refused without a matching record and goes through after `make release-check` passes.
+- [ ] In the main workspace, a push to `main` is refused without a matching record and goes through after `make release-check` passes. A push to `production` is always refused.
 - [ ] A new commit after the check needs a new check.
 - [ ] A failing test, a stopped database, uncommitted files or a run over 30 seconds adds no record.
 - [ ] `.deployreqs` never holds more than 10 records and never appears in `git status`.
 - [ ] The hook adds less than a second to a push.
 - [ ] Merging a pull request into `main` on GitHub deploys nothing.
-- [ ] `git push origin main:production` with a matching record deploys that commit.
+- [ ] Merging a pull request from `main` into `production` deploys it.
 - [ ] A release that changes only `web/` doesn't rebuild the API, and one that also changes `api/` does.
 - [ ] The startup log shows `app_env=production dump_parser=make`.
 - [ ] Setting `DUMP_PARSER=dev` in production stops the deploy, and the previous version keeps serving.
@@ -297,18 +302,19 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 | 2 | [BE-124-store-last-10-test-runs](../tickets/archived/backend/BE-124-store-last-10-test-runs.md) | Read and write `.deployreqs` | none |
 | 3 | [BE-125-run-release-check-in-30s](../tickets/backend/BE-125-run-release-check-in-30s.md) | `make release-check` runs every suite and records a pass | BE-123-pass-all-tests-in-main, BE-124-store-last-10-test-runs |
 | 4 | [BE-126-decide-who-can-push](../tickets/archived/backend/BE-126-decide-who-can-push.md) | The push rules, as one shell function | BUG-004-release-script-gaps |
-| 5 | [BE-127-block-untested-pushes](../tickets/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
-| 6 | [BE-128-add-ready-database-check](../tickets/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
-| 7 | [BE-129-hide-api-docs-in-production](../tickets/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
-| 8 | [BE-130-describe-render-setup-in-code](../tickets/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
-| 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
-| 10 | [BE-132-launch-production-on-render](../tickets/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
+| 5 | [BE-127-block-untested-pushes](../tickets/archived/backend/BE-127-block-untested-pushes.md) | The pre-push hook and `make hooks-install` | BE-125-run-release-check-in-30s, BE-126-decide-who-can-push |
+| 6 | [BE-128-add-ready-database-check](../tickets/archived/backend/BE-128-add-ready-database-check.md) | Public `GET /ready` | none |
+| 7 | [BE-129-hide-api-docs-in-production](../tickets/archived/backend/BE-129-hide-api-docs-in-production.md) | `/docs`, `/redoc` and `/openapi.json` off in production | none |
+| 8 | [BE-130-describe-render-setup-in-code](../tickets/archived/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
+| 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/archived/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
+| 10 | [BE-132-launch-production-on-render](../tickets/archived/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
 | 11 | [BE-133-check-production-every-hour](../tickets/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
 | 12 | [BE-134-practice-rollback-and-restore](../tickets/backend/BE-134-practice-rollback-and-restore.md) | Run book: recovery, then rehearse it (**part human**) | BE-132-launch-production-on-render, BE-133-check-production-every-hour |
 
-- **Merged:** 123 to 127 and BUG-004. 125 and 127 are still in `review`: see [the sweep up to 3c810e7](../reviews/2026-12-27-3c810e7.md).
-- **Decide before 131:** BE-127 dropped the test check for `production`, so §5.3 and §7 no longer match the hook (finding 2 of that sweep).
-- **Can start now, in parallel:** 128 and 129.
+- **Done:** 123, 124, 126 to 132 and BUG-004. Nacho reported the first production deployment as verified on 2026-12-30. 125 is merged but still in `review`: one of three runs beside another workspace's tests hit the time limit ([sweep up to 8a21761](../reviews/2026-12-30-8a21761.md)).
+- **Can start now:** 133. 134 follows it: don't trust production with real data before that.
+- **Still to observe, with the next releases:** checks 10 and 11 of 132, whether a web-only release skips the build and whether a mixed one builds.
+- **Protecting `production`:** decided on 2026-12-29. [BUG-006-production-accepts-direct-pushes](../tickets/bugs/BUG-006-production-accepts-direct-pushes.md) replaced the push in §5.3 with a pull request. The GitHub ruleset is on since 2026-12-30.
 - **Not ticketed on purpose:** the production Telegram bot, moving to the paid plan (the run book explains it), hosting the web app, and the worker and Redis.
 
 ## 9. Risks

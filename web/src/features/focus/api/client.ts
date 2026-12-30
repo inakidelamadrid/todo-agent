@@ -1,6 +1,8 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { createRequest, type Fetch, type GetToken } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
+import type { WakeGate } from '@/lib/wakeGate'
 
 /** Mirrors `FocusOutcome` in `api/app/focus/schemas.py`. */
 export type FocusOutcome = 'done' | 'more-time' | 'stuck' | 'abandoned'
@@ -10,8 +12,9 @@ export const createFocusApi = (
   fetchImpl: Fetch = (...args) => fetch(...args),
   base = '/api',
   getToken: GetToken = getSessionToken,
+  gate?: WakeGate,
 ) => {
-  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure)
+  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure, gate)
 
   return {
     startSession: async (taskId: string, plannedMinutes: number): Promise<string> =>
@@ -22,4 +25,4 @@ export const createFocusApi = (
   }
 }
 
-export const focusApi = createFocusApi()
+export const focusApi = createFocusApi(undefined, undefined, undefined, apiGate)

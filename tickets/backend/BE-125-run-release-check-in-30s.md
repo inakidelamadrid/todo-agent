@@ -6,7 +6,7 @@
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-123-pass-all-tests-in-main](../archived/backend/BE-123-pass-all-tests-in-main.md), [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md)
-- **Can run in parallel with:** [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
+- **Can run in parallel with:** [BE-126-decide-who-can-push](../archived/backend/BE-126-decide-who-can-push.md), [BE-128-add-ready-database-check](../archived/backend/BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](../archived/backend/BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~140 lines, 1 script plus `Makefile`, ~15 min
 
@@ -16,7 +16,7 @@
 
 ## Why this ticket exists
 
-This is the only way to create proof that a version was tested. [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md) built the store; [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md) will demand a record before a push to `main` or `production`.
+This is the only way to create proof that a version was tested. [BE-124-store-last-10-test-runs](../archived/backend/BE-124-store-last-10-test-runs.md) built the store; [BE-127-block-untested-pushes](../archived/backend/BE-127-block-untested-pushes.md) will demand a record before a push to `main` or `production`.
 
 ## Read first
 
@@ -84,7 +84,7 @@ Should *not* be in the diff: git hooks, changes to the existing test targets, dr
 
 ## Out of scope
 
-- Refusing pushes → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
+- Refusing pushes → [BE-127-block-untested-pushes](../archived/backend/BE-127-block-untested-pushes.md).
 
 ## Notes / log
 
@@ -111,3 +111,5 @@ the recorded tree matches. The stopped database and the parallel run haven't
 been checked, so their boxes stay open. Three gaps found → [BUG-004-release-script-gaps](../archived/bugs/BUG-004-release-script-gaps.md).
 
 2026-12-27, sweep up to 3c810e7: not archived. The stopped database adds no record. The parallel run fails: `make release-check` was stopped at 30 s while `make api-test` ran in another clone. On an idle machine it took 28.6 s and 28.7 s, and a third run was stopped at the limit. See [finding 1](../../reviews/2026-12-27-3c810e7.md#findings).
+
+2026-12-30, sweep up to 8a21761: still not archived. The limit is now 60 s (PR #117). Alone it took 48.1 s and 34.0 s. Beside `make api-test` in another clone, one run of three was stopped at 60 s and the others took 53.4 s and 54.5 s.

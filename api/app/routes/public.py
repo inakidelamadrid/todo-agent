@@ -49,7 +49,7 @@ async def ready(
     response: Response,
     database_is_ready: Annotated[bool, Depends(database_ready)],
 ) -> ReadyResponse:
-    response.headers["Cache-Control"] = "no-store"
+    # The header comes from the app-wide middleware (BE-161).
     if not database_is_ready:
         response.status_code = 503
     return ReadyResponse(status="ready" if database_is_ready else "unavailable")

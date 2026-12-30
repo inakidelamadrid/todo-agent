@@ -11,7 +11,7 @@
 # Commands:
 #   list [file]  — every valid record (damaged lines are skipped, never proof)
 #   get <tree> [file] — one record matching tree, or nothing
-#   add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> [file]
+#   add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> <budgetSeconds> [file]
 #                  — replace any older record with the same tree, append, trim
 #
 # Writes go through a temporary file + mv so an interrupted write can never
@@ -25,7 +25,8 @@ STORE="$(cd "$(dirname "$0")/.." && pwd)/.deployreqs"
 command -v jq >/dev/null || { echo "jq is required (brew install jq)" >&2; exit 1; }
 
 # Valid record: 40 lowercase hex tree/commit, strict UTC stamp, duration a
-# number, counts positive integers. Anything else is skipped or rejected.
+# number, counts positive integers. budgetSeconds is absent from older
+# records, so its validation below applies only when adding a new one.
 VALID_RECORD='
   type == "object"
   and (.tree | type == "string" and test("^[0-9a-f]{40}$"))
@@ -36,6 +37,10 @@ VALID_RECORD='
   and (.apiTests | type == "number" and floor == . and . > 0)
   and (.webTests | type == "number" and floor == . and . > 0)
 '
+
+VALID_NEW_RECORD="${VALID_RECORD}
+  and (.budgetSeconds | type == \"number\" and floor == . and . >= 1 and . <= 600)
+"
 
 list_records() {
   local file=$1
@@ -58,19 +63,21 @@ case "${1:-}" in
     list_records "$file" | jq -c --arg tree "$tree" 'select(.tree == $tree)'
     ;;
   add)
-    tree=${2:?"usage: release-records add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> [file]"}
+    tree=${2:?"usage: release-records add <tree> <commit> <testedAt> <durationSeconds> <apiTests> <webTests> <budgetSeconds> [file]"}
     commit=${3:?missing commit}
     tested_at=${4:?missing testedAt}
     duration=${5:?missing durationSeconds}
     api_tests=${6:?missing apiTests}
     web_tests=${7:?missing webTests}
-    file=${8:-$STORE}
+    budget=${8:?missing budgetSeconds}
+    file=${9:-$STORE}
     # A valid-looking new record, built by jq, is the only way in.
     record=$(jq -cn \
       --arg tree "$tree" --arg commit "$commit" --arg testedAt "$tested_at" \
       --argjson durationSeconds "$duration" \
       --argjson apiTests "$api_tests" --argjson webTests "$web_tests" \
-      "{tree: \$tree, commit: \$commit, testedAt: \$testedAt, durationSeconds: \$durationSeconds, apiTests: \$apiTests, webTests: \$webTests} | if (${VALID_RECORD}) then . else error(\"invalid record\") end")
+      --argjson budgetSeconds "$budget" \
+      "{tree: \$tree, commit: \$commit, testedAt: \$testedAt, durationSeconds: \$durationSeconds, apiTests: \$apiTests, webTests: \$webTests, budgetSeconds: \$budgetSeconds} | if (${VALID_NEW_RECORD}) then . else error(\"invalid record\") end")
     # Read the old store FIRST: if that fails, stop. set -e doesn't
     # propagate out of a command substitution, so the check is explicit.
     old=$(list_records "$file") || {

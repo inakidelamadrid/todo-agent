@@ -1,6 +1,8 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { createRequest, type Fetch } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
+import type { WakeGate } from '@/lib/wakeGate'
 import type { Bill, MonthKey, Payment } from '../model/types'
 
 export { ApiError, isApiError, toFieldErrors, type FieldErrors } from '@/lib/api'
@@ -30,8 +32,8 @@ export const toBill = ({ id, name, note, line, currency, estimatedCents, dueDay,
 export const toBillInput = ({ id: _id, ...input }: Bill): BillInput => input
 
 /** Build the client around an injectable fetch (tests pass a mock). */
-export const createBillsApi = (fetchImpl: Fetch = (...args) => fetch(...args), base = '/api') => {
-  const request = createRequest(fetchImpl, base, getSessionToken, handleAuthFailure)
+export const createBillsApi = (fetchImpl: Fetch = (...args) => fetch(...args), base = '/api', gate?: WakeGate) => {
+  const request = createRequest(fetchImpl, base, getSessionToken, handleAuthFailure, gate)
 
   return {
     listBills: async (): Promise<readonly Bill[]> => (await request<readonly BillDto[]>('GET', '/bills')).map(toBill),
@@ -53,4 +55,4 @@ export const createBillsApi = (fetchImpl: Fetch = (...args) => fetch(...args), b
 
 export type BillsApi = ReturnType<typeof createBillsApi>
 
-export const billsApi: BillsApi = createBillsApi()
+export const billsApi: BillsApi = createBillsApi(undefined, undefined, apiGate)

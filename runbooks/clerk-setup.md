@@ -70,7 +70,10 @@ CLERK_ALLOWED_USER_IDS=<your user_2… ID>
 
 - `CLERK_AUTHORIZED_PARTIES` is the token's `azp` claim: the origin the
   browser app is served from. `http://localhost:5173` is already the value in
-  `api/.env.example`; add the production origin later, comma-separated.
+  `api/.env.example`. Add the Netlify site's exact origin when the site
+  exists: comma-separated, no slash at the end, keeping localhost so
+  `make web-prod` still works. The step is in the
+  [Netlify guide](netlify-production.md), first deploy.
 - `CLERK_ALLOWED_USER_IDS`: comma-separated; today only your own ID.
 
 ## 6. Validate

@@ -258,8 +258,8 @@ Two halves of one loop:
 
 - [BE-099](../tickets/archived/backend/BE-099-snooze-inbox-item.md): Snooze an inbox item. Depends on: BE-093, BE-098
 - [BE-100](../tickets/archived/backend/BE-100-accept-all.md): POST /inbox/accept-all. Depends on: BE-098
-- [FE-042](../tickets/frontend/FE-042-edit-before-accept.md): Edit an item before accepting. Depends on: FE-034
-- [FE-043](../tickets/frontend/FE-043-snooze-popover.md): Snooze an inbox item. Depends on: FE-034, BE-099
+- [FE-042](../tickets/archived/frontend/FE-042-edit-before-accept.md): Edit an item before accepting. Depends on: FE-034
+- [FE-043](../tickets/archived/frontend/FE-043-snooze-popover.md): Snooze an inbox item. Depends on: FE-034, BE-099
 - [FE-044](../tickets/archived/frontend/FE-044-accept-all.md): Accept all. Depends on: FE-034, BE-100 (BE-113 for the hand check)
 
 ### M8 Real AI splitting (done 2026-12-26)
@@ -293,8 +293,8 @@ Two halves of one loop:
 
 - [BE-107](../tickets/archived/backend/BE-107-focus-sessions-schema-table.md): Focus session schemas and table. Depends on: BE-082
 - [BE-108](../tickets/archived/backend/BE-108-focus-sessions-routes.md): POST /focus-sessions and PATCH /focus-sessions/{id}. Depends on: BE-088, BE-107
-- [FE-049](../tickets/frontend/FE-049-focus-timer.md): Focus timer (presentational). Depends on: FE-040, FE-031
-- [FE-050](../tickets/frontend/FE-050-wire-focus-timer.md): Wire the focus timer to focus sessions. Depends on: BE-108, FE-048, FE-049
+- [FE-049](../tickets/archived/frontend/FE-049-focus-timer.md): Focus timer (presentational). Depends on: FE-040, FE-031
+- [FE-050](../tickets/archived/frontend/FE-050-wire-focus-timer.md): Wire the focus timer to focus sessions. Depends on: BE-108, FE-048, FE-049
 
 ### Remaining (later phases, not yet ticketed)
 

@@ -5,6 +5,7 @@ import { AuthGate } from '@/features/auth/AuthGate'
 import { isAdmin } from '@/features/auth/session'
 import { useSessionStore } from '@/features/auth/useSessionStore'
 import { QuickAddContainer } from '@/features/inbox/QuickAddContainer'
+import { WakingNoticeContainer } from '@/features/wake/WakingNoticeContainer'
 import { RailStatus } from '@/features/bills/components/RailStatus'
 import { useHashScreen, visibleNav } from '@/lib/screen'
 import { useShortcut } from '@/lib/shortcut'
@@ -30,6 +31,7 @@ const App = () => (
     <AuthGate>
       <SignedInApp />
     </AuthGate>
+    <WakingNoticeContainer />
     <Toaster position="bottom-center" />
   </>
 )

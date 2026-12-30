@@ -6,7 +6,7 @@
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** [BUG-004-release-script-gaps](../bugs/BUG-004-release-script-gaps.md) (for `make infra-test`)
-- **Can run in parallel with:** [BE-128-add-ready-database-check](../../backend/BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](../../backend/BE-129-hide-api-docs-in-production.md)
+- **Can run in parallel with:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-129-hide-api-docs-in-production](BE-129-hide-api-docs-in-production.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~80 lines, 1 script plus a test, ~10 min
 
@@ -16,7 +16,7 @@ One shell function answers "is this push allowed, and if not, why?" for every co
 
 ## Why this ticket exists
 
-The rules are the part of the gate worth reading slowly. Keeping them apart from git and files means each rule is one line and one test. [BE-127-block-untested-pushes](../../backend/BE-127-block-untested-pushes.md) connects them to git.
+The rules are the part of the gate worth reading slowly. Keeping them apart from git and files means each rule is one line and one test. [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md) connects them to git.
 
 ## Read first
 
@@ -93,7 +93,7 @@ Should *not* be in the diff: Python, git commands, reading `.deployreqs`, a hook
 
 ## Out of scope
 
-- Running git and installing the hook → [BE-127-block-untested-pushes](../../backend/BE-127-block-untested-pushes.md).
+- Running git and installing the hook → [BE-127-block-untested-pushes](BE-127-block-untested-pushes.md).
 
 ## Notes / log
 - 2026-12-27: Reviewed in the sweep up to 3c810e7 (PRs #104, #105, #108, #109).

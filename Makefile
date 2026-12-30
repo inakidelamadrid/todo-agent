@@ -8,7 +8,7 @@ TEST_DB_NAME = $(if $(filter test,$(db)),$(or $(POSTGRES_DB),$(shell awk -F= '$$
 POSTGRES_DB_ENV = $(if $(filter test,$(db)),POSTGRES_DB="$(TEST_DB_NAME)")
 DUMP_PARSER_ENV = $(if $(filter test,$(db)),DUMP_PARSER="$(or $(DUMP_PARSER),off)")
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-test web-build
+.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check health-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-prod web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
@@ -142,15 +142,19 @@ api-test: ## Run the API test suite in parallel
 deployreqs-list: ## List the last passing test runs stored in .deployreqs
 	@scripts/release-records.sh list
 
-deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit=<40hex> seconds=21.4 api=628 web=248
-	@tree="$(tree)"; commit="$(commit)"; \
+deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit=<40hex> seconds=21.4 api=628 web=248 budget=60
+	@tree="$(tree)"; commit="$(commit)"; budget="$(budget)"; \
 	scripts/release-records.sh add "$${tree:?tree required}" "$${commit:?commit required}" \
-		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0)
+		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0) \
+		"$${budget:?budget required}"
 
 infra-test: ## Run the shell tests for the infra scripts
 	@status=0; for test in scripts/tests/*.test.sh; do \
 		"$$test" || status=1; \
 	done; exit $$status
+
+health-check: ## Check production once by hand (needs PRODUCTION_API_URL)
+	@scripts/check-health.sh
 
 release-check: ## Run every test in 60 s and record the pass for a release
 	@scripts/release-check.sh
@@ -200,6 +204,9 @@ web-dev: ## Start the web app on 127.0.0.1:5173 (needs web/.env.local)
 		echo "  Run: cp web/.env.example web/.env.local  — then set VITE_CLERK_PUBLISHABLE_KEY (Clerk dashboard → API keys)."; \
 		exit 1; }
 	@cd web && npm run dev -- --host 127.0.0.1 --port 5173 --strictPort
+
+web-prod: ## Start the web app against the production API (needs PROD_API_URL in web/.env.local)
+	@scripts/web-prod.sh
 
 web-test: ## Run the frontend tests (Vitest)
 	@cd web && npm test

@@ -133,6 +133,14 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 - `POST /focus-sessions` returns `409` for a task that isn't awake; `PATCH` ends a session once (`409` after that), and `done` completes the task in the same transaction (BE-108).
 - Web: `web/src/features/focus/` holds the timer; the steps after Start live in `features/now/model/flow.ts` and `NowFocus.tsx` (FE-049, FE-050).
 
+## Production (EPIC-014)
+
+- `render.yaml` describes the API on Render, which deploys the `production` branch, never `main`. Secrets are listed there by name only (`sync: false`); a person types the values into Render. Steps: `runbooks/render-production.md` (PRs #117, #118).
+- **A new field in `Settings`** must be listed in `render.yaml`, or in the omitted list of `scripts/tests/render-blueprint.test.sh`. Otherwise `make infra-test` fails. That check needs `yq` (PR #117).
+- The old version keeps running while migrations apply, so every migration must work with the code already deployed.
+- With `APP_ENV=production`, `/docs`, `/redoc` and `/openapi.json` answer `404` (BE-129).
+- `make web-prod` runs the local web app against the production API, using `PROD_API_URL` from `web/.env.local` or `web/.env`. Everything changed there is real data (PR #119).
+
 ## Naming: `make` and make.com
 
 - **`make`** is the command-line tool that runs the `Makefile` targets (`make api-test`).
@@ -149,7 +157,7 @@ Nacho completed the [Make run book](https://docs.google.com/document/d/1Cz1HYFp9
 
 ## Agents
 
-Work flows through epics, tickets, two builder workspaces and a reviewer: see `AGENT-DEV-PIPELINE.md`. In `todo-agent-reviewer` you are **Signal**: review what merged since `reviews/CURSOR`, write a report under `reviews/`, update this file to match the code, never edit `api/` or `web/`, and ask before committing or pushing.
+Work flows through epics, tickets, two builder workspaces and a reviewer: see `AGENT-DEV-PIPELINE.md`. In `todo-agent-reviewer` you are **Signal**: review what merged since `reviews/CURSOR` (committed code and its automated tests only, never live demos or servers), write a report under `reviews/`, update this file to match the code, never edit `api/` or `web/`, and ask before committing or pushing.
 
 ## Design: premium everywhere
 
@@ -181,4 +189,5 @@ When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 - This includes git pushes, PRs, artifacts, messages, and any upload to an external service.
 - Approval covers only that one action; ask again for the next.
 - **"Publish" means commit, push, and open a PR.** Saying it once is explicit approval for all three steps, in that order.
-- **Never use `git push --no-verify`.** If the pre-push hook refuses, report why. It runs in clones where `make hooks-install` was run: only `todo-agent` may push `main` or `production`, and `main` also needs a passing `make release-check` record. It has no test check for `production`, and it doesn't see merges made on GitHub (BE-127).
+- **Never use `git push --no-verify`.** If the pre-push hook refuses, report why. It runs in clones where `make hooks-install` was run: only `todo-agent` may push `main`, and only with a passing `make release-check` record. It doesn't see merges made on GitHub (BE-127).
+- **`production` changes only through a pull request from `main`** (BUG-006). A GitHub ruleset and the hook both refuse a direct push. Nothing on GitHub checks that `make release-check` passed, so run it on the exact commit first. Steps: `runbooks/render-production.md`.

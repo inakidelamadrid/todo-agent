@@ -55,7 +55,7 @@ release_on() { git -C "$1" config --local todo-agent.release true; }
 
 tree_of() { git -C "$1" rev-parse HEAD^{tree}; }
 
-add_record() { "$SCRIPTS/release-records.sh" add "$2" "$3" "$STAMP" 1 1 1 "$1/.deployreqs"; }
+add_record() { "$SCRIPTS/release-records.sh" add "$2" "$3" "$STAMP" 1 1 1 60 "$1/.deployreqs"; }
 
 ORIGIN="$WORK/origin.git"
 git init --bare -q "$ORIGIN"
@@ -92,7 +92,7 @@ rc=${out##*$'\n'}
 check "release clone without record refused" "1" "$rc"
 case "$out" in *"make release-check"*) echo "ok   refusal names make release-check";; *) echo "FAIL refusal names make release-check: [$out]"; FAILURES=$((FAILURES + 1));; esac
 
-# ── Case: a release clone pushes production with a record ──────────────
+# ── Case: a release clone pushes main with a record ────────────────────
 sha=$(commit "$rel" with-record)
 add_record "$rel" "$(tree_of "$rel")" "$sha"
 out=$(run_push "$rel" HEAD:main)
@@ -109,13 +109,12 @@ out=$(run_push "$rel" HEAD:main)
 rc=${out##*$'\n'}
 check "same commit allowed after adding its record" "0" "$rc"
 
-# Production needs no record: the same unrecorded commit that was just
-# refused for main pushes to production without question, because
-# production only receives PRs from main on GitHub. Its real refusals
-# are the workspace rule, tested in push-gate.
+# ── Case: production is refused, even with that record ─────────────────
 out=$(run_push "$rel" HEAD:production)
 rc=${out##*$'\n'}
-check "production push without record allowed" "0" "$rc"
+check "production push refused even with record" "1" "$rc"
+case "$out" in *"open a pull request"*) echo "ok   production refusal says what to do";; *) echo "FAIL production refusal says what to do: [$out]"; FAILURES=$((FAILURES + 1));; esac
+check "origin still has no production" "" "$(git -C "$ORIGIN" for-each-ref refs/heads/production --format='%(refname)')"
 
 # ── Case: a force-push is refused even with proof ──────────────────────
 force=$(new_clone rel-force)

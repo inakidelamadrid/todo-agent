@@ -1,6 +1,8 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { createRequest, type Fetch, type GetToken } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
+import type { WakeGate } from '@/lib/wakeGate'
 import type { DateKey, Task, TaskStatus } from '../model/types'
 
 export { ApiError, isApiError } from '@/lib/api'
@@ -42,8 +44,9 @@ export const createTasksApi = (
   fetchImpl: Fetch = (...args) => fetch(...args),
   base = '/api',
   getToken: GetToken = getSessionToken,
+  gate?: WakeGate,
 ) => {
-  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure)
+  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure, gate)
   const one = async (method: string, path: string, body?: unknown): Promise<Task> => toTask(await request<TaskDto>(method, path, body))
   const action = (verb: 'complete' | 'drop' | 'reopen') => (id: string) => one('POST', `/tasks/${id}/${verb}`)
 
@@ -63,4 +66,4 @@ export const createTasksApi = (
 
 export type TasksApi = ReturnType<typeof createTasksApi>
 
-export const tasksApi: TasksApi = createTasksApi()
+export const tasksApi: TasksApi = createTasksApi(undefined, undefined, undefined, apiGate)
