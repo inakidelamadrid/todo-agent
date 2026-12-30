@@ -1,6 +1,6 @@
 # FE-077: Say when an entry may already be saved
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
@@ -52,13 +52,13 @@ None new.
 
 ## Acceptance criteria
 
-- [ ] The cases above are tested
-- [ ] After a timeout, the text I typed is still in Quick add
-- [ ] A dump that was never sent doesn't show the warning
-- [ ] A refused bill still says it wasn't added
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
-- [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] The cases above are tested
+- [x] After a timeout, the text I typed is still in Quick add
+- [x] A dump that was never sent doesn't show the warning
+- [x] A refused bill still says it wasn't added
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] The pull request says that the change was not checked in a browser, unless Nacho asked for it
+- [x] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
 
@@ -77,3 +77,7 @@ Should *not* be in the diff: automatic retries, or a check for duplicates.
 - Tasks, focus sessions and What now?: their failures keep today's messages.
 
 ## Notes / log
+
+- 2026-12-30: `maybeSaved` is set only for non-GET requests after `fetch` rejects, the server answers 5xx, or an OK answer isn't JSON. Gate errors happen before `fetch` and keep the default `false`.
+- 2026-12-30: Only Quick add and new-bill toasts use the warning. Editing, payments and other task flows keep their existing messages.
+- 2026-12-30: Not checked in a browser; the request and copy branches are covered by automated tests.

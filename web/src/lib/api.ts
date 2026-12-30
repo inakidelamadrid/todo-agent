@@ -6,12 +6,14 @@ export type FieldErrors = Readonly<Record<string, string>>
 export class ApiError extends Error {
   readonly status: number
   readonly fieldErrors: FieldErrors
+  readonly maybeSaved: boolean
 
-  constructor(status: number, message: string, fieldErrors: FieldErrors = {}) {
+  constructor(status: number, message: string, fieldErrors: FieldErrors = {}, maybeSaved = false) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.fieldErrors = fieldErrors
+    this.maybeSaved = maybeSaved
   }
 }
 
@@ -71,7 +73,7 @@ export const createRequest = (
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     }).catch(() => {
-      throw new ApiError(0, 'Can’t reach the bills API')
+      throw new ApiError(0, 'Can’t reach the bills API', {}, method !== 'GET')
     })
     if (response.status === 204) {
       gate?.noteAnswer()
@@ -86,9 +88,14 @@ export const createRequest = (
     if (!response.ok) {
       if (response.status === 401 || response.status === 403) onAuthFailure?.(response.status)
       const detail = (parsed?.value as { detail?: unknown } | null | undefined)?.detail
-      throw new ApiError(response.status, messageFor(response.status, detail), response.status === 422 ? toFieldErrors(detail) : {})
+      throw new ApiError(
+        response.status,
+        messageFor(response.status, detail),
+        response.status === 422 ? toFieldErrors(detail) : {},
+        method !== 'GET' && response.status >= 500,
+      )
     }
-    if (!parsed) throw new ApiError(0, 'The server isn’t ready yet. Try again in a minute.')
+    if (!parsed) throw new ApiError(0, 'The server isn’t ready yet. Try again in a minute.', {}, method !== 'GET')
     return parsed.value as T
   }
 

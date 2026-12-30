@@ -48,8 +48,16 @@ describe('toastFor', () => {
 })
 
 describe('quickAddError', () => {
-  it('an unreachable or failing API keeps the text', () => {
-    expect(quickAddError(new ApiError(0, 'Can’t reach the bills API'))).toMatch(/still here/)
+  it('warns that an ambiguous entry may have been saved', () => {
+    expect(quickAddError(new ApiError(0, 'Can’t reach the bills API', {}, true))).toBe(
+      'This may have been saved. Check your inbox before sending it again.',
+    )
+  })
+
+  it('keeps the old message when nothing was sent', () => {
+    expect(quickAddError(new ApiError(0, 'The server didn’t wake up. Nothing was sent.'))).toBe(
+      'Couldn’t reach your inbox. Your text is still here; try again.',
+    )
     expect(quickAddError(new ApiError(500, 'Request failed (500)'))).toMatch(/still here/)
   })
 

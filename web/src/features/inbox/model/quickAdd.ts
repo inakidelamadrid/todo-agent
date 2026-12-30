@@ -31,6 +31,7 @@ export const toastFor = (items: readonly InboxItem[]): string =>
 
 /** Pure: what to show under the field when saving fails; the text is always kept. */
 export const quickAddError = (e: unknown): string => {
+  if (isApiError(e) && e.maybeSaved) return 'This may have been saved. Check your inbox before sending it again.'
   const status = isApiError(e) ? e.status : 0
   if (status === 0 || status >= 500) return 'Couldn’t reach your inbox. Your text is still here; try again.'
   if (isApiError(e) && e.fieldErrors.rawText) return e.fieldErrors.rawText
