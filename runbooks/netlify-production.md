@@ -5,10 +5,11 @@ handled (EPIC-016).
 
 The everyday steps live in a private Google Doc that only Nacho can open:
 
-**[How to deploy the web app to Netlify](https://docs.google.com/document/d/REPLACE-BEFORE-LAUNCH/edit)** —
-creating it is part of [BE-168](../tickets/backend/BE-168-launch-web-app-on-netlify.md);
-ask Nacho before creating the Doc, and before adding the Netlify half to
-"How to release".
+**[How to deploy the web app to Netlify](https://docs.google.com/document/d/1SFEemskYGJqdxtDhVgSeC_UA7_4hSJskFkSaIkA4C-M/edit)**
+
+Every release, API and web app together, follows "How to release", linked from
+the [Render run book](render-production.md). Change the steps in the guides,
+not here, and ask Nacho first.
 
 The guide covers, in order:
 
