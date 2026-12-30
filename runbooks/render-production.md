@@ -14,6 +14,11 @@ The everyday steps live in private Google Docs that only Nacho can open:
 | **[How to deploy the API to Render](https://docs.google.com/document/d/1rYr531_D3YxnKx1IC0KH9qG0zqrHX3jmIbO4hmyJwgg/edit)**, Part A: First deploy | create the make.com scenario, the `production` branch and the Render services, check them (BE-132), and use production from the local web app with `make web-prod` |
 | The same guide, Part B: Secrets and problems | add or replace a key, act on a leak, and fix common errors |
 | **[How to practise a rollback and a restore](https://docs.google.com/document/d/1zY4i_KrVmjuJCemvq6kdkQmS1EEDubUyPGS9cLt-bkI/edit)** | rehearse sections 2 and 3 below, with no real data at risk |
+| **[Netlify production](netlify-production.md)** | the web app's half of a release, its settings, and undoing a deploy |
+
+The web app talks to this API through Netlify: the site's exact origin belongs
+in `CLERK_AUTHORIZED_PARTIES` (comma-separated, no trailing slash, keep
+`http://localhost:5173`). That step is in the Netlify guide's first deploy.
 
 Change those steps there, not here. The recovery steps are the opposite: this
 file is the original, so fix them here first. When `render.yaml` gains or loses a setting,
