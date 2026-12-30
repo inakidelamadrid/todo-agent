@@ -1,6 +1,6 @@
 # FE-076: Show the waking notice in the app
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
@@ -59,10 +59,10 @@ What now?, Focus and the playground keep their own retry buttons. They act on a 
 - [ ] With the API stopped, it appears after about 1.5 seconds and disappears when the API starts
 - [ ] After giving up, **Try again** with the API running loads the failed screen
 - [ ] Text in Quick add survives all of it
-- [ ] The development screen is gone
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
-- [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] The development screen is gone
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] The pull request says that the change was not checked in a browser, unless Nacho asked for it
+- [x] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
 
@@ -82,3 +82,7 @@ Should *not* be in the diff: changes to the gate, or `window.location.reload()`.
 - Messages about entries that may be saved → [FE-077-warn-entry-may-be-saved](FE-077-warn-entry-may-be-saved.md).
 
 ## Notes / log
+
+- 2026-12-30: `noticeFor` owns the delay rule; phase-keyed hook state prevents one attempt's timer from showing a later attempt immediately.
+- 2026-12-30: `reloadFailed` reloads only error snapshots and uses `Promise.allSettled`, so failures stay isolated and open form state is untouched.
+- 2026-12-30: The four live API/browser acceptance checks above remain unchecked; automated tests, build and lint pass.
