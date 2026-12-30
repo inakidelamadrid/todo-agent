@@ -26,6 +26,7 @@ Epics are feature-level requirements, polished by the human before they become w
 | [EPIC-013: App Extensions](EPIC-013-app-extensions.md) | on hold (question 3) | Optional abilities behind ports, starting with media to text: transcribing voice notes and reading photos through make.com. Split from EPIC-008 §5.4 |
 | [EPIC-014: Deploy the backend to Render](EPIC-014-deploy-backend-render.md) | in-tickets | Production for the API: a Render Blueprint with a free web service and paid Postgres, secrets entered in the dashboard, a local test gate before each release, and an hourly ping and health check |
 | [EPIC-015: Telegram capture through make.com, and access tokens](EPIC-015-telegram-capture-make-com.md) | in-tickets | Telegram messages go through make.com and `parse_dump` into the inbox, authenticated with Personal Access Tokens (max 3) from a new Profile section. Replaces the API's Telegram webhook |
+| [EPIC-016: Deploy the frontend to Netlify](EPIC-016-deploy-frontend-netlify.md) | in-tickets | Production for the web app: a static Netlify site built from `production`, forwarding `/api/*` to Render, waking the sleeping API, security headers, and no preview sites |
 
 ## Lifecycle
 
