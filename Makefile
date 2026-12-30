@@ -142,10 +142,11 @@ api-test: ## Run the API test suite in parallel
 deployreqs-list: ## List the last passing test runs stored in .deployreqs
 	@scripts/release-records.sh list
 
-deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit=<40hex> seconds=21.4 api=628 web=248
-	@tree="$(tree)"; commit="$(commit)"; \
+deployreqs-add: ## Record a passing run: make deployreqs-add tree=<40hex> commit=<40hex> seconds=21.4 api=628 web=248 budget=60
+	@tree="$(tree)"; commit="$(commit)"; budget="$(budget)"; \
 	scripts/release-records.sh add "$${tree:?tree required}" "$${commit:?commit required}" \
-		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0)
+		$$(date -u +%Y-%m-%dT%H:%M:%SZ) $(or $(seconds),0) $(or $(api),0) $(or $(web),0) \
+		"$${budget:?budget required}"
 
 infra-test: ## Run the shell tests for the infra scripts
 	@status=0; for test in scripts/tests/*.test.sh; do \

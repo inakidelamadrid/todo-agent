@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Release check (BE-125): every suite in 60 seconds, then a proof record.
+# Release check (BE-125): every suite within one configurable budget,
+# then a proof record. RELEASE_BUDGET_SECONDS defaults to 60; an unset
+# variable may be supplied by the gitignored repo-root .env.
 #
 # Infra, not app: lives beside release-records.sh and needs only bash,
 # coreutils, perl (monotonic clock) and jq — no virtualenv, no GNU timeout
@@ -19,15 +21,27 @@ set -uo pipefail
 # so kill -KILL -$pid reaches the step and all of its children.
 set -m
 
-LIMIT_SECONDS=60
 RELEASE_DB=todo_agent_release
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+die() { echo "✗ $*" >&2; exit 1; }
+
+# An explicit environment value wins by not sourcing the file at all.
+# An explicitly empty value is invalid, not a request for the default.
+if [ "${RELEASE_BUDGET_SECONDS+x}" != x ] && [ -f "$ROOT/.env" ]; then
+  # shellcheck source=/dev/null
+  . "$ROOT/.env" || die "Cannot read $ROOT/.env."
+fi
+LIMIT_SECONDS="${RELEASE_BUDGET_SECONDS-60}"
+if ! [[ "$LIMIT_SECONDS" =~ ^[1-9][0-9]{0,2}$ ]] ||
+  [ "$LIMIT_SECONDS" -gt 600 ]; then
+  die "RELEASE_BUDGET_SECONDS must be an integer from 1 to 600 seconds; got '$LIMIT_SECONDS'."
+fi
+
 command -v jq >/dev/null || { echo "jq is required (brew install jq)" >&2; exit 1; }
 
 now() { perl -MTime::HiRes=time -e 'printf "%.3f\n", time'; }
-die() { echo "✗ $*" >&2; exit 1; }
 
 START=$(now)
 HEAD=$(git rev-parse HEAD)
@@ -157,7 +171,7 @@ TOTAL=$(echo "$(now) - $START" | bc)
 
 TREE=$(git rev-parse 'HEAD^{tree}')
 scripts/release-records.sh add "$TREE" "$HEAD" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  "$(printf '%.1f' "$TOTAL")" "$API_COUNT" "$WEB_COUNT"
+  "$(printf '%.1f' "$TOTAL")" "$API_COUNT" "$WEB_COUNT" "$LIMIT_SECONDS"
 
-printf '✓ Recorded %.7s: %s API tests, %s web tests, %.1f s\n' \
-  "$HEAD" "$API_COUNT" "$WEB_COUNT" "$TOTAL"
+printf '✓ Recorded %.7s: %s API tests, %s web tests, %.1f s (budget %s s)\n' \
+  "$HEAD" "$API_COUNT" "$WEB_COUNT" "$TOTAL" "$LIMIT_SECONDS"

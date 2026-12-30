@@ -41,6 +41,7 @@ JSON
 }}
 JSON
   git -C "$repo" init -q
+  printf '/.env\n' >> "$repo/.git/info/exclude"
   git -C "$repo" config user.email t@t
   git -C "$repo" config user.name t
   git -C "$repo" add -A
@@ -104,6 +105,64 @@ start=$(perl -MTime::HiRes=time -e 'print time')
 (cd "$repo" && PATH="$PWD/fakebin:$PATH" scripts/release-check.sh | cat >/dev/null)
 elapsed=$(perl -MTime::HiRes=time -e "printf '%.0f', time - $start")
 check "piped fast run finishes well under the limit" "yes" "$([ "$elapsed" -lt 10 ] && echo yes || echo no)"
+
+# BUG-005: the default is 60, and one-off and standing overrides are
+# recorded. Explicit environment values take precedence over .env.
+repo=$(repo_with_make "budget-default" "$WORK/make-fast")
+(cd "$repo" && env -u RELEASE_BUDGET_SECONDS PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "default budget is 60 without .env" "60" "$(jq -r '.budgetSeconds' "$repo/.deployreqs")"
+
+repo=$(repo_with_make "budget-environment" "$WORK/make-fast")
+(cd "$repo" && RELEASE_BUDGET_SECONDS=45 PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "one-off budget override is recorded" "45" "$(jq -r '.budgetSeconds' "$repo/.deployreqs")"
+
+repo=$(repo_with_make "budget-dotenv" "$WORK/make-fast")
+printf 'RELEASE_BUDGET_SECONDS=50\n' > "$repo/.env"
+(cd "$repo" && env -u RELEASE_BUDGET_SECONDS PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check ".env supplies an unset budget" "50" "$(jq -r '.budgetSeconds' "$repo/.deployreqs")"
+
+repo=$(repo_with_make "budget-precedence" "$WORK/make-fast")
+printf 'RELEASE_BUDGET_SECONDS=50\n' > "$repo/.env"
+(cd "$repo" && RELEASE_BUDGET_SECONDS=55 PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "explicit budget wins over .env" "55" "$(jq -r '.budgetSeconds' "$repo/.deployreqs")"
+
+for value in 0 abc 601 060 ''; do
+  label=${value:-empty}
+  repo=$(repo_with_make "budget-invalid-$label" "$WORK/make-fast")
+  output="$WORK/budget-invalid-$label.out"
+  (cd "$repo" && RELEASE_BUDGET_SECONDS="$value" PATH="$PWD/fakebin:$PATH" scripts/release-check.sh) >"$output" 2>&1
+  check "invalid budget $label refuses to start" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+  check "invalid budget $label names the range" "yes" "$(grep -q '1 to 600' "$output" && echo yes || echo no)"
+  check "invalid budget $label writes no record" "absent" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
+done
+
+repo=$(repo_with_make "budget-dotenv-invalid" "$WORK/make-fast")
+printf 'RELEASE_BUDGET_SECONDS=potato\n' > "$repo/.env"
+output="$WORK/budget-dotenv-invalid.out"
+(cd "$repo" && env -u RELEASE_BUDGET_SECONDS PATH="$PWD/fakebin:$PATH" scripts/release-check.sh) >"$output" 2>&1
+check "invalid .env budget refuses to start" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+check "invalid .env budget names the range" "yes" "$(grep -q '1 to 600' "$output" && echo yes || echo no)"
+
+repo=$(repo_with_make "budget-dotenv-unreadable" "$WORK/make-fast")
+printf 'RELEASE_BUDGET_SECONDS=50\n' > "$repo/.env"
+chmod 000 "$repo/.env"
+(cd "$repo" && env -u RELEASE_BUDGET_SECONDS PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "unreadable .env refuses to start" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+chmod 644 "$repo/.env"
+check "unreadable .env writes no record" "absent" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
+
+cat > "$WORK/make-slow" <<'SH'
+#!/bin/bash
+case "$1" in
+  api-test) sleep 2; echo "============================== 628 passed in 1.00s ============================="; exit 0;;
+  web-test) echo "Tests  248 passed (248)"; exit 0;;
+  web-build|infra-test) exit 0;;
+esac
+SH
+repo=$(repo_with_make "budget-deadline" "$WORK/make-slow")
+(cd "$repo" && RELEASE_BUDGET_SECONDS=1 PATH="$PWD/fakebin:$PATH" scripts/release-check.sh >/dev/null 2>&1)
+check "override changes the actual deadline" "non-zero" "$([ $? -ne 0 ] && echo non-zero || echo zero)"
+check "timed-out run writes no record" "absent" "$([ -f "$repo/.deployreqs" ] && echo present || echo absent)"
 
 # BUG-004 row 5: branch switches must not trip the package check when the
 # lockfile contents didn't change.

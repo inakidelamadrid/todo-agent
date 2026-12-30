@@ -55,7 +55,7 @@ release_on() { git -C "$1" config --local todo-agent.release true; }
 
 tree_of() { git -C "$1" rev-parse HEAD^{tree}; }
 
-add_record() { "$SCRIPTS/release-records.sh" add "$2" "$3" "$STAMP" 1 1 1 "$1/.deployreqs"; }
+add_record() { "$SCRIPTS/release-records.sh" add "$2" "$3" "$STAMP" 1 1 1 60 "$1/.deployreqs"; }
 
 ORIGIN="$WORK/origin.git"
 git init --bare -q "$ORIGIN"
