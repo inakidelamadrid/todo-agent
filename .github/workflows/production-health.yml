@@ -1,0 +1,38 @@
+# Production health (BE-133): every hour GitHub wakes the API, checks
+# /ping, /health and /ready, and emails only if they are still wrong after
+# 3 minutes. Render's own check sees the API from the inside; this one
+# runs somewhere else, so it still works when Render does not.
+#
+# The address is an Actions secret. It is not sensitive, but the repo and
+# its logs are public, and strangers' visits would use up the free hours.
+# All three routes are public: the check holds no API key.
+
+name: production health
+
+on:
+  schedule:
+    - cron: "23 * * * *" # an odd minute: not on the hour, when GitHub is busiest
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # An on/off switch that needs no commit; it also keeps the check quiet
+    # in a repository where the launch has not happened yet.
+    if: vars.PRODUCTION_HEALTH_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6 # the check itself gives up after 3 minutes
+    concurrency:
+      group: production-health
+      cancel-in-progress: false
+    steps:
+      - name: Check the production API
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run the health check
+        env:
+          PRODUCTION_API_URL: ${{ secrets.PRODUCTION_API_URL }}
+        run: scripts/check-health.sh
