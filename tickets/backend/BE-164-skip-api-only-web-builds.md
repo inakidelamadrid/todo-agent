@@ -1,6 +1,6 @@
 # BE-164: Skip web builds when only the API changed
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.3
@@ -55,11 +55,11 @@ None. `bash` and `git`.
 
 ## Acceptance criteria
 
-- [ ] Every case above is tested
-- [ ] The comment at the top explains the reversed exit codes
-- [ ] `make infra-test` passes, and `make release-check` still finishes within its limit
-- [ ] Nothing is added under `api/`
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] Every case above is tested
+- [x] The comment at the top explains the reversed exit codes
+- [x] `make infra-test` passes, and `make release-check` still finishes within its limit
+- [x] Nothing is added under `api/`
+- [x] The diff stays within the review size above
 
 ## How to verify by hand
 
@@ -76,3 +76,5 @@ Should *not* be in the diff: a list of paths kept in a second place.
 - **A known limit:** if a build *fails*, Netlify may still count that commit as built, and a later API-only release would skip. The run book says how to force a build → [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md).
 
 ## Notes / log
+
+- 2026-12-30: `scripts/netlify-ignore.sh` and `scripts/tests/netlify-ignore.test.sh` written, 11 test cases in a throwaway git repository, `make infra-test` passes. Hand check passes: equal commit hashes answer build (exit 1).
