@@ -23,7 +23,7 @@ Today the API runs only on my machine. This epic gives it a home on [Render](htt
 
 ## 3. Non-goals
 
-- Hosting the web app.
+- Hosting the web app. [EPIC-016](EPIC-016-deploy-frontend-netlify.md) does it.
 - The background worker, the scheduler and Redis (F-6). The API doesn't use Redis today.
 - A custom domain.
 - A staging environment.
