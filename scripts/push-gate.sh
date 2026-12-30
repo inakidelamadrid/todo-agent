@@ -10,18 +10,20 @@
 # The rules, in the order push_refusal checks them:
 #
 #   1. The remote ref isn't protected          allowed
-#   2. Deletes a protected branch              refused, everywhere
-#   3. Not the main workspace                  refused
-#   4. Not a fast-forward, not a new branch    refused: force-push
-#   5. Not tested — main only                  refused: run make release-check
-#   6. Otherwise                               allowed
+#   2. Any push to production                  refused: open a pull request
+#   3. Deletes main                            refused, everywhere
+#   4. Not the main workspace                  refused
+#   5. Not a fast-forward, not a new branch    refused: force-push
+#   6. Not tested                              refused: run make release-check
+#   7. Otherwise                               allowed
 #
 # Facts <can_release> <is_fast_forward> <is_tested> are the words "yes"
 # or "no". Anything other than "yes" counts as "no", so an empty or
 # missing fact refuses: fail closed, like every check in scripts/.
 #
-# The test record gate covers pushes to main only: production receives
-# PRs from main on GitHub, never a local push to gate.
+# production changes only through a pull request from main (BUG-006). A
+# ruleset on GitHub enforces it; rule 2 says so before the push leaves
+# this machine. No fact changes that answer, not even a test record.
 #
 # The remote ref decides, not the local one, so `my-branch:main` is a
 # push to main. The only protected refs are refs/heads/main and
@@ -63,13 +65,18 @@ push_refusal() {
 
   is_protected_ref "$remote_ref" || return 0
 
+  if [ "$remote_ref" = refs/heads/production ]; then
+    echo "push-gate: pushing to production is refused, everywhere. Run \`make release-check\` on main, then open a pull request from main to production." >&2
+    return 1
+  fi
+
   if is_zero_hash "$local_hash"; then
     echo "push-gate: deleting '$branch' is refused, everywhere. To restore it: git push origin <commit>:$branch" >&2
     return 1
   fi
 
   if [ "$can_release" != yes ]; then
-    echo "push-gate: only the main workspace may push to main or production (this clone has no todo-agent.release=true). Push to another branch instead." >&2
+    echo "push-gate: only the main workspace may push to main (this clone has no todo-agent.release=true). Push to another branch instead." >&2
     return 1
   fi
 
@@ -78,7 +85,7 @@ push_refusal() {
     return 1
   fi
 
-  if [ "$remote_ref" = refs/heads/main ] && [ "$is_tested" != yes ]; then
+  if [ "$is_tested" != yes ]; then
     echo "push-gate: '$branch' has no passing test record. Run \`make release-check\`, then push again." >&2
     return 1
   fi

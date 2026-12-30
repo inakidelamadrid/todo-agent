@@ -16,8 +16,7 @@
 # This hook is a thin shell over the pure rules in push-gate.sh: it only
 # gathers facts from git — the workspace setting (todo-agent.release),
 # the pushed commit's tree hash, whether the push is a fast-forward, and
-# the proof record in .deployreqs (via release-records.sh, needed for
-# pushes to main only) — and lets push_refusal decide. It never runs the
+# the proof record in .deployreqs (via release-records.sh) — and lets push_refusal decide. It never runs the
 # test suites.
 #
 # Fails closed: every fact starts as "no" and becomes yes only after its
@@ -82,8 +81,7 @@ while IFS= read -r line; do
 
   # Fact 4 — the tree has a proof record. get exits 0 even when it finds
   # nothing, so require output too. A missing store, a missing jq or any
-  # read failure leaves it no. push_refusal only weighs this fact for
-  # pushes to main.
+  # read failure leaves it no.
   tested=no
   if [ -n "$tree" ]; then
     toplevel="$(git rev-parse --show-toplevel 2>/dev/null)" || toplevel=""

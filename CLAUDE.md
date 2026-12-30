@@ -189,4 +189,5 @@ When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 - This includes git pushes, PRs, artifacts, messages, and any upload to an external service.
 - Approval covers only that one action; ask again for the next.
 - **"Publish" means commit, push, and open a PR.** Saying it once is explicit approval for all three steps, in that order.
-- **Never use `git push --no-verify`.** If the pre-push hook refuses, report why. It runs in clones where `make hooks-install` was run: only `todo-agent` may push `main` or `production`, and `main` also needs a passing `make release-check` record. It has no test check for `production`, and it doesn't see merges made on GitHub (BE-127).
+- **Never use `git push --no-verify`.** If the pre-push hook refuses, report why. It runs in clones where `make hooks-install` was run: only `todo-agent` may push `main`, and only with a passing `make release-check` record. It doesn't see merges made on GitHub (BE-127).
+- **`production` changes only through a pull request from `main`** (BUG-006). A GitHub ruleset and the hook both refuse a direct push. Nothing on GitHub checks that `make release-check` passed, so run it on the exact commit first. Steps: `runbooks/render-production.md`.
