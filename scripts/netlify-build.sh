@@ -59,4 +59,12 @@ extra="$(env | grep '^VITE_' | cut -d= -f1 || true)"
 mkdir -p web/dist
 printf '/api/*  %s/:splat  200\n' "$url" > web/dist/_redirects
 
+# --- Security headers, also written at build time (BE-165). ------------------
+# The headers script reads the Clerk key straight from the settings and
+# refuses anything odd, so a broken build publishes nothing: the text is
+# staged outside web/dist and moved in only once complete.
+headers_part="web/.headers-partial"
+scripts/netlify-headers.sh > "$headers_part"
+mv "$headers_part" web/dist/_headers
+
 echo "✓ netlify-build: web/dist is ready"
