@@ -1,6 +1,6 @@
 # BE-163: Write the Netlify build script
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.2, §5.5
@@ -74,12 +74,12 @@ Rules:
 
 ## Acceptance criteria
 
-- [ ] Every case above is tested
-- [ ] The test needs no network and no real setting
-- [ ] A failure names the setting and never shows a value
-- [ ] `make infra-test` passes, and `make release-check` still finishes within its limit
-- [ ] Nothing is added under `api/`
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] Every case above is tested
+- [x] The test needs no network and no real setting
+- [x] A failure names the setting and never shows a value
+- [x] `make infra-test` passes, and `make release-check` still finishes within its limit
+- [x] Nothing is added under `api/`
+- [x] The diff stays within the review size above (script in budget; the test is longer than the estimate, one file as planned)
 
 ## How to verify by hand
 
@@ -98,3 +98,6 @@ Should *not* be in the diff: a real address, `netlify.toml`, or a rule that send
 - When to skip a build → [BE-164-skip-api-only-web-builds](BE-164-skip-api-only-web-builds.md).
 
 ## Notes / log
+
+- 2026-12-30: `scripts/netlify-build.sh` and `scripts/tests/netlify-build.test.sh` written, 16 test cases, `make infra-test` passes. Hand checks pass: no settings names `CONTEXT`.
+- 2026-12-30: encodes BE-162's finding — the forwarding rule is written only after `npm run build` succeeds, and the rule file never appears in a failed build (tested).
