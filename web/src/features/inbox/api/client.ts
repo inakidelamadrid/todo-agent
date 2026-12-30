@@ -1,6 +1,8 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { createRequest, type Fetch, type GetToken } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
+import type { WakeGate } from '@/lib/wakeGate'
 import { toTask } from '@/features/tasks/api/client'
 import type { Energy, Task, TaskContext, TaskSize } from '@/features/tasks/model/types'
 import type { Confidence, DateKey, InboxItem, ItemType } from '../model/types'
@@ -75,8 +77,9 @@ export const createInboxApi = (
   fetchImpl: Fetch = (...args) => fetch(...args),
   base = '/api',
   getToken: GetToken = getSessionToken,
+  gate?: WakeGate,
 ) => {
-  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure)
+  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure, gate)
 
   return {
     /** The items the dump became (one fallback item when the parser fails). */
@@ -99,4 +102,4 @@ export const createInboxApi = (
 
 export type InboxApi = ReturnType<typeof createInboxApi>
 
-export const inboxApi: InboxApi = createInboxApi()
+export const inboxApi: InboxApi = createInboxApi(undefined, undefined, undefined, apiGate)

@@ -1,4 +1,5 @@
 import { isApiError, type createRequest } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import type { ProbeResult } from './gate'
 import { createPlaygroundRequest } from './request'
 import type {
@@ -57,4 +58,4 @@ export const createPlaygroundApi = (request: Request) => ({
 
 export type PlaygroundApi = ReturnType<typeof createPlaygroundApi>
 
-export const playgroundApi: PlaygroundApi = createPlaygroundApi(createPlaygroundRequest())
+export const playgroundApi: PlaygroundApi = createPlaygroundApi(createPlaygroundRequest(undefined, undefined, apiGate))
