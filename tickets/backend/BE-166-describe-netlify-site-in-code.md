@@ -1,6 +1,6 @@
 # BE-166: Describe the Netlify site in code
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1
@@ -64,11 +64,11 @@ Try each rule on a broken copy, as the Render test allows with its path argument
 
 ## Acceptance criteria
 
-- [ ] Every rule above is checked, and each fails on a broken copy
-- [ ] `NODE_VERSION` isn't set anywhere: `.nvmrc` is the only source
-- [ ] `make infra-test` passes, and `make release-check` still finishes within its limit
-- [ ] Nothing is added under `api/`
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] Every rule above is checked, and each fails on a broken copy
+- [x] `NODE_VERSION` isn't set anywhere: `.nvmrc` is the only source
+- [x] `make infra-test` passes, and `make release-check` still finishes within its limit
+- [x] Nothing is added under `api/`
+- [x] The diff stays within the review size above
 
 ## How to verify by hand
 
@@ -86,3 +86,5 @@ Should *not* be in the diff: `[[redirects]]`, `[[headers]]` or `[context.…]`.
 - Creating the site → [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md).
 
 ## Notes / log
+
+- 2026-12-30: `netlify.toml` and `scripts/tests/netlify-site.test.sh` (10 rules), `make infra-test` passes. Each rule was run against a broken copy and failed: bad TOML, an extra section (`[build.environment]`), a missing key, a wrong `publish`, a renamed command, an address in a comment, a word about node versions in a comment, and a `[context.…]` section.

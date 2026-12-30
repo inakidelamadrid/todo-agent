@@ -1,0 +1,15 @@
+# Netlify's build description (BE-166). The repo is public: no address, key
+# or user ID goes in this file. Two values are typed into Netlify's dashboard
+# instead (EPIC-016 §5.5): API_URL and VITE_CLERK_PUBLISHABLE_KEY.
+#
+# There is no base: the base directory is the repo root by default, which is
+# where .nvmrc lies, so the Node version has exactly one source. Setting a
+# second one in the dashboard is refused (a broken build, so never shipped).
+# The redirects and the headers are written by the build script at build time.
+# The production branch, Deploy Previews and branch deploys live only in the
+# dashboard: production, off, off.
+
+[build]
+  command = "scripts/netlify-build.sh"
+  publish = "web/dist"
+  ignore = "scripts/netlify-ignore.sh"
