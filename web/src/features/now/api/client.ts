@@ -1,7 +1,9 @@
 import { handleAuthFailure } from '@/features/auth/authFailure'
 import { toTask } from '@/features/tasks/api/client'
 import { createRequest, type Fetch, type GetToken } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
+import type { WakeGate } from '@/lib/wakeGate'
 import type { NowPick, NowRequest, NowResult, SuggestionAction } from '../model/types'
 
 export { ApiError, isApiError } from '@/lib/api'
@@ -27,8 +29,9 @@ export const createNowApi = (
   fetchImpl: Fetch = (...args) => fetch(...args),
   base = '/api',
   getToken: GetToken = getSessionToken,
+  gate?: WakeGate,
 ) => {
-  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure)
+  const request = createRequest(fetchImpl, base, getToken, handleAuthFailure, gate)
 
   return {
     askNow: async (req: NowRequest): Promise<NowResult> => toResult(await request<NowResponseDto>('POST', '/now', req)),
@@ -40,4 +43,4 @@ export const createNowApi = (
 
 export type NowApi = ReturnType<typeof createNowApi>
 
-export const nowApi: NowApi = createNowApi()
+export const nowApi: NowApi = createNowApi(undefined, undefined, undefined, apiGate)

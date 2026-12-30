@@ -1,6 +1,6 @@
 # FE-072: Reject answers that aren't JSON
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
@@ -52,11 +52,11 @@ In `web/src/lib/api.test.ts`:
 
 ## Acceptance criteria
 
-- [ ] The five cases above are tested
-- [ ] No API client changed
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
-- [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] The five cases above are tested
+- [x] No API client changed
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] The pull request says that the change was not checked in a browser, unless Nacho asked for it
+- [x] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
 
@@ -73,3 +73,5 @@ Should *not* be in the diff: retries, or waiting for the API.
 - Waking the API → [FE-073-build-api-wake-gate](FE-073-build-api-wake-gate.md).
 
 ## Notes / log
+
+- 2026-12-30: done in `web/src/lib/api.ts`, on the FE-074 branch together with FE-073.

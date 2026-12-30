@@ -122,3 +122,106 @@ describe('request with a token getter', () => {
     expect(onAuthFailure).not.toHaveBeenCalled()
   })
 })
+
+const HTML = '<!doctype html><title>Starting…</title>'
+
+const html = (status: number, body: string = HTML) => new Response(body, { status, headers: { 'Content-Type': 'text/html' } })
+
+describe('answers that are not JSON', () => {
+  it.each([
+    ['an HTML page', html(200)],
+    ['an empty body', html(200, '')],
+  ])('turns a 200 with %s into ApiError 0, without the body', async (_name, response) => {
+    const { request } = setup(response)
+    const error = (await request('GET', '/bills').catch((e: unknown) => e)) as ApiError
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({ status: 0, message: 'The server isn’t ready yet. Try again in a minute.' })
+    expect(JSON.stringify({ ...error, stack: error.stack })).not.toContain(HTML)
+  })
+
+  it('keeps a JSON null as a success', async () => {
+    const { request } = setup(json(200, null))
+    await expect(request('GET', '/bills')).resolves.toBeNull()
+  })
+
+  it('resolves a 204 to undefined', async () => {
+    const { request } = setup(new Response(null, { status: 204 }))
+    await expect(request('DELETE', '/bills/1')).resolves.toBeUndefined()
+  })
+
+  it('keeps the status of a 502 with an HTML page', async () => {
+    const { request } = setup(html(502))
+    await expect(request('GET', '/bills')).rejects.toMatchObject({ name: 'ApiError', status: 502, message: 'Request failed (502)' })
+  })
+})
+
+describe('request with a gate', () => {
+  const setupGate = (respond: () => Promise<Response>, ensureAwake: () => Promise<void> = async () => undefined) => {
+    const calls: string[] = []
+    const gate = {
+      ensureAwake: vi.fn(async () => {
+        calls.push('gate')
+        await ensureAwake()
+      }),
+      noteAnswer: vi.fn(),
+    }
+    const getToken = vi.fn(async () => {
+      calls.push('token')
+      return 'tok'
+    })
+    const fetchMock = vi.fn(async () => {
+      calls.push('fetch')
+      return respond()
+    })
+    const request = createRequest(fetchMock as unknown as typeof fetch, '/api', getToken, undefined, gate)
+    return { request, calls, gate, getToken, fetchMock }
+  }
+
+  it('waits for the gate, then gets the token, then sends', async () => {
+    let wakeUp = () => {}
+    const { request, calls } = setupGate(
+      async () => json(200, []),
+      () => new Promise((resolve) => (wakeUp = resolve)),
+    )
+    const pending = request('GET', '/bills')
+    await new Promise((resolve) => setTimeout(resolve))
+    expect(calls).toEqual(['gate'])
+
+    wakeUp()
+    await pending
+    expect(calls).toEqual(['gate', 'token', 'fetch'])
+  })
+
+  it('passes on the gate’s error, asks for no token and sends nothing', async () => {
+    const error = new ApiError(0, 'The server didn’t wake up. Nothing was sent.')
+    const { request, getToken, fetchMock } = setupGate(
+      async () => json(200, []),
+      () => Promise.reject(error),
+    )
+    await expect(request('POST', '/bills', {})).rejects.toBe(error)
+    expect(getToken).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['a JSON 200', 1, () => json(200, [])],
+    ['a 204', 1, () => new Response(null, { status: 204 })],
+    ['a JSON 404', 1, () => json(404, { detail: 'Bill not found' })],
+    ['an HTML 502', 0, () => html(502)],
+    ['an HTML 200', 0, () => html(200)],
+  ])('%s: noted as an answer %s time(s)', async (_name, times, respond) => {
+    const { request, gate } = setupGate(async () => respond())
+    await request('GET', '/bills').catch(() => undefined)
+    expect(gate.noteAnswer).toHaveBeenCalledTimes(times)
+  })
+
+  it.each([
+    ['the network fails', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['the host times out', async () => html(504)],
+    ['the answer is not JSON', async () => html(200)],
+  ])('sends a POST exactly once when %s', async (_name, respond) => {
+    const { request, fetchMock } = setupGate(respond)
+    await expect(request('POST', '/inbox/dumps', { rawText: 'x' })).rejects.toBeInstanceOf(ApiError)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})

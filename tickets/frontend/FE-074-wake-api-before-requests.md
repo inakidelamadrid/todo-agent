@@ -1,6 +1,6 @@
 # FE-074: Wake the API before every request
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
@@ -56,13 +56,13 @@ In `web/src/lib/apiGate.test.ts` (new): the ping sends no `Authorization` header
 
 ## Acceptance criteria
 
-- [ ] The tests above pass, and the existing client tests are unchanged
-- [ ] `git grep -n "createRequest(" -- web/src` shows that every caller outside the tests can receive the gate
+- [x] The tests above pass, and the existing client tests are unchanged
+- [x] `git grep -n "createRequest(" -- web/src` shows that every caller outside the tests can receive the gate
 - [ ] With the local API running, the app makes one `/api/ping` on load and then works as before
-- [ ] No request is ever repeated automatically
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
-- [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
-- [ ] The diff stays within the review size above, or the ticket was split
+- [x] No request is ever repeated automatically
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] The pull request says that the change was not checked in a browser, unless Nacho asked for it
+- [x] The diff stays within the review size above, or the ticket was split
 
 ## How to verify by hand
 
@@ -83,3 +83,6 @@ Should *not* be in the diff: anything visible, or a changed error message.
 - What to say when a write times out → [FE-077-warn-entry-may-be-saved](FE-077-warn-entry-may-be-saved.md).
 
 ## Notes / log
+
+- 2026-12-30: connected in all seven clients. `features/playground/api.ts` also changed (two lines), because the playground instance the app uses is created there.
+- 2026-12-30: a temporary test with a fake `fetch` started all seven clients at once: they shared one wake-up, and each request was sent once. Not checked against a running API or in a browser.

@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { createRequest } from '@/lib/api'
+import { apiGate } from '@/lib/apiGate'
 import { getSessionToken } from '@/lib/sessionToken'
 import { handleAuthFailure } from './authFailure'
 import { fetchMe, type Me } from './session'
@@ -33,6 +34,6 @@ export const createSessionStore = (loadMe: () => Promise<Me>) =>
     reset: () => set({ me: null, status: 'idle' }),
   }))
 
-const request = createRequest((...args) => fetch(...args), '/api', getSessionToken, handleAuthFailure)
+const request = createRequest((...args) => fetch(...args), '/api', getSessionToken, handleAuthFailure, apiGate)
 
 export const useSessionStore = createSessionStore(() => fetchMe(request))
