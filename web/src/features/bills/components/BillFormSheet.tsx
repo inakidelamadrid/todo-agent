@@ -122,8 +122,9 @@ const FormBody = ({ bill, defaultMonth, onSave, onDelete, onCancel }: Omit<Props
           const fields = isApiError(err) ? toFormErrors(err.fieldErrors) : {}
           setServerErrors(fields)
           if (Object.keys(fields).length === 0) {
-            toast.error(bill ? 'Changes didn’t save' : 'Bill wasn’t added', {
-              description: isApiError(err) ? err.message : 'Something went wrong. Try again.',
+            const maybeAdded = bill === null && isApiError(err) && err.maybeSaved
+            toast.error(maybeAdded ? 'The bill may have been added' : bill ? 'Changes didn’t save' : 'Bill wasn’t added', {
+              description: maybeAdded ? 'Check your bills before adding it again.' : isApiError(err) ? err.message : 'Something went wrong. Try again.',
             })
           }
         } finally {

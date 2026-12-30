@@ -127,6 +127,29 @@ const HTML = '<!doctype html><title>Starting…</title>'
 
 const html = (status: number, body: string = HTML) => new Response(body, { status, headers: { 'Content-Type': 'text/html' } })
 
+const ambiguous: [string, () => Response | Error][] = [
+  ['a network failure', () => new TypeError('Failed to fetch')],
+  ['a 504', () => json(504, null)],
+  ['an HTML 200', () => html(200)],
+]
+
+describe('maybeSaved', () => {
+  it.each(ambiguous)('is true for a POST with %s', async (_name, response) => {
+    const { request } = setup(response())
+    await expect(request('POST', '/inbox/dumps', { rawText: 'x' })).rejects.toMatchObject({ maybeSaved: true })
+  })
+
+  it.each(ambiguous)('is false for a GET with %s', async (_name, response) => {
+    const { request } = setup(response())
+    await expect(request('GET', '/bills')).rejects.toMatchObject({ maybeSaved: false })
+  })
+
+  it.each([401, 404, 422])('is false when the API refuses a POST with %s', async (status) => {
+    const { request } = setup(json(status, { detail: 'Refused' }))
+    await expect(request('POST', '/bills', {})).rejects.toMatchObject({ status, maybeSaved: false })
+  })
+})
+
 describe('answers that are not JSON', () => {
   it.each([
     ['an HTML page', html(200)],
@@ -198,7 +221,7 @@ describe('request with a gate', () => {
       async () => json(200, []),
       () => Promise.reject(error),
     )
-    await expect(request('POST', '/bills', {})).rejects.toBe(error)
+    await expect(request('POST', '/bills', {})).rejects.toMatchObject({ maybeSaved: false })
     expect(getToken).not.toHaveBeenCalled()
     expect(fetchMock).not.toHaveBeenCalled()
   })
