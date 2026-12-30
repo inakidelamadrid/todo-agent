@@ -15,7 +15,7 @@ A pure function decides, for a message category at a given moment, whether to se
 
 ## Why this ticket exists
 
-The epic wants these rules enforced centrally for every channel (Telegram now, email in EPIC-007). They are pure date arithmetic with tricky edges (a window that crosses midnight, time zones), which is exactly what should be isolated and tested exhaustively before any queue exists.
+The epic wants these rules enforced centrally for every channel (only Telegram today). They are pure date arithmetic with tricky edges (a window that crosses midnight, time zones), which is exactly what should be isolated and tested exhaustively before any queue exists.
 
 ## Read first
 

@@ -94,7 +94,7 @@ Things that should *not* be in the diff: a new dependency; email fallback.
 
 ## Out of scope
 
-- Falling back to email after long outages → BE-034.
+None.
 
 ## Notes / log
 

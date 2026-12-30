@@ -269,7 +269,7 @@ Unfolded on 2026-12-29. The Netlify scripts are backend tickets, like the rest o
 - **Can start now, in parallel:** BE-161, BE-163, BE-164, FE-072, FE-073 and FE-075.
 - **Do BE-162 early.** It needs only the running API. If forwarding fails, BE-163 and BE-168 change to calling Render directly (question 2).
 - **Useful even without Netlify:** FE-072 to FE-077 also fix `make web-prod` against a sleeping API.
-- **Not ticketed on purpose:** my own domain and the Clerk production instance (needed before EPIC-001), the paid Render plan, and preview sites.
+- **Not ticketed on purpose:** my own domain and the Clerk production instance (needed before storing sensitive records), the paid Render plan, and preview sites.
 
 ## 9. Risks
 
@@ -283,9 +283,9 @@ Unfolded on 2026-12-29. The Netlify scripts are backend tickets, like the rest o
 ## 10. Open questions (answer in place)
 
 1. Which address, and therefore which Clerk instance?
-   - Recommended: start on `*.netlify.app` with the current Clerk instance, then move to my own domain and a Clerk production instance before trusting the site with sensitive records such as EPIC-001.
+   - Recommended: start on `*.netlify.app` with the current Clerk instance, then move to my own domain and a Clerk production instance before trusting the site with sensitive records.
    - Alternative: buy or use a domain now and do it once. It adds DNS, Google credentials and a new user ID to the first deploy.
-   - Answer: Start on `*.netlify.app` with the current Clerk development instance. Move to my own domain and a Clerk production instance before storing sensitive records such as EPIC-001. (answered)
+   - Answer: Start on `*.netlify.app` with the current Clerk development instance. Move to my own domain and a Clerk production instance before storing sensitive records. (answered)
 2. Should Netlify forward API calls, or should the browser call Render directly?
    - Recommended: forward. No CORS, and Render's address stays private.
    - Alternative: call Render directly. There is no 26-second limit and Netlify never sees my data, but the API needs CORS rules and its address becomes public in the bundle.

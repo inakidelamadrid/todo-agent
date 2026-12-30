@@ -12,8 +12,7 @@
   - F-7 Telegram channel (shared with EPIC-002).
 - **Related:**
   - EPIC-002, which uses the same bot and n8n, and receives expenses detected in dumps;
-  - EPIC-004, the Deadline radar, which reads task due dates;
-  - EPIC-005, the Weekly reset, which clears the inbox.
+  - EPIC-004, the Deadline radar, which reads task due dates.
 
 > **Design principle (ADHD):**
 > - Capture must cost almost nothing.
@@ -136,7 +135,6 @@ Two halves of one loop:
 ### 5.6 Focus sessions
 - Session = task, planned minutes, start and end, outcome (`done` · `more-time` · `stuck` · `abandoned`).
 - Optional Telegram check-in at 50% and at the end. Quiet hours are respected.
-- Sessions feed the Weekly reset (EPIC-005) stats: time focused, tasks finished.
 
 ### 5.7 Notifications (F-6)
 - Inbox nudge after N days (default 3), at most 1 per day.
@@ -311,7 +309,7 @@ Two halves of one loop:
 - **Over-parsing** (one thought split wrongly). Mitigation: Inbox review, confidence thresholds, original text visible.
 - **Suggestion distrust.** Mitigation: a transparent *why*, deterministic rules first, easy reroll.
 - **Notification fatigue.** Mitigation: strict caps, quiet hours, a pause button.
-- **Inbox becoming another overwhelming list.** Mitigation: nudges, Accept all, auto-snooze of stale items in the Weekly reset.
+- **Inbox becoming another overwhelming list.** Mitigation: nudges, Accept all.
 
 ## 13. Open questions (answer in place)
 
