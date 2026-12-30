@@ -34,7 +34,7 @@ The gate lives in the worktrees, so every clone installs it by copy.
 Nothing can run until a branch containing BE-127's `main` merge is
 pulled. Rules of the gate (see `scripts/push-gate.sh`): pushing `main`
 needs `todo-agent.release=true` **and** a passing `make release-check`
-record; pushing `production` needs only the main workspace (`production`
+record; pushing `production` is refused everywhere since BUG-006 (it
 receives PRs from `main` on GitHub); every other branch pushes freely;
 never use `git push --no-verify` (CLAUDE.md).
 
@@ -52,6 +52,6 @@ todo-agent-reviewer:**
 **Verification (dry-run pushes, nothing is sent):**
 
 - [ ] In `todo-agent`, on an untested commit: `git push --dry-run origin HEAD:main` → refused, naming `make release-check`; after `make release-check` → allowed
-- [ ] In `todo-agent`: `git push --dry-run origin HEAD:production` → allowed without a record
+- [ ] In every workspace: `git push --dry-run origin HEAD:production` → refused, naming the pull request (after BUG-006 merges and `make hooks-install` runs again)
 - [ ] In each role workspace: `git push --dry-run origin HEAD:main` → refused ("only the main workspace"); a feature branch push still allowed
 - [ ] Never verified and never will be in a role workspace: `todo-agent.release`

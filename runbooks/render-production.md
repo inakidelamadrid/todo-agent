@@ -9,7 +9,8 @@ The everyday steps live in private Google Docs that only Nacho can open:
 
 | Guide | Use it to |
 |---|---|
-| **[How to release](https://docs.google.com/document/d/1VVNacOmkRFrV0o3jWdsTfnhRXXDaDys4UNbNHFIlrmE/edit)** | release `main` with a push to `production`, know when Render skips a deploy, and act when a deploy fails |
+| **[How to release](https://docs.google.com/document/d/1VVNacOmkRFrV0o3jWdsTfnhRXXDaDys4UNbNHFIlrmE/edit)** | release `main` with a pull request to `production`, know when Render skips a deploy, and act when a deploy fails |
+| **[How to protect production on GitHub](https://docs.google.com/document/d/1Clu8Yj0OP31Ty4A79kHydN3WnF7mv00f0KS5S-h0gOc/edit)** | set up the GitHub ruleset that refuses a direct push, and check that it works |
 | **[How to deploy the API to Render](https://docs.google.com/document/d/1rYr531_D3YxnKx1IC0KH9qG0zqrHX3jmIbO4hmyJwgg/edit)**, Part A: First deploy | create the make.com scenario, the `production` branch and the Render services, check them (BE-132), and use production from the local web app with `make web-prod` |
 | The same guide, Part B: Secrets and problems | add or replace a key, act on a leak, and fix common errors |
 | **[How to practise a rollback and a restore](https://docs.google.com/document/d/1zY4i_KrVmjuJCemvq6kdkQmS1EEDubUyPGS9cLt-bkI/edit)** | rehearse sections 2 and 3 below, with no real data at risk |
@@ -25,8 +26,11 @@ update the deployment guide too.
 - An agent never asks for, prints or reads one.
 - Production keys are always new, never copied from `api/.env`. The Clerk
   values are the same while production uses the current Clerk instance.
-- Never push to `production` without a passing `make release-check`. The push
-  hook doesn't ask for that record on `production`.
+- Release only with a pull request from `main` to `production`. GitHub and the
+  push hook refuse a direct push.
+- Run `make release-check` on the commit you release, and merge with
+  `gh pr merge <number> --merge --match-head-commit <commit>`. GitHub doesn't
+  check that the tests passed; this command only refuses if `main` has moved.
 
 ## Recovery
 
