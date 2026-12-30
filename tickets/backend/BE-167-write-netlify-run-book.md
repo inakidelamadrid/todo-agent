@@ -1,6 +1,6 @@
 # BE-167: Write the Netlify run book
 
-- **Status:** todo
+- **Status:** in progress (repo part done; Google Docs handed to another agent)
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.3, §5.5, §5.9, §5.10
@@ -64,7 +64,7 @@ None.
 - [ ] Every setting the build script checks is in the guide, and no other
 - [ ] Neither the repo nor the guide contains a real value, address or user ID
 - [ ] Every link and `make` target exists
-- [ ] Nacho approved creating and changing the Google Docs
+- [ ] Nacho approved creating and changing the Google Docs — **declined 2026-12-30** (Nacho chose another agent to finish this, not the Docs in-session)
 
 ## Review guide
 
@@ -78,3 +78,7 @@ Should *not* be in the diff: changes to code, `netlify.toml` or `render.yaml`.
 - Trying the undo steps for real → [BE-171-practice-web-rollback](BE-171-practice-web-rollback.md).
 
 ## Notes / log
+
+- 2026-12-30: repo files done — `runbooks/netlify-production.md` (new), the link in `runbooks/render-production.md`, and `runbooks/clerk-setup.md`'s "later" origin now points to the Netlify guide. `make infra-test` passes.
+- 2026-12-30: **Nacho declined creating or changing the Google Docs in this session.** The proposed guide's full text is in the BE-165 branch's conversation; handed to another agent.
+- Open before BE-168: paste the guide as a private Doc, hand its link into `runbooks/netlify-production.md` (the `REPLACE-BEFORE-LAUNCH` placeholder), and add the Netlify half of "How to release". The deployment facts above were checked against Netlify's deploy-management docs on 2026-12-30 (page updated 2026-12-10): Publish deploy, Lock/Unlock to stop auto publishing, clear-cache retry, 30-day retention.
