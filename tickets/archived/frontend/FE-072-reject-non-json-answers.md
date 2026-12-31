@@ -1,9 +1,9 @@
 # FE-072: Reject answers that aren't JSON
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** [FE-073-build-api-wake-gate](FE-073-build-api-wake-gate.md), [FE-075-design-waking-notice](FE-075-design-waking-notice.md)
@@ -60,7 +60,7 @@ In `web/src/lib/api.test.ts`:
 
 ## How to verify by hand
 
-The tests are enough. The real case is checked in [BE-168-launch-web-app-on-netlify](../backend/BE-168-launch-web-app-on-netlify.md).
+The tests are enough. The real case is checked in [BE-168-launch-web-app-on-netlify](../../backend/BE-168-launch-web-app-on-netlify.md).
 
 ## Review guide
 
@@ -75,3 +75,4 @@ Should *not* be in the diff: retries, or waiting for the API.
 ## Notes / log
 
 - 2026-12-30: done in `web/src/lib/api.ts`, on the FE-074 branch together with FE-073.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

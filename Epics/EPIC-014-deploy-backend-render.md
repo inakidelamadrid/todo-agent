@@ -308,13 +308,13 @@ Unfolded on 2026-12-27. All tickets are backend tickets.
 | 8 | [BE-130-describe-render-setup-in-code](../tickets/archived/backend/BE-130-describe-render-setup-in-code.md) | `render.yaml`, its build filter, and a check that it holds no secret | BUG-004-release-script-gaps, BE-128-add-ready-database-check, BE-129-hide-api-docs-in-production |
 | 9 | [BE-131-write-secrets-and-deploy-guide](../tickets/archived/backend/BE-131-write-secrets-and-deploy-guide.md) | Run book: secrets, first deploy, rotation, leaks | BE-127-block-untested-pushes, BE-130-describe-render-setup-in-code |
 | 10 | [BE-132-launch-production-on-render](../tickets/archived/backend/BE-132-launch-production-on-render.md) | You do the first deploy and check it (**human**) | BE-123-pass-all-tests-in-main, BE-131-write-secrets-and-deploy-guide |
-| 11 | [BE-133-check-production-every-hour](../tickets/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
+| 11 | [BE-133-check-production-every-hour](../tickets/archived/backend/BE-133-check-production-every-hour.md) | The hourly check and its email | BE-128-add-ready-database-check, BE-132-launch-production-on-render |
 | 12 | [BE-134-practice-rollback-and-restore](../tickets/backend/BE-134-practice-rollback-and-restore.md) | Run book: recovery, then rehearse it (**part human**) | BE-132-launch-production-on-render, BE-133-check-production-every-hour |
 
 - **Done:** 123, 124, 126 to 132 and BUG-004. Nacho reported the first production deployment as verified on 2026-12-30. 125 is merged but still in `review`: one of three runs beside another workspace's tests hit the time limit ([sweep up to 8a21761](../reviews/2026-12-30-8a21761.md)).
 - **Can start now:** 133. 134 follows it: don't trust production with real data before that.
 - **Still to observe, with the next releases:** checks 10 and 11 of 132, whether a web-only release skips the build and whether a mixed one builds.
-- **Protecting `production`:** decided on 2026-12-29. [BUG-006-production-accepts-direct-pushes](../tickets/bugs/BUG-006-production-accepts-direct-pushes.md) replaced the push in §5.3 with a pull request. The GitHub ruleset is on since 2026-12-30.
+- **Protecting `production`:** decided on 2026-12-29. [BUG-006-production-accepts-direct-pushes](../tickets/archived/bugs/BUG-006-production-accepts-direct-pushes.md) replaced the push in §5.3 with a pull request. The GitHub ruleset is on since 2026-12-30.
 - **Not ticketed on purpose:** the production Telegram bot, moving to the paid plan (the run book explains it), hosting the web app, and the worker and Redis.
 
 ## 9. Risks

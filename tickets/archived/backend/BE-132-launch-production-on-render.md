@@ -79,7 +79,7 @@ None.
 
 ## Out of scope
 
-- The hourly check → [BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md).
+- The hourly check → [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md).
 - Practising a rollback and a restore → [BE-134-practice-rollback-and-restore](../../backend/BE-134-practice-rollback-and-restore.md). Don't trust production with real data before that.
 - The production Telegram bot. It isn't ticketed yet.
 

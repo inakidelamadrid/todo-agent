@@ -248,19 +248,19 @@ Unfolded on 2026-12-29. The Netlify scripts are backend tickets, like the rest o
 
 | # | Ticket | What it does | Depends on |
 |---|---|---|---|
-| 1 | [BE-161-stop-caching-api-answers](../tickets/backend/BE-161-stop-caching-api-answers.md) | Every API answer says `Cache-Control: no-store` | none |
-| 2 | [BE-162-prove-netlify-forwards-requests](../tickets/backend/BE-162-prove-netlify-forwards-requests.md) | You test forwarding with a throwaway site (**human**) | BE-132-launch-production-on-render |
-| 3 | [FE-072-reject-non-json-answers](../tickets/frontend/FE-072-reject-non-json-answers.md) | A successful answer that isn't JSON becomes an error | none |
-| 4 | [FE-073-build-api-wake-gate](../tickets/frontend/FE-073-build-api-wake-gate.md) | Repeats `/ping` until the API answers, shares one wake-up, gives up after 3 minutes | none |
-| 5 | [FE-074-wake-api-before-requests](../tickets/frontend/FE-074-wake-api-before-requests.md) | Every API call waits for the gate before asking for a token | FE-072-reject-non-json-answers, FE-073-build-api-wake-gate |
-| 6 | [FE-075-design-waking-notice](../tickets/frontend/FE-075-design-waking-notice.md) | The waking and gave-up messages, from props only | none |
-| 7 | [FE-076-show-waking-notice](../tickets/frontend/FE-076-show-waking-notice.md) | Connects the notice; **Try again** loads what failed | FE-074-wake-api-before-requests, FE-075-design-waking-notice |
-| 8 | [FE-077-warn-entry-may-be-saved](../tickets/frontend/FE-077-warn-entry-may-be-saved.md) | A dump or new bill without a clear answer says it may be saved | FE-074-wake-api-before-requests |
-| 9 | [BE-163-write-netlify-build-script](../tickets/backend/BE-163-write-netlify-build-script.md) | Checks the settings, builds, writes the forwarding rule | none |
-| 10 | [BE-164-skip-api-only-web-builds](../tickets/backend/BE-164-skip-api-only-web-builds.md) | Builds only when the web app may have changed | none |
-| 11 | [BE-165-add-web-security-headers](../tickets/backend/BE-165-add-web-security-headers.md) | Security headers, with the content policy only reporting | BE-163-write-netlify-build-script |
-| 12 | [BE-166-describe-netlify-site-in-code](../tickets/backend/BE-166-describe-netlify-site-in-code.md) | `netlify.toml`, and a test that it holds no address or secret | BE-163-write-netlify-build-script, BE-164-skip-api-only-web-builds |
-| 13 | [BE-167-write-netlify-run-book](../tickets/backend/BE-167-write-netlify-run-book.md) | Run book: first deploy, settings, undoing, a paused site | BE-165-add-web-security-headers, BE-166-describe-netlify-site-in-code |
+| 1 | [BE-161-stop-caching-api-answers](../tickets/archived/backend/BE-161-stop-caching-api-answers.md) | Every API answer says `Cache-Control: no-store` | none |
+| 2 | [BE-162-prove-netlify-forwards-requests](../tickets/archived/backend/BE-162-prove-netlify-forwards-requests.md) | You test forwarding with a throwaway site (**human**) | BE-132-launch-production-on-render |
+| 3 | [FE-072-reject-non-json-answers](../tickets/archived/frontend/FE-072-reject-non-json-answers.md) | A successful answer that isn't JSON becomes an error | none |
+| 4 | [FE-073-build-api-wake-gate](../tickets/archived/frontend/FE-073-build-api-wake-gate.md) | Repeats `/ping` until the API answers, shares one wake-up, gives up after 3 minutes | none |
+| 5 | [FE-074-wake-api-before-requests](../tickets/archived/frontend/FE-074-wake-api-before-requests.md) | Every API call waits for the gate before asking for a token | FE-072-reject-non-json-answers, FE-073-build-api-wake-gate |
+| 6 | [FE-075-design-waking-notice](../tickets/archived/frontend/FE-075-design-waking-notice.md) | The waking and gave-up messages, from props only | none |
+| 7 | [FE-076-show-waking-notice](../tickets/archived/frontend/FE-076-show-waking-notice.md) | Connects the notice; **Try again** loads what failed | FE-074-wake-api-before-requests, FE-075-design-waking-notice |
+| 8 | [FE-077-warn-entry-may-be-saved](../tickets/archived/frontend/FE-077-warn-entry-may-be-saved.md) | A dump or new bill without a clear answer says it may be saved | FE-074-wake-api-before-requests |
+| 9 | [BE-163-write-netlify-build-script](../tickets/archived/backend/BE-163-write-netlify-build-script.md) | Checks the settings, builds, writes the forwarding rule | none |
+| 10 | [BE-164-skip-api-only-web-builds](../tickets/archived/backend/BE-164-skip-api-only-web-builds.md) | Builds only when the web app may have changed | none |
+| 11 | [BE-165-add-web-security-headers](../tickets/archived/backend/BE-165-add-web-security-headers.md) | Security headers, with the content policy only reporting | BE-163-write-netlify-build-script |
+| 12 | [BE-166-describe-netlify-site-in-code](../tickets/archived/backend/BE-166-describe-netlify-site-in-code.md) | `netlify.toml`, and a test that it holds no address or secret | BE-163-write-netlify-build-script, BE-164-skip-api-only-web-builds |
+| 13 | [BE-167-write-netlify-run-book](../tickets/archived/backend/BE-167-write-netlify-run-book.md) | Run book: first deploy, settings, undoing, a paused site | BE-165-add-web-security-headers, BE-166-describe-netlify-site-in-code |
 | 14 | [BE-168-launch-web-app-on-netlify](../tickets/backend/BE-168-launch-web-app-on-netlify.md) | You do the first deploy and check it (**human**) | BE-132-launch-production-on-render, BUG-006-production-accepts-direct-pushes, BE-161-stop-caching-api-answers, BE-162-prove-netlify-forwards-requests, BE-167-write-netlify-run-book, FE-076-show-waking-notice, FE-077-warn-entry-may-be-saved |
 | 15 | [BE-169-enforce-content-policy](../tickets/backend/BE-169-enforce-content-policy.md) | The content policy blocks instead of reporting | BE-168-launch-web-app-on-netlify |
 | 16 | [BE-170-check-site-every-hour](../tickets/backend/BE-170-check-site-every-hour.md) | The hourly check covers the site and its forwarding | BE-133-check-production-every-hour, BE-168-launch-web-app-on-netlify |

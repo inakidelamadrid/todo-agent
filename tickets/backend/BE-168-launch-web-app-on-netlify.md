@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.5, §5.7, §7
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md), [BUG-006-production-accepts-direct-pushes](../bugs/BUG-006-production-accepts-direct-pushes.md), [BE-161-stop-caching-api-answers](BE-161-stop-caching-api-answers.md), [BE-162-prove-netlify-forwards-requests](BE-162-prove-netlify-forwards-requests.md), [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md), [FE-076-show-waking-notice](../frontend/FE-076-show-waking-notice.md), [FE-077-warn-entry-may-be-saved](../frontend/FE-077-warn-entry-may-be-saved.md)
+- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md), [BUG-006-production-accepts-direct-pushes](../archived/bugs/BUG-006-production-accepts-direct-pushes.md), [BE-161-stop-caching-api-answers](../archived/backend/BE-161-stop-caching-api-answers.md), [BE-162-prove-netlify-forwards-requests](../archived/backend/BE-162-prove-netlify-forwards-requests.md), [BE-167-write-netlify-run-book](../archived/backend/BE-167-write-netlify-run-book.md), [FE-076-show-waking-notice](../archived/frontend/FE-076-show-waking-notice.md), [FE-077-warn-entry-may-be-saved](../archived/frontend/FE-077-warn-entry-may-be-saved.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~60 min of human steps
@@ -22,7 +22,7 @@ Everything before this was prepared without a real site. Sign-in, the headers an
 
 ## Read first
 
-- `runbooks/netlify-production.md` and the guide it links to, from [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md).
+- `runbooks/netlify-production.md` and the guide it links to, from [BE-167-write-netlify-run-book](../archived/backend/BE-167-write-netlify-run-book.md).
 
 ## Design
 
@@ -54,7 +54,7 @@ None.
 | 10 | Wait 20 minutes, then open the app | The waking notice, then the data. No error |
 | 11 | Wait 20 minutes with the app open, then send a dump | Its items appear **once** |
 | 12 | Suspend the API in Render and open the app | It gives up after 3 minutes. Resume the API, press **Try again** → it loads |
-| 13 | Read the response headers of `/` and of one file in `/assets/` | They match [BE-165-add-web-security-headers](BE-165-add-web-security-headers.md); `/` is checked again on every load |
+| 13 | Read the response headers of `/` and of one file in `/assets/` | They match [BE-165-add-web-security-headers](../archived/backend/BE-165-add-web-security-headers.md); `/` is checked again on every load |
 | 14 | Use every screen, and sign out and in, with the console open | Note every content policy report for [BE-169-enforce-content-policy](BE-169-enforce-content-policy.md) |
 | 15 | Open a pull request | No preview site |
 | 16 | Release a change that touches only `api/`, then one that touches `web/` | Skipped, then built |

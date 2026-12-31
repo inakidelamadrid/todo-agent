@@ -1,9 +1,9 @@
 # FE-076: Show the waking notice in the app
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
 - **Assigned agent / harness / model:**
 - **Depends on:** [FE-074-wake-api-before-requests](FE-074-wake-api-before-requests.md), [FE-075-design-waking-notice](FE-075-design-waking-notice.md)
 - **Can run in parallel with:** [FE-077-warn-entry-may-be-saved](FE-077-warn-entry-may-be-saved.md)
@@ -86,3 +86,4 @@ Should *not* be in the diff: changes to the gate, or `window.location.reload()`.
 - 2026-12-30: `noticeFor` owns the delay rule; phase-keyed hook state prevents one attempt's timer from showing a later attempt immediately.
 - 2026-12-30: `reloadFailed` reloads only error snapshots and uses `Promise.allSettled`, so failures stay isolated and open form state is untouched.
 - 2026-12-30: The four live API/browser acceptance checks above remain unchecked; automated tests, build and lint pass.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

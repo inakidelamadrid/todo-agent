@@ -16,7 +16,7 @@
 
 ## Why this ticket exists
 
-`/health` never touches the database, so it stays `ok` during a database outage. The hourly check ([BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md)) needs a route that notices. Render's own check stays on `/health`: if it used `/ready`, a database problem would restart the API in a loop.
+`/health` never touches the database, so it stays `ok` during a database outage. The hourly check ([BE-133-check-production-every-hour](BE-133-check-production-every-hour.md)) needs a route that notices. Render's own check stays on `/health`: if it used `/ready`, a database problem would restart the API in a loop.
 
 ## Read first
 
@@ -90,7 +90,7 @@ Should *not* be in the diff: a version or host in the answer, a change to `/heal
 
 ## Out of scope
 
-- Calling `/ready` every hour → [BE-133-check-production-every-hour](../../backend/BE-133-check-production-every-hour.md).
+- Calling `/ready` every hour → [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md).
 
 ## Notes / log
 - 2026-12-30: Reviewed in the sweep up to 8a21761 (PR #115). With a frozen database and an open connection, `/ready` takes 4 s instead of 2: finding 4 of the report.
