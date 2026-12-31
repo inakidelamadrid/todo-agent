@@ -7,10 +7,10 @@ like a bill's `line`.
 
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import AfterValidator, ConfigDict, Field
+from pydantic import MISSING, AfterValidator, ConfigDict, Field
 
 from app.bills.schemas import (
     MAX_CENTS,
@@ -46,18 +46,10 @@ class ExpenseCategory(StrEnum):
     SOFTWARE = Line.SOFTWARE
 
 
-class _Unset:
-    """Sentinel for a field the caller did not send.
-
-    Distinct from an explicit `null`: on update, only `payment_type`
-    accepts `null`; any other field sent as `null` answers 422.
-    """
-
-    def __repr__(self) -> str:  # pragma: no cover
-        return "UNSET"
-
-
-UNSET: Any = _Unset()
+# A field the caller did not send holds pydantic's `MISSING` sentinel,
+# distinct from an explicit `null`: on update, only `payment_type`
+# accepts `null`; any other field sent as `null` answers 422.
+# Handlers must read changes with `model_dump(exclude_unset=True)`.
 
 
 class ExpenseCreate(_CamelModel):
@@ -75,17 +67,17 @@ class ExpenseCreate(_CamelModel):
 
 
 class ExpenseUpdate(_CamelModel):
-    """The same fields, all optional; absent is sentinel `UNSET`."""
+    """The same fields, all optional; absent fields hold the `MISSING` sentinel."""
 
     model_config = ConfigDict(extra="forbid")
 
-    description: Annotated[str, AfterValidator(_strip), Field(min_length=1, max_length=120)] = UNSET
-    amount_cents: Annotated[int, Field(ge=1, le=MAX_CENTS)] = UNSET
-    currency: Currency = UNSET
-    category: ExpenseCategory = UNSET
-    payment_type: PaymentType | None = UNSET
-    spent_on: date = UNSET
-    note: Annotated[str, AfterValidator(_strip), Field(max_length=200)] = UNSET
+    description: Annotated[str, AfterValidator(_strip), Field(min_length=1, max_length=120)] = MISSING
+    amount_cents: Annotated[int, Field(ge=1, le=MAX_CENTS)] = MISSING
+    currency: Currency = MISSING
+    category: ExpenseCategory = MISSING
+    payment_type: PaymentType | None = MISSING
+    spent_on: date = MISSING
+    note: Annotated[str, AfterValidator(_strip), Field(max_length=200)] = MISSING
 
 
 class ExpenseOut(_CamelModel):

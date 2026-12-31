@@ -59,7 +59,7 @@ class PaymentType(StrEnum):
 | `spent_on` | date |
 | `note` | 0–200 characters, trimmed, default `""` |
 
-- `ExpenseUpdate`: the same fields, all optional. Only `payment_type` accepts an explicit `null`; `null` for any other field answers `422`.
+- `ExpenseUpdate`: the same fields, all optional. Only `payment_type` accepts an explicit `null`; `null` for any other field answers `422`. Absent fields hold pydantic's `MISSING` sentinel — handlers read `model_dump(exclude_unset=True)` (see BE-138).
 - `ExpenseOut`: `ExpenseCreate`'s fields plus `id`, `inbox_item_id`, `bill_id`, `bill_period` (all three may be null), `created_at`, `updated_at`; `from_attributes=True`.
 - All use `extra="forbid"` except `ExpenseOut`, camelCase on the wire, and are frozen.
 - "Not in the future" is not checked here, because it needs a clock. [BE-138-expense-crud-routes](BE-138-expense-crud-routes.md) does it.
@@ -80,6 +80,9 @@ class PaymentType(StrEnum):
 - `test_update_accepts_null_payment_type_only`
 - `test_unknown_field_is_rejected`
 - `test_wire_format_is_camel_case`
+- `test_out_reads_snake_case_attributes` (from review): `ExpenseOut` from a plain namespace, `inboxItemId`/`billId`/`billPeriod` null and set.
+- `test_out_wire_format_is_camel_case` (from review): the Out dump names those three fields camelCase.
+- `test_update_json_schema_builds_without_warnings` (from review): `model_json_schema()` on all three models, both modes, no pydantic warning; the `MISSING` sentinel leaks no default into the schema.
 
 ## Acceptance criteria
 
