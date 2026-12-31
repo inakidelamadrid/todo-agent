@@ -9,7 +9,7 @@ import { useInboxStore } from './store/useInboxStore'
 
 const viewInbox = { label: 'View', onClick: () => void (window.location.hash = '#inbox') }
 
-/** The only stateful piece of Quick add: the rail button, the `/` shortcut and the post. The dialog stays presentational. */
+/** The only stateful piece of Quick add: the responsive button, the `/` shortcut and the post. The dialog stays presentational. */
 export const QuickAddContainer = () => {
   const [open, setOpen] = useState(false)
   const [value, setValue] = useState('')
@@ -40,10 +40,10 @@ export const QuickAddContainer = () => {
         type="button"
         onClick={show}
         aria-keyshortcuts="/"
-        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#C3CDE8] outline-none transition-colors duration-200 hover:bg-white/5 hover:text-rail-foreground focus-visible:ring-2 focus-visible:ring-ring max-sm:min-h-11 max-sm:min-w-11 max-sm:justify-center"
+        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium text-[#C3CDE8] outline-none transition-colors duration-200 hover:bg-white/5 hover:text-rail-foreground focus-visible:ring-2 focus-visible:ring-ring max-md:fixed max-md:bottom-[max(1rem,env(safe-area-inset-bottom))] max-md:left-1/2 max-md:z-40 max-md:min-h-11 max-md:min-w-11 max-md:-translate-x-1/2 max-md:justify-center max-md:rounded-lg max-md:border max-md:border-white/25 max-md:bg-rail max-md:px-4 max-md:font-heading max-md:font-semibold max-md:uppercase max-md:tracking-[0.06em] max-md:text-rail-foreground max-md:shadow-md"
       >
         <Plus className="size-4" aria-hidden="true" />
-        <span className="flex-1 text-left max-sm:sr-only">Quick add</span>
+        <span className="flex-1 text-left">Quick add</span>
         <kbd className="rounded border border-white/20 px-1.5 font-mono text-xs text-[#A9B6DA] max-md:hidden">/</kbd>
       </button>
       <QuickAdd
