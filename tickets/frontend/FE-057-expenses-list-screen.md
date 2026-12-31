@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [FE-056-expense-types-and-client](FE-056-expense-types-and-client.md)
 - **Can run in parallel with:** FE-063, FE-071
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~180 lines, 5 files plus tests, ~15 min. Slightly over the limit, because a list without its period controls can't be checked
 
 ## Goal

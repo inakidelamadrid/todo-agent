@@ -8,6 +8,8 @@
 - **Depends on:** [BE-135-define-expense-fields](BE-135-define-expense-fields.md)
 - **Can run in parallel with:** BE-136 to BE-140, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
+- **Adds a migration:** one at a time. Before merging, the previous migration of this epic must be live in production, and `uv run alembic heads` must print one head after updating from `feat/expenses-backend`. Steps: [EPIC-002 §8](../../Epics/EPIC-002-expense-tracking-telegram.md#8-ticket-breakdown)
 - **Review size:** ~50 lines, 2 files plus migration and tests, ~8 min
 
 ## Goal
@@ -50,6 +52,7 @@ None new.
 - [ ] `GET /inbox` returns the three fields, null today
 - [ ] The migration works in both directions
 - [ ] The make.com schemas don't change (`make make-schemas check=1`)
+- [ ] `uv run alembic heads` prints one head after updating from `feat/expenses-backend`
 - [ ] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
 

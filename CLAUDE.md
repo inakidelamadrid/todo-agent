@@ -189,9 +189,11 @@ Work flows through epics, tickets, two builder workspaces and a reviewer: see `A
 
 When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 
-1. Switch to `main` and pull latest.
-2. Read the ticket's `Depends on:` list. If any dependency's PR is not yet merged into `main`, **stop and report** which ones are missing — do not start.
-3. Otherwise create branch `idelamadrid/<ticket-id>` and start the work.
+1. Read the ticket's `PR target:` line. That is its **base branch**; without the line, it is `main`. Switch to the base branch and pull latest. If it doesn't exist on `origin`, **stop and say so**.
+2. Read the ticket's `Depends on:` list. If any dependency's PR is not yet merged into that dependency's own base branch, **stop and report** which ones are missing — do not start.
+3. Otherwise create branch `idelamadrid/<ticket-id>` from the base branch and start the work.
+
+**EPIC-002 (Expenses):** `BE-` tickets use `feat/expenses-backend` and `FE-` tickets use `feat/expenses-frontend`. Their pull requests never target `main`.
 
 ## Never send without asking
 
@@ -199,5 +201,6 @@ When the user says **"Start working on feature/ticket XYZ"** (any ticket id):
 - This includes git pushes, PRs, artifacts, messages, and any upload to an external service.
 - Approval covers only that one action; ask again for the next.
 - **"Publish" means commit, push, and open a PR.** Saying it once is explicit approval for all three steps, in that order.
+- **"Publish" opens the PR against the ticket's `PR target:`**, and against `main` only when the ticket has no such line. Always pass it: `gh pr create --base <PR target>`, because `gh` uses `main` by default. Then check it with `gh pr view --json baseRefName`. If the target doesn't exist on `origin`, stop and ask.
 - **Never use `git push --no-verify`.** If the pre-push hook refuses, report why. It runs in clones where `make hooks-install` was run: only `todo-agent` may push `main`, and only with a passing `make release-check` record. It doesn't see merges made on GitHub (BE-127).
 - **`production` changes only through a pull request from `main`** (BUG-006). A GitHub ruleset and the hook both refuse a direct push. Nothing on GitHub checks that `make release-check` passed, so run it on the exact commit first. Steps: `runbooks/render-production.md`.

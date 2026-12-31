@@ -8,6 +8,7 @@
 - **Depends on:** [BE-137-save-and-find-expenses](BE-137-save-and-find-expenses.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~130 lines, 3 files plus tests, ~15 min
 
 ## Goal

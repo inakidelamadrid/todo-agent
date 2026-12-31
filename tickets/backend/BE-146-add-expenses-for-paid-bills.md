@@ -8,6 +8,8 @@
 - **Depends on:** [BE-145-record-expense-when-bill-paid](BE-145-record-expense-when-bill-paid.md)
 - **Can run in parallel with:** BE-140, BE-143
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
+- **Adds a migration:** one at a time. Before merging, the previous migration of this epic must be live in production, and `uv run alembic heads` must print one head after updating from `feat/expenses-backend`. Steps: [EPIC-002 §8](../../Epics/EPIC-002-expense-tracking-telegram.md#8-ticket-breakdown)
 - **Review size:** ~40 lines, 1 migration plus tests, ~8 min
 
 ## Goal
@@ -59,6 +61,7 @@ One `INSERT … SELECT` from `payments` joined to `bills`:
 
 - [ ] The number of new expenses equals the number of payments above 0 that had none
 - [ ] An empty database migrates without error
+- [ ] `uv run alembic heads` prints one head after updating from `feat/expenses-backend`
 - [ ] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
 

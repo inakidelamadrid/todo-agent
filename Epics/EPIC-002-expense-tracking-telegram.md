@@ -236,6 +236,14 @@ Unfolded on 2026-12-27.
 - **Can start now, in parallel:** BE-135, FE-063 and FE-071.
 - **First useful result:** BE-135 to BE-138, then FE-056 to FE-058: expenses by hand, without graphs or the parser.
 - **FE-071 was added while writing the tickets.** Today, Undo after deleting a bill creates a copy of it and pays it again. Once payments record expenses, that would count the money twice, so BE-145 waits for it.
+- **Pull requests never go straight to `main`.** `BE-` tickets branch from and target `feat/expenses-backend`; `FE-` tickets use `feat/expenses-frontend`. Each ticket says so in `PR target`.
+- **Across the two sides,** a dependency is met once it is merged into its own `PR target`. Before `feat/expenses-backend` goes to `main`, FE-071 must already be there: BE-145 relies on it.
+- **Merge and release migrations one at a time.** BE-136, BE-141, BE-144 and BE-146 each add one. They can be built in parallel, but two that follow the same migration break the branch.
+  1. Before merging, update from `feat/expenses-backend` and run `uv run alembic heads` in `api/`. If it prints more than one head, point `down_revision` at the newest one.
+  2. Merge the ticket into `feat/expenses-backend`, then merge that branch into `main`.
+  3. Run `make release-check` on `main`, then merge a pull request from `main` to `production`, so that Render deploys it.
+  4. Merge the next migration only when the deploy has succeeded and `/ready` answers `200`.
+- **Releasing BE-146 also releases BE-145,** so FE-071 must be in production before that.
 - **Not ticketed on purpose:** everything under "Kept for later" in section 3.
 
 ## 9. Risks

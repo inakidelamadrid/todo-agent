@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-140-expense-summary-route](../backend/BE-140-expense-summary-route.md), [FE-057-expenses-list-screen](FE-057-expenses-list-screen.md), [FE-063-add-recharts-bar-chart](FE-063-add-recharts-bar-chart.md)
 - **Can run in parallel with:** FE-058 to FE-062
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~100 lines, 5 files plus tests, ~12 min
 
 ## Goal
