@@ -241,6 +241,7 @@ The page is flat. Depth comes from tone: ground, then a darker (dark theme) or w
 ### Shadow Vocabulary
 - **Popover** (`shadow-md` plus a 1px ring of foreground at 10%): the Mark paid popover and selects.
 - **Sheet** (`shadow-lg`, over a 10% black backdrop with a light blur): the bill form sheet.
+- **Floating Quick add** (`shadow-md` plus a 1px white hairline at 25%): the phone-only action floating above the page; dialogs and sheets remain above it.
 
 ### Named Rules
 **The Flat Plate Rule.** Anything on the page itself (panels, rows, chips, buttons) has no shadow. Only layers that float over the page may cast one.
@@ -277,7 +278,7 @@ Condensed, uppercase and tracked, so a button reads as a sign rather than a pill
 
 ### Navigation
 - **Style:** the midnight rail. Brand mark (three line inks converging on a ringed station) plus the product name in condensed uppercase. Nav items are Barlow 500 at 0.875rem with a 16px icon, 6.4px radius; the current item sits on a white 8% wash with a 2px Streaming Scarlet underline. Rail status sits at the foot: a 8px state-coloured dot, a condensed label and a one-line detail.
-- **Mobile:** the rail becomes a top bar with brand and nav only.
+- **Mobile:** the rail becomes a top bar with brand, account and a horizontal nav scroller. Items keep their width, the scrollbar hides, and an edge fade shows when more items lie in that direction; the current item scrolls into view on load. Quick add leaves the top bar and floats at the bottom centre: a midnight, condensed-uppercase button with plus icon, label, hairline and `shadow-md`, offset by the safe-area inset. Main content reserves enough bottom space for the last row, and bottom-centre messages sit above the button.
 
 ### Status tags
 Icon plus sentence-case text in the state colour, 0.875rem Barlow 500: warning triangle for overdue, clock for due soon, dashed circle for upcoming, check for paid. Never a filled badge.
