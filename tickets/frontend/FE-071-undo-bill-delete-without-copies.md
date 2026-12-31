@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** FE-056, FE-063, FE-070
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~100 lines, 4 files plus tests, ~12 min
 
 ## Goal

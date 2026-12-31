@@ -8,6 +8,7 @@
 - **Depends on:** [BE-145-record-expense-when-bill-paid](BE-145-record-expense-when-bill-paid.md)
 - **Can run in parallel with:** BE-140, BE-143
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~40 lines, 1 migration plus tests, ~8 min
 
 ## Goal

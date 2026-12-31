@@ -8,6 +8,7 @@
 - **Depends on:** [BE-135-define-expense-fields](BE-135-define-expense-fields.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~80 lines, 2 files plus migration and tests, ~10 min
 
 ## Goal

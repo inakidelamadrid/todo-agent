@@ -236,6 +236,8 @@ Unfolded on 2026-12-27.
 - **Can start now, in parallel:** BE-135, FE-063 and FE-071.
 - **First useful result:** BE-135 to BE-138, then FE-056 to FE-058: expenses by hand, without graphs or the parser.
 - **FE-071 was added while writing the tickets.** Today, Undo after deleting a bill creates a copy of it and pays it again. Once payments record expenses, that would count the money twice, so BE-145 waits for it.
+- **Pull requests never go straight to `main`.** `BE-` tickets branch from and target `feat/expenses-backend`; `FE-` tickets use `feat/expenses-frontend`. Each ticket says so in `PR target`.
+- **Across the two sides,** a dependency is met once it is merged into its own `PR target`. Before `feat/expenses-backend` goes to `main`, FE-071 must already be there: BE-145 relies on it.
 - **Not ticketed on purpose:** everything under "Kept for later" in section 3.
 
 ## 9. Risks
