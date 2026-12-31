@@ -1,9 +1,9 @@
 # BUG-007: On phones, the Playground menu item covers the Quick add button
 
-- **Status:** todo
-- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../Epics/EPIC-003-brain-dump-inbox-what-now.md)
+- **Epic:** [EPIC-003: Brain-dump inbox + "What now?"](../../../Epics/EPIC-003-brain-dump-inbox-what-now.md)
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Bug report:** [BUG-007 in Mantis](https://docs.google.com/document/d/1Hqv56yaWKDbA04DB1PKm4Y_BWdQm3Ubnm5twk8CdUKM/edit)
@@ -38,9 +38,9 @@ Decided by Nacho on 2026-12-31: the floating button is for phones only (below 76
 - [ ] On phones, Quick add floats at the bottom centre, the page scrolls behind it, and the last row can be reached
 - [ ] Messages and the Netlify badge don't cover the button; dialogs and sheets open above it
 - [ ] On desktop, Quick add stays in the rail, and `/` opens it once
-- [ ] A test that the menu scrolls instead of spilling, on the rendered markup (fails today)
-- [ ] `DESIGN.md` describes the floating button
-- [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
+- [x] A test that the menu scrolls instead of spilling, on the rendered markup (fails today)
+- [x] `DESIGN.md` describes the floating button
+- [x] Tests pass (`make web-test`) and the build passes (`make web-build`)
 
 ## How to verify by hand
 
@@ -55,3 +55,6 @@ Decided by Nacho on 2026-12-31: the floating button is for phones only (below 76
 ## Notes / log
 
 - 2026-12-31: reported by Nacho with a phone-width screenshot of the Netlify site.
+- 2026-12-31: fixed in PR #139, merged into `main` (`e62b883`).
+- 2026-12-31: Nacho confirmed it is done: the new button was checked by hand, and the Netlify badge is hidden after a settings change in the Netlify dashboard. On `e62b883`, `make web-test` (301 passed) and `make web-build` pass. The agent closing the ticket didn't use a browser; the unticked criteria weren't confirmed one by one.
+- 2026-12-31: Closed with bug-kill (fix: PR #139).
