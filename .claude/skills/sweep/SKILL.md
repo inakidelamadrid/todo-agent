@@ -78,6 +78,7 @@ Write `reviews/YYYY-MM-DD-<short-sha>.md` with these sections: range; verdict ta
 - `CLAUDE.md`: change only what the merged code made out of date (domain tables, API list, a new convention). Cite the ticket or PR. Do not invent rules.
 - Tickets that pass: `python3 .claude/skills/sweep/scripts/archive_tickets.py --date YYYY-MM-DD --note "Reviewed in the sweep up to <sha> (PR #N)." BE-000 …`
 - A ticket whose only open boxes are hand or live checks passes: archive it, and say in the note that they were not checked. A human ticket, such as a first deploy, keeps its status until the user says it is done.
+- `BUG-` tickets already in `tickets/archived/bugs/`: the `bug-kill` skill closed them. Don't check, archive or reopen them; the fix's code still gets pass 2.
 - Tickets that do not: set `Status: review` and add a note pointing at the finding. Do not archive.
 - Epic and outline: the milestone's progress.
 - `reviews/CURSOR`: `<sha>  <date>  merged PR #N (<ticket>)`.
