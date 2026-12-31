@@ -32,7 +32,10 @@ const App = () => (
       <SignedInApp />
     </AuthGate>
     <WakingNoticeContainer />
-    <Toaster position="bottom-center" />
+    <Toaster
+      position="bottom-center"
+      className="max-md:[--offset-bottom:calc(5rem+env(safe-area-inset-bottom))]! max-md:[--mobile-offset-bottom:calc(5rem+env(safe-area-inset-bottom))]!"
+    />
   </>
 )
 

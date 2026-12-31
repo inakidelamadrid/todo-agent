@@ -1,6 +1,6 @@
 ---
 name: unfold-epic
-description: Break an epic from Epics/ into small, review-sized BE-/FE- tickets under tickets/. Use this whenever the user asks to unfold, break down, split, slice, plan or "ticket" an epic or a foundation (F-1…F-8), asks what tickets an epic needs, says an epic is ready, or asks for tickets to be made smaller or more detailed, even if they don't say "unfold".
+description: Break an epic from Epics/ into small, review-sized BE-/FE- tickets under tickets/. Use this whenever the user asks to unfold, break down, split, slice, plan or "ticket" an epic or a foundation (F-1…F-7), asks what tickets an epic needs, says an epic is ready, or asks for tickets to be made smaller or more detailed, even if they don't say "unfold".
 ---
 
 # Unfold an epic into tickets
@@ -17,7 +17,7 @@ This skill only writes Markdown (tickets, the epic's breakdown section, the epic
 
 Read all of these; the tickets must match what is really there, not what you assume.
 
-- The epic, in full, plus `Epics/README.md` (lifecycle, shared foundations F-1…F-8, suggested order).
+- The epic, in full, plus `Epics/README.md` (lifecycle, shared foundations F-1…F-7, suggested order).
 - `CLAUDE.md` (stack, functional style, domain model, secure-first, premium design) and `DESIGN.md` for anything user-facing.
 - `tickets/README.md`, both workspace READMEs and both `_template.md` files.
 - Existing tickets, to find the next free `BE-`/`FE-` numbers and to see what is already built or in flight.

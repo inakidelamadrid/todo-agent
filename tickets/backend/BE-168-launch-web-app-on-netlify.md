@@ -77,7 +77,7 @@ None.
 
 ## Out of scope
 
-- My own domain and a Clerk production instance. **Do both before storing sensitive records**, such as EPIC-001. They aren't ticketed yet.
+- My own domain and a Clerk production instance. **Do both before storing sensitive records.** They aren't ticketed yet.
 - Enforcing the content policy → [BE-169-enforce-content-policy](BE-169-enforce-content-policy.md).
 
 ## Notes / log

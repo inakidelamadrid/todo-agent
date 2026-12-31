@@ -5,8 +5,7 @@
 - **Owner:** Ignacio
 - **Depends on:** none
 - **Used by:**
-  - EPIC-001 to EPIC-006: every feature screen and its API routes;
-  - EPIC-006: step-up re-auth before revealing numbers or downloading (see 5.6);
+  - EPIC-002 to EPIC-004: every feature screen and its API routes;
   - [BE-046](../tickets/backend/BE-046-start-code-pairing.md): Telegram pairing needs a logged-in user.
 
 ## 1. Summary
@@ -32,8 +31,7 @@ This epic adds a real login for **people**, using [Clerk](https://clerk.com):
 
 - Per-user data ownership (`user_id` columns). The app stays single-owner.
 - F-2 Scoped API keys.
-- EPIC-001's public, token-gated signing page for the second person.
-- Our own magic-link or login emails (Clerk sends its own; EPIC-007's login-link template is not needed for this).
+- Our own magic-link or login emails (Clerk sends its own).
 - Choosing production hosting.
 - Building passkeys or sessions ourselves.
 
@@ -123,7 +121,7 @@ Telegram ── secret header ────────────────�
 
 ### 5.6 Step-up re-auth (later slice)
 
-- EPIC-006 wants a fresh confirmation before revealing numbers or downloading.
+- Not planned: the feature that needed it, the documents vault, was removed on 2026-12-30.
 - Clerk offers re-verification of a session; confirm its plan requirements and API when this slice is unfolded. Passkeys need Pro.
 - Not built in the first slice; see open question 3.
 
@@ -167,7 +165,7 @@ Nothing in the database. Clerk holds the user and sessions.
 
 ## 9. Ticket breakdown
 
-Backend tickets and frontend tickets can run in parallel until FE-013, which needs BE-063. Step-up re-auth (5.6) is deferred to EPIC-006 and has no ticket here.
+Backend tickets and frontend tickets can run in parallel until FE-013, which needs BE-063. Step-up re-auth (5.6) is not planned.
 
 **Human steps (before the first manual check):** create the Clerk application (development instance), enable Google, set sign-up to **Restricted**, sign in once to create your user, then copy the three API values (BE-058) and the publishable key (FE-009) into the env files.
 
@@ -195,7 +193,6 @@ Backend tickets and frontend tickets can run in parallel until FE-013, which nee
 
 **Later (not ticketed)**
 
-- Step-up re-auth (5.6), with EPIC-006.
 - Calling the API from a production build: needs the hosting decision.
 - [BE-046](../tickets/backend/BE-046-start-code-pairing.md) (Telegram pairing) now depends on BE-064.
 
@@ -205,12 +202,12 @@ Backend tickets and frontend tickets can run in parallel until FE-013, which nee
    - Answer: Google only. (answered)
 2. Pay for Clerk Pro now (passkeys, Clerk-side allowlist), or stay on the free plan?
    - Answer: Stay on the free plan. (assumed)
-3. Step-up re-auth: part of this epic, or deferred until EPIC-006 needs it?
-   - Answer: Deferred to EPIC-006. (answered)
+3. Step-up re-auth: part of this epic, or deferred until a feature needs it?
+   - Answer: Deferred. (answered)
 4. How long may a session last before I must sign in again?
    - Answer: Clerk's default session length. (assumed)
-5. Does the second person in EPIC-001 ever get an account, or only signing links?
-   - Answer: Signing links only, no account. (assumed)
+5. Does a second person ever get an account?
+   - Answer: No. (assumed)
 6. Token verification package: `pyjwt` with Clerk's public key, or Clerk's `clerk-backend-api`? (Check both on PyPI when unfolding.)
    - Answer: `pyjwt[crypto]`. (answered)
 7. Keep `/health` and `/ping` public, as today?

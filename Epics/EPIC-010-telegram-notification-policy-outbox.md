@@ -6,7 +6,7 @@
 - **Owner:** Ignacio
 - **Split from:** [EPIC-008: Telegram integration](EPIC-008-telegram-integration.md) on 2026-11-22, so the bot can talk (replies and playground test messages) before any queue or policy exists.
 - **Depends on:** EPIC-008 outbound basics (sender port, templates, `service.reply`: BE-018 to BE-021); F-6 queue and worker (BE-047 to BE-052)
-- **Used by:** every feature that *initiates* a message (EPIC-001 payer alerts, EPIC-003 check-ins, EPIC-004 reminders and digest, EPIC-005 reset invite)
+- **Used by:** every feature that *initiates* a message (EPIC-003 check-ins, EPIC-004 reminders and digest)
 
 ## 1. Summary
 
@@ -16,7 +16,7 @@ Messages the app starts on its own go through `service.send(...)`: the message i
 
 - One notification policy for every app-initiated message, enforced centrally.
 - Nothing is dropped by the policy: deferred messages go out when the quiet window ends.
-- Telegram's 429 limits are respected; repeated failure for important categories falls back to email.
+- Telegram's 429 limits are respected.
 - The owner can change quiet hours and pause from the web app.
 
 ## 3. Non-goals
@@ -33,7 +33,7 @@ Moved from EPIC-008 §5.3:
 - **Per-category caps** (e.g. 1 grouped radar message per day).
 - **Grouping window:** messages to the same chat within X minutes can merge.
 - **Telegram rate limits:** a queue with throttling; on 429, honour `retry_after`.
-- **Failure handling:** retries with backoff. If Telegram is unreachable for longer than N minutes, important categories fall back to email (EPIC-007).
+- **Failure handling:** retries with backoff.
 - `GET`/`PATCH /settings/notifications`; a notification settings form in the web app.
 - `GET /integrations/telegram/status` and its status card: webhook status, queue depth, last successful send, error rate (EPIC-008 §5.6), here because queue depth needs the outbox.
 
@@ -49,7 +49,6 @@ Moved from EPIC-008 §5.3:
 - [ ] Every app-initiated message goes through `service.send`. Quiet hours, pause, caps, grouping and 429 back-off are enforced centrally.
 - [ ] A message sent during quiet hours is deferred and delivered when the window ends.
 - [ ] The settings form changes the policy, including pause.
-- [ ] Important categories fall back to email when Telegram stays unreachable.
 
 ## 7. Ticket breakdown
 
@@ -68,7 +67,6 @@ Backend:
 - [BE-030](../tickets/backend/BE-030-telegram-service-send.md): telegram service send(): the one function features call. Depends on: BE-020, BE-025, BE-026, BE-029
 - [BE-031](../tickets/backend/BE-031-outbound-delivery-worker.md): Deliver due outbound messages. Depends on: BE-019, BE-030, BE-051, BE-052
 - [BE-032](../tickets/backend/BE-032-rate-limit-and-backoff.md): Honour Telegram 429 retry_after and back off. Depends on: BE-031
-- [BE-034](../tickets/backend/BE-034-email-fallback.md): Fall back to email when Telegram stays unreachable — **blocked**. Depends on: BE-031, BE-032, EPIC-007
 - [BE-043](../tickets/backend/BE-043-telegram-status-endpoint.md): GET /integrations/telegram/status. Depends on: BE-019, BE-029
 
 Frontend:
@@ -87,4 +85,4 @@ Elsewhere but depending on these: BE-057 (F-6 job failure alert) needs BE-030 an
    - Answer: Quiet hours 20:00 - 8:00
    - (assumed) No category breaks through quiet hours by default; `urgentCategories` is configurable (BE-024, BE-027).
 2. Should important notifications fall back to email when Telegram fails?
-   - Answer: Yes (deferred)
+   - Answer: No. The email epic was removed on 2026-12-30.

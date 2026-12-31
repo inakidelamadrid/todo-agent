@@ -90,11 +90,11 @@ Read the diff in this order, and check:
 2. The `telegram.*` exclusion.
 3. The swallow-and-log around the alert.
 
-Things that should *not* be in the diff: email alerts (EPIC-007).
+Things that should *not* be in the diff: email alerts.
 
 ## Out of scope
 
-- Email as the fallback alert channel → EPIC-007 / BE-034.
+None.
 
 ## Assumptions
 
