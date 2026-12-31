@@ -9,6 +9,7 @@
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
 - **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
+- **Adds a migration:** one at a time. Before merging, the previous migration of this epic must be live in production, and `uv run alembic heads` must print one head after updating from `feat/expenses-backend`. Steps: [EPIC-002 §8](../../Epics/EPIC-002-expense-tracking-telegram.md#8-ticket-breakdown)
 - **Review size:** ~80 lines, 2 files plus migration and tests, ~10 min
 
 ## Goal
@@ -79,6 +80,7 @@ Deleting a bill deletes its payments, which clears the link and **keeps** the ex
 - [ ] `make api-migrate` applies the migration, and its downgrade removes the table
 - [ ] Both unique rules hold in the database
 - [ ] Deleting a bill never deletes an expense
+- [ ] `uv run alembic heads` prints one head after updating from `feat/expenses-backend`
 - [ ] Tests pass (`make api-test`)
 - [ ] The diff stays within the review size above, or the ticket was split
 
