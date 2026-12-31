@@ -1,11 +1,11 @@
 # BE-162: Prove that Netlify forwards our requests
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1, §5.4, §9
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1, §5.4, §9
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md)
+- **Depends on:** [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** every ticket up to [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** no code; ~30 min of human steps, 20 of them waiting
@@ -18,7 +18,7 @@ We know, from a throwaway site, that Netlify passes on credentials, every method
 
 ## Why this ticket exists
 
-The whole epic rests on Netlify forwarding `/api/*`. Its docs don't say whether it passes the `Authorization` header, or methods other than `GET`. Finding out takes a folder with two files. **Do it early:** if it fails, [BE-163-write-netlify-build-script](BE-163-write-netlify-build-script.md) and [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md) change to calling Render directly (epic question 2).
+The whole epic rests on Netlify forwarding `/api/*`. Its docs don't say whether it passes the `Authorization` header, or methods other than `GET`. Finding out takes a folder with two files. **Do it early:** if it fails, [BE-163-write-netlify-build-script](BE-163-write-netlify-build-script.md) and [BE-168-launch-web-app-on-netlify](../../backend/BE-168-launch-web-app-on-netlify.md) change to calling Render directly (epic question 2).
 
 ## Read first
 
@@ -74,7 +74,7 @@ A Netlify page (HTML) in checks 2 to 7 means the request never reached the API.
 
 ## Out of scope
 
-- The real site → [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md).
+- The real site → [BE-168-launch-web-app-on-netlify](../../backend/BE-168-launch-web-app-on-netlify.md).
 
 ## Notes / log
 
@@ -138,3 +138,4 @@ Check 10: leave the API untouched for 20 minutes first; note status, content typ
 - [x] Test site deleted (2026-12-30)
 - [x] Temporary key removed from `API_KEYS` (2026-12-30)
 - Deferred: rotating the weak production key (decided 2026-12-30, Nacho — no external consumer, no leak)
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

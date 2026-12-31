@@ -8,6 +8,7 @@
 - **Depends on:** [BE-137-save-and-find-expenses](BE-137-save-and-find-expenses.md), [BE-138-expense-crud-routes](BE-138-expense-crud-routes.md), [BE-139-total-expenses-by-period](BE-139-total-expenses-by-period.md)
 - **Can run in parallel with:** BE-143, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~70 lines, 2 files plus tests, ~8 min
 
 ## Goal

@@ -8,6 +8,7 @@
 - **Depends on:** [BE-138-expense-crud-routes](BE-138-expense-crud-routes.md), [BE-144-add-payment-type-to-bills](BE-144-add-payment-type-to-bills.md), [FE-071-undo-bill-delete-without-copies](../frontend/FE-071-undo-bill-delete-without-copies.md)
 - **Can run in parallel with:** BE-140, BE-142, BE-143
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~90 lines, 3 files plus tests, ~15 min
 
 ## Goal

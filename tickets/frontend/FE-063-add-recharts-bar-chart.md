@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** every other ticket of this epic
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~130 lines, 4 files plus tests, ~15 min
 
 ## Goal

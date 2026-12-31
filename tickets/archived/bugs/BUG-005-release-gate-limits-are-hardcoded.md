@@ -1,9 +1,9 @@
 # BUG-005: The release gate's time limit is hardcoded
 
-- **Status:** in progress
-- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** other infra tickets that do not change the release check or record store
@@ -84,3 +84,4 @@ Records written before this field existed remain valid for `list`, `get`, and th
 ## Notes / log
 
 - 2026-12-30 reviewer correction: use the current 60-second default, not the original 30, and drop the obsolete hash-length half. Restoring 30 would block releases whose checks already take 34–48 seconds.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

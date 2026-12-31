@@ -1,9 +1,9 @@
 # BE-166: Describe the Netlify site in code
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.1
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-163-write-netlify-build-script](BE-163-write-netlify-build-script.md), [BE-164-skip-api-only-web-builds](BE-164-skip-api-only-web-builds.md)
 - **Can run in parallel with:** [BE-165-add-web-security-headers](BE-165-add-web-security-headers.md)
@@ -83,8 +83,9 @@ Should *not* be in the diff: `[[redirects]]`, `[[headers]]` or `[context.…]`.
 
 ## Out of scope
 
-- Creating the site → [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md).
+- Creating the site → [BE-168-launch-web-app-on-netlify](../../backend/BE-168-launch-web-app-on-netlify.md).
 
 ## Notes / log
 
 - 2026-12-30: `netlify.toml` and `scripts/tests/netlify-site.test.sh` (10 rules), `make infra-test` passes. Each rule was run against a broken copy and failed: bad TOML, an extra section (`[build.environment]`), a missing key, a wrong `publish`, a renamed command, an address in a comment, a word about node versions in a comment, and a `[context.…]` section.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

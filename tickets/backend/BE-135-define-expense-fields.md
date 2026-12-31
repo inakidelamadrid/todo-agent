@@ -8,6 +8,7 @@
 - **Depends on:** none
 - **Can run in parallel with:** BE-147, BE-153, BE-155, FE-063, FE-070, FE-071
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~90 lines, 2 files plus tests, ~10 min
 
 ## Goal

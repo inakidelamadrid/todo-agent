@@ -16,7 +16,7 @@ The browser blocks anything the content policy doesn't allow, and the app still 
 
 ## Why this ticket exists
 
-[BE-165-add-web-security-headers](BE-165-add-web-security-headers.md) only reports. A policy that blocks nothing protects nothing.
+[BE-165-add-web-security-headers](../archived/backend/BE-165-add-web-security-headers.md) only reports. A policy that blocks nothing protects nothing.
 
 ## Read first
 

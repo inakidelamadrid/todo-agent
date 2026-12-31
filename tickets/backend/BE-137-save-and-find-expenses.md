@@ -8,6 +8,7 @@
 - **Depends on:** [BE-136-create-expenses-table](BE-136-create-expenses-table.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~80 lines, 1 file plus tests, ~10 min
 
 ## Goal
