@@ -2,8 +2,12 @@
 
 | Since | Report | Severity | Item |
 |---|---|---|---|
+| 2026-12-31 | 2026-12-31-a06557e | medium | The 60 s release budget is tight beside parallel work (BE-125's last criterion; finding 1) |
+| 2026-12-31 | 2026-12-31-a06557e | low | `check-health.sh` accepts a trailing slash in the URL, then misses every route (`//ping` → 404) (finding 2) |
+| 2026-12-31 | 2026-12-31-a06557e | low | Unused `import uuid` in `api/tests/test_http_cache.py`: `ruff check .` is at 10 findings (finding 3) |
+| 2026-12-31 | 2026-12-31-a06557e | low | `netlify-build.sh` leaves `web/.headers-partial` behind after a local hand-run (finding 4) |
 | 2026-12-30 | 2026-12-30-8a21761 | medium | Nothing notices when the production make.com blueprint has an old prompt or schema |
-| 2026-12-30 | 2026-12-30-8a21761 | medium | BUG-005 as written sets the release limit back to 30 s; BE-133 and EPIC-014 still say 30 |
+| 2026-12-30 | 2026-12-30-8a21761 | medium | BE-133's box and EPIC-014 §5.3 and §7 still say 30 seconds (BUG-005's half resolved: PR #124 merged at 60) |
 | 2026-12-30 | 2026-12-30-8a21761 | low | The Render check passes a secret inside `startCommand`, and a build filter that ignores all of `api/` |
 | 2026-12-30 | 2026-12-30-8a21761 | low | `/ready` takes 4 s, not 2, when the database freezes with a connection open (recommended: accept) |
 | 2026-12-30 | 2026-12-30-8a21761 | low | `make web-prod` prints the production host when its name can't be found (recommended: accept) |
@@ -16,8 +20,7 @@
 | 2026-12-29 | 2026-12-29-b7a92a8 | low | BE-156 doesn't say what happens to an edited Telegram message |
 | 2026-12-29 | 2026-12-29-b7a92a8 | low | `tickets/README.md` says BE-036 and BE-037 can start; EPIC-013 question 3 blocks them |
 | 2026-12-29 | 2026-12-29-b7a92a8 | low | Stale references: BE-026, BE-027 and BE-048 name cancelled tickets; archived tickets and BUG-005 have broken links |
-| 2026-12-27 | 2026-12-27-3c810e7 | medium | `make release-check` can be stopped at its limit, now 60 s, beside another workspace's `make api-test`: one run of three (BE-125) |
-| 2026-12-27 | 2026-12-27-3c810e7 | medium | Nothing checks for a test record on the way to `production`. Ticketed as BUG-006, not built |
+| 2026-12-27 | 2026-12-27-3c810e7 | medium | `make release-check` stops at the 60 s budget beside another workspace's release check: 2 of 2 runs (2026-12-31); netlify tests joined infra-test; remedy per machine: `RELEASE_BUDGET_SECONDS` (BE-125) |
 | 2026-12-27 | 2026-12-27-3c810e7 | low | The "missing jq" hook test fails for lack of `bash`, so it doesn't test jq |
 | 2026-12-27 | 2026-12-27-3c810e7 | low | `make hooks-install` fails with a raw `cd` error when `.git/hooks` doesn't exist |
 | 2026-12-27 | 2026-12-27-939e4ae | medium | A snoozed task can start a focus session from 18:00 Mexico City (UTC date used) (BUG-002) |

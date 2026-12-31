@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.8, §5.9, §5.10
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md), [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md)
+- **Depends on:** [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md), [BE-133-check-production-every-hour](../archived/backend/BE-133-check-production-every-hour.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~80 lines of documentation, 1 file, ~10 min; then ~45 min of human steps

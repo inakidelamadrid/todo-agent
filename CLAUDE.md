@@ -140,6 +140,16 @@ Load the `tasks-inbox` skill (`.claude/skills/tasks-inbox/SKILL.md`) before chan
 - The old version keeps running while migrations apply, so every migration must work with the code already deployed.
 - With `APP_ENV=production`, `/docs`, `/redoc` and `/openapi.json` answer `404` (BE-129).
 - `make web-prod` runs the local web app against the production API, using `PROD_API_URL` from `web/.env.local` or `web/.env`. Everything changed there is real data (PR #119).
+- **Release budget** (BUG-005): `scripts/release-check.sh` takes `RELEASE_BUDGET_SECONDS`, a whole number 1 to 600, default 60. Unset, it reads the untracked repo-root `.env`; an explicitly set variable wins over that file, and a bad value refuses to start. Each record stores its `budgetSeconds`.
+- **Hourly check** (BE-133): `scripts/check-health.sh` wakes the API and checks `/ping`, `/health` and `/ready`, running from GitHub Actions (`.github/workflows/production-health.yml`) when the repo variable `PRODUCTION_HEALTH_ENABLED` is `true`, with the address in the Actions secret `PRODUCTION_API_URL`. It gives up after 3 minutes and never prints the address.
+
+## Netlify (EPIC-016)
+
+- The web app is a static site on Netlify: `netlify.toml` names the three build settings, and `scripts/netlify-build.sh`, `netlify-ignore.sh` and `netlify-headers.sh` do the rest. A test guard per script runs in `make infra-test`.
+- `_redirects` (`/api/*` to the API) and `_headers` (the security headers, with the content policy only reporting until BE-169) are written at build time, never committed. Runbooks: `runbooks/netlify-production.md` and the Render run book.
+- The settings `API_URL` and `VITE_CLERK_PUBLISHABLE_KEY` live in Netlify's dashboard, not the repo; the build refuses any other `VITE_*` variable, a wrong Node version or a missing/wrong setting instead of publishing.
+- **Every API answer says `Cache-Control: no-store`** (BE-161), one middleware in `api/app/http_cache.py` — a route that sets its own value keeps it.
+- **The browser wakes the API first** (FE-072 to FE-074): every API call awaits the shared wake gate (`web/src/lib/apiGate.ts`) before it fetches a token, sends exactly once, and calls `noteAnswer()`. A request that gets no clear answer after sending says it may have been saved (FE-077); nothing is retried automatically. New API callers follow the same gate order.
 
 ## Naming: `make` and make.com
 

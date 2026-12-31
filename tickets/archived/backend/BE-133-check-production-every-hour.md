@@ -1,11 +1,11 @@
 # BE-133: Check production every hour
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.7
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.7
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-128-add-ready-database-check](../archived/backend/BE-128-add-ready-database-check.md), [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md)
+- **Depends on:** [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md), [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md)
 - **Can run in parallel with:** none
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~110 lines, 1 script, 1 workflow and a test, ~12 min
@@ -16,7 +16,7 @@ Every hour GitHub wakes the API, checks `/ping`, `/health` and `/ready`, and ema
 
 ## Why this ticket exists
 
-Render checks the API from the inside. This check runs somewhere else, so it still works when Render doesn't. The code needs only [BE-128-add-ready-database-check](../archived/backend/BE-128-add-ready-database-check.md) and can be written before the launch, but the last acceptance criteria need [BE-132-launch-production-on-render](../archived/backend/BE-132-launch-production-on-render.md).
+Render checks the API from the inside. This check runs somewhere else, so it still works when Render doesn't. The code needs only [BE-128-add-ready-database-check](BE-128-add-ready-database-check.md) and can be written before the launch, but the last acceptance criteria need [BE-132-launch-production-on-render](BE-132-launch-production-on-render.md).
 
 ## Read first
 
@@ -94,7 +94,8 @@ Should *not* be in the diff: an API key, the address, extra actions beyond check
 
 ## Out of scope
 
-- What to do when the email arrives → [BE-134-practice-rollback-and-restore](BE-134-practice-rollback-and-restore.md).
+- What to do when the email arrives → [BE-134-practice-rollback-and-restore](../../backend/BE-134-practice-rollback-and-restore.md).
 - Checking make.com. The epic leaves it out.
 
 ## Notes / log
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

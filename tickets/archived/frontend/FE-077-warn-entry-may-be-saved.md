@@ -1,9 +1,9 @@
 # FE-077: Say when an entry may already be saved
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
 - **Assigned agent / harness / model:**
 - **Depends on:** [FE-074-wake-api-before-requests](FE-074-wake-api-before-requests.md)
 - **Can run in parallel with:** [FE-076-show-waking-notice](FE-076-show-waking-notice.md)
@@ -81,3 +81,4 @@ Should *not* be in the diff: automatic retries, or a check for duplicates.
 - 2026-12-30: `maybeSaved` is set only for non-GET requests after `fetch` rejects, the server answers 5xx, or an OK answer isn't JSON. Gate errors happen before `fetch` and keep the default `false`.
 - 2026-12-30: Only Quick add and new-bill toasts use the warning. Editing, payments and other task flows keep their existing messages.
 - 2026-12-30: Not checked in a browser; the request and copy branches are covered by automated tests.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

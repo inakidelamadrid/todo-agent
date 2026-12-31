@@ -1,9 +1,9 @@
 # BE-161: Stop caches from keeping API answers
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.6
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.6
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** every other ticket
@@ -78,3 +78,4 @@ Should *not* be in the diff: CORS rules, or a header set per route.
 
 - 2026-12-30: `api/app/http_cache.py` (one `no_store` middleware), registered once in `create_app`; `ready`'s hand-set line removed; `api/tests/test_http_cache.py` — 8 tests. `make api-test`: 645 pass.
 - 2026-12-30: learned while testing: FastAPI resolves dependencies before body validation, so a `422` and `/ready` need a DB-backed client in the tests.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.
