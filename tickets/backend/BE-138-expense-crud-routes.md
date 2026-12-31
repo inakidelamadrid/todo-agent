@@ -56,6 +56,7 @@ None new.
 - `spentOn` after today in Mexico City answers `422`, with `spentOn` in the error's `loc` so the form can show it. An unchanged date is never re-checked.
 - `409` body: `{"detail": "This expense comes from a bill. Change or undo the payment in Bills."}`
 - Get the current time through one small function in the router, so tests can pin it.
+- **`ExpenseUpdate` uses pydantic's `MISSING` sentinel** (BE-135): fields the caller did not send hold `MISSING`, never `None`; only `paymentType: null` is a real change to null. Read changes with `model_dump(exclude_unset=True)` — today a plain dump happens to match it (MISSING fields never serialize), but `exclude_unset` is the explicit contract the repository relies on.
 
 ## Steps
 

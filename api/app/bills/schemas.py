@@ -29,6 +29,16 @@ class Currency(StrEnum):
     USD = "USD"
 
 
+class PaymentType(StrEnum):
+    """How a bill or expense was paid; null when unknown (EPIC-002 §5.1)."""
+
+    CREDIT = "credit"
+    DEBIT = "debit"
+    CASH = "cash"
+    TRANSFER = "transfer"
+    OTHER = "other"
+
+
 class Recurrence(StrEnum):
     MONTHLY = "monthly"
     BIMONTHLY = "bimonthly"
