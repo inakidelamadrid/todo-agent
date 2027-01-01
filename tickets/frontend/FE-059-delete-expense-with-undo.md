@@ -21,6 +21,7 @@ If Undo created a new expense, it would lose its link to the inbox item. [FE-071
 ## Read first
 
 - `web/src/lib/deferredDelete.ts` ([FE-071-undo-bill-delete-without-copies](FE-071-undo-bill-delete-without-copies.md)) and how bills use it.
+- [The design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ), page "New expense drawer", "Edit an expense".
 
 ## Design
 
