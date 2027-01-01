@@ -36,10 +36,12 @@ Session = Annotated[AsyncSession, Depends(get_session)]
 expenses_router = APIRouter(prefix="/expenses", tags=["expenses"])
 
 _MEXICO_CITY_TZ = "America/Mexico_City"
-_BILL_CONFLICT = HTTPException(
-    status_code=status.HTTP_409_CONFLICT,
-    detail="This expense comes from a bill. Change or undo the payment in Bills.",
-)
+def _bill_conflict() -> HTTPException:
+    """A fresh exception per raise, like the other error factories."""
+    return HTTPException(
+        status_code=status.HTTP_409_CONFLICT,
+        detail="This expense comes from a bill. Change or undo the payment in Bills.",
+    )
 
 
 def _now_utc() -> datetime:
@@ -67,7 +69,13 @@ async def _expense_or_404(session: AsyncSession, expense_id: UUID) -> Expense:
 def _future_error() -> HTTPException:
     return HTTPException(
         status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-        detail=[{"loc": ["body", "spentOn"], "msg": "must not be in the future"}],
+        detail=[
+            {
+                "type": "value_error",
+                "loc": ["body", "spentOn"],
+                "msg": "must not be in the future",
+            }
+        ],
     )
 
 
@@ -138,8 +146,8 @@ async def update_expense(
 ) -> ExpenseOut:
     expense = await _expense_or_404(session, expense_id)
     changed = frozenset(patch.model_fields_set)
-    if is_bill_expense(expense) and bill_edit_refused(True, changed):
-        raise _BILL_CONFLICT
+    if bill_edit_refused(is_bill_expense(expense), changed):
+        raise _bill_conflict()
     # An unchanged date is never re-checked (absent is the MISSING sentinel,
     # distinct from an explicit `null`, which the schema already refused).
     if patch.spent_on is not MISSING and patch.spent_on > _today_in_mexico_city():
@@ -157,5 +165,5 @@ async def update_expense(
 async def delete_expense(session: Session, expense_id: UUID) -> None:
     expense = await _expense_or_404(session, expense_id)
     if is_bill_expense(expense):
-        raise _BILL_CONFLICT
+        raise _bill_conflict()
     await repository.delete_expense(session, expense)

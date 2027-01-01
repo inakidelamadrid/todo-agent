@@ -111,3 +111,4 @@ Should *not* be in the diff: totals, inbox or bill changes.
 - Bill-link expenses are seeded straight into the database in tests: creating them over the API is BE-145's job.
 - Mexico City has no DST since 2022 (fixed UTC-6); the "UTC is already tomorrow" test pins 05:00Z → 23:00 the previous day.
 - Range check: "at most 366 days" counts distinct days, so Jan 1 → Jan 1 next year passes, Jan 2 next year fails.
+- Review round 1: `_bill_conflict()` is now the same kind of factory as `_not_found`/`_future_error` (no shared exception instance); the PATCH guard passes `is_bill_expense(expense)` into `bill_edit_refused` instead of a literal `True`; `_future_error`'s detail item now carries `"type": "value_error"` like Pydantic's body; added the mixed `note + amountCents` PATCH case and an empty `{}` PATCH on a plain expense. The `= MISSING` defaults stay unannotated for type checkers: this repo runs ruff only.

@@ -309,6 +309,34 @@ def test_bill_expense_note_can_be_edited(db_client: TestClient, monkeypatch) -> 
     assert body["billPeriod"] == "2026-06"
 
 
+def test_bill_expense_note_plus_amount_is_409(db_client: TestClient, monkeypatch) -> None:
+    """The mixed case the reviewer feared: even a valid note is refused when mixed."""
+    _pin_now(monkeypatch, "2026-06-15T12:00:00+00:00")
+    seeded = _seed_bill_expense(db_client)
+
+    response = db_client.patch(
+        f"/expenses/{seeded['expense_id']}",
+        json={"note": "CFE", "amountCents": 9999},
+        headers=AUTH,
+    )
+    assert response.status_code == 409
+    assert response.json() == {
+        "detail": "This expense comes from a bill. Change or undo the payment in Bills."
+    }
+
+
+def test_plain_expense_accepts_an_empty_patch(db_client: TestClient, monkeypatch) -> None:
+    _pin_now(monkeypatch, "2026-06-15T12:00:00+00:00")
+    created = _create(db_client)
+
+    response = db_client.patch(f"/expenses/{created['id']}", json={}, headers=AUTH)
+    body = response.json()
+    assert response.status_code == 200
+    assert body["description"] == "Coffee"
+    assert body["amountCents"] == 6500
+    assert body["category"] == "other"
+
+
 def test_bill_expense_amount_and_delete_are_409(db_client: TestClient, monkeypatch) -> None:
     _pin_now(monkeypatch, "2026-06-15T12:00:00+00:00")
     seeded = _seed_bill_expense(db_client)
