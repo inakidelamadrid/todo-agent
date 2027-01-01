@@ -159,7 +159,8 @@ Marking a bill paid creates its expense in the same transaction, so one never ex
 
 ### 5.6 Expenses section (web)
 
-- A new `#expenses` screen in the navigation, with the period, the totals, the graphs and the list.
+- A new `#expenses` screen in the navigation, with the period, the totals, the graphs and the list. [Design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ), chosen by Nacho on 2027-01-01.
+- **Navigation:** grouped into Money (Bills, Expenses), Plan (Inbox, Tasks, What now?) and Other (Playground). On phones, a Menu button that is always visible lists every screen.
 - **Controls:** Week or Month, previous and next, MXN or USD, category, and payment type.
 - **List:** grouped by day, with description, category, payment type and amount.
 - **Add and edit:** the same sheet pattern as bills.
@@ -222,7 +223,7 @@ Unfolded on 2026-12-27.
 | 11 | [BE-145-record-expense-when-bill-paid](../tickets/backend/BE-145-record-expense-when-bill-paid.md) | Create, update and undo the expense with the payment | BE-138, BE-144, FE-071 |
 | 12 | [BE-146-add-expenses-for-paid-bills](../tickets/backend/BE-146-add-expenses-for-paid-bills.md) | One-time migration for past payments | BE-145 |
 | 13 | [FE-056-expense-types-and-client](../tickets/frontend/FE-056-expense-types-and-client.md) | Types, period rules and API client | BE-138 |
-| 14 | [FE-057-expenses-list-screen](../tickets/frontend/FE-057-expenses-list-screen.md) | `#expenses`, the period controls and the list | FE-056 |
+| 14 | [FE-057-expenses-list-screen](../tickets/frontend/FE-057-expenses-list-screen.md) | `#expenses`, the period controls and the list | FE-056, FE-078 |
 | 15 | [FE-058-add-and-edit-expense](../tickets/frontend/FE-058-add-and-edit-expense.md) | The form sheet | FE-057 |
 | 16 | [FE-059-delete-expense-with-undo](../tickets/frontend/FE-059-delete-expense-with-undo.md) | Delete and restore | FE-058, FE-071 |
 | 17 | [FE-060-accept-expense-in-inbox](../tickets/frontend/FE-060-accept-expense-in-inbox.md) | Edit and accept in the inbox | BE-143, FE-058 |
@@ -232,8 +233,9 @@ Unfolded on 2026-12-27.
 | 21 | [FE-064-show-spending-by-day](../tickets/frontend/FE-064-show-spending-by-day.md) | The first real graph | BE-140, FE-057, FE-063 |
 | 22 | [FE-065-show-trend-and-categories](../tickets/frontend/FE-065-show-trend-and-categories.md) | The other two graphs | FE-064 |
 | 23 | [FE-071-undo-bill-delete-without-copies](../tickets/frontend/FE-071-undo-bill-delete-without-copies.md) | Delete only when the Undo toast closes (needed before BE-145) | none |
+| 24 | [FE-078-group-nav-add-phone-menu](../tickets/frontend/FE-078-group-nav-add-phone-menu.md) | Money, Plan and Other, and a phone menu that lists every screen | none |
 
-- **Can start now, in parallel:** BE-135, FE-063 and FE-071.
+- **Can start now, in parallel:** BE-135, FE-063, FE-071 and FE-078.
 - **First useful result:** BE-135 to BE-138, then FE-056 to FE-058: expenses by hand, without graphs or the parser.
 - **FE-071 was added while writing the tickets.** Today, Undo after deleting a bill creates a copy of it and pays it again. Once payments record expenses, that would count the money twice, so BE-145 waits for it.
 - **Pull requests never go straight to `main`.** `BE-` tickets branch from and target `feat/expenses-backend`; `FE-` tickets use `feat/expenses-frontend`. Each ticket says so in `PR target`.
