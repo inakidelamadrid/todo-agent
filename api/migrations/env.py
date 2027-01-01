@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 # Register ORM tables on Base.metadata.
 from app.bills import models as _models  # noqa: F401
 from app.db import Base
+from app.expenses import models as _expense_models  # noqa: F401
 from app.focus import models as _focus_models  # noqa: F401
 from app.inbox import models as _inbox_models  # noqa: F401
 from app.now import models as _now_models  # noqa: F401
