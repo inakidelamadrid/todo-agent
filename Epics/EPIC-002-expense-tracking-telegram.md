@@ -159,7 +159,7 @@ Marking a bill paid creates its expense in the same transaction, so one never ex
 
 ### 5.6 Expenses section (web)
 
-- A new `#expenses` screen in the navigation, with the period, the totals, the graphs and the list. [Design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ), chosen by Nacho on 2027-01-01.
+- A new `#expenses` screen in the navigation, with the period, the totals, the graphs and the list. The [design](assets/EPIC-002-design/README.md) was chosen by Nacho on 2027-01-01.
 - **Navigation:** grouped into Money (Bills, Expenses), Plan (Inbox, Tasks, What now?) and Other (Playground). On phones, a Menu button that is always visible lists every screen.
 - **Controls:** Week or Month, previous and next, MXN or USD, category, and payment type.
 - **List:** grouped by day, with description, category, payment type and amount.

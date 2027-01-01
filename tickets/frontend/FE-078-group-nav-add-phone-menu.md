@@ -33,7 +33,7 @@ A wider phone can be worse, because the product name appears from 420px and take
 - `web/src/components/AppShell.tsx`, `web/src/lib/screen.ts` and `web/src/screens.tsx`.
 - `web/src/features/auth/AccountControl.tsx` and `web/src/components/ui/sheet.tsx` (Base UI dialog: focus, Esc and scroll lock).
 - `DESIGN.md`: Navigation.
-- [The design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ), page "Navigation".
+- The design: [rail](../../Epics/assets/EPIC-002-design/nav-rail.png), [phone strip at 320px](../../Epics/assets/EPIC-002-design/nav-phone-320.png) and [phone menu](../../Epics/assets/EPIC-002-design/nav-phone-menu.png). They also show Expenses, which FE-057 adds.
 
 ## Design
 
@@ -97,6 +97,7 @@ Update `DESIGN.md`, Navigation, in the same pull request.
 ## Acceptance criteria
 
 - [ ] At 320, 360, 390, 430 and 767px, as admin and not, the Menu button is fully visible and the menu lists every screen
+- [ ] The rail, the strip and the menu match the pictures
 - [ ] Adding a screen without a group fails the build
 - [ ] The menu works with the keyboard, and focus returns to its button
 - [ ] Sign out works from the menu on phones and from the rail on desktop

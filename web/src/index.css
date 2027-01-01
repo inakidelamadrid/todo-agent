@@ -70,6 +70,7 @@
 
 /* Midnight transit: porcelain light theme, midnight enamel dark theme. */
 :root {
+    --chart-1: #0B7F92;
     --radius: 0.5rem;
     --background: #EEF1F6;
     --foreground: #0B1230;
@@ -104,6 +105,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
+    --chart-1: #2FB5C9;
     --background: #0B1230;
     --foreground: #F2F4F7;
     --card: #08102A;
@@ -137,6 +139,7 @@
 }
 
 :root[data-theme="dark"] {
+  --chart-1: #2FB5C9;
   --background: #0B1230;
   --foreground: #F2F4F7;
   --card: #08102A;
