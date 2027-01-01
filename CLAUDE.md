@@ -24,6 +24,15 @@ make web-test && make web-build
 - On `EBADENGINE`, switch Node. Never use `--force`, turn off `engine-strict`, or edit `engines` to get past it.
 - To change the version, update `.nvmrc`, `engines` and the lockfile together, in their own ticket.
 
+## Database setup: director only
+
+Every clone shares the same Postgres and Redis containers. Only the **director**, working in the `todo-agent` clone, may change their setup. The backend, frontend and reviewer roles never do, even to fix a broken database: stop and ask the director.
+
+- **Director only:** `make db-up`, `db-down`, `db-restart` and `db-reset`; any `docker` command that creates, stops or removes these containers or their volumes; and edits to `.env.db` (in any clone), `.env.db.example`, `docker-compose.yml` and `scripts/db-guard.sh`.
+- **Any role:** `db-status`, `db-logs`, `db-psql`, `db-backup`, `db-test-create`, `db-test-reset`, `api-migrate`, `api-dev` and `api-test`. Migrations in `api/migrations/` stay backend work.
+- `scripts/db-guard.sh` refuses the four `make` targets unless the clone has the local git setting `todo-agent.release=true`, the push gate's mark. Never set it in another clone.
+- It also refuses a `.env.db` with a missing or empty setting. It can't see direct `docker` commands or file edits, so the rule itself covers those.
+
 ## Code style: functional programming
 
 Applies to the whole codebase: frontend controllers, models, and backend.
