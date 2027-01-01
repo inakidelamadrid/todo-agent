@@ -47,6 +47,13 @@ describe('AppShell', () => {
 
     expect(html.match(/<a\b/g)).toHaveLength(count)
     for (const item of visible) expect(html).toContain(`href="${item.href}"`)
+    const rows = [...html.matchAll(/<a\b[^>]*class="([^"]+)"/g)].map((match) => match[1])
+    expect(rows).toHaveLength(count)
+    for (const row of rows) {
+      expect(row).toContain('justify-start')
+      expect(row).toContain('pl-5')
+      expect(row).not.toContain('justify-center')
+    }
     expect(html).toContain('Money')
     expect(html).toContain('Plan')
     expect(html.includes('Other')).toBe(isAdmin)

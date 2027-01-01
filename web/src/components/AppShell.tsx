@@ -35,8 +35,11 @@ const NavLink = ({ item, menu = false, currentRef, onSelect }: {
     aria-current={item.current ? 'page' : undefined}
     onClick={onSelect}
     className={cn(
-      'relative flex shrink-0 items-center gap-3 rounded-md px-3 py-2 text-sm font-medium outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:min-w-11 max-md:justify-center max-md:focus-visible:ring-inset',
-      menu && 'min-h-11 w-full',
+      'relative flex shrink-0 items-center gap-3 rounded-md py-2 text-sm font-medium outline-none transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 max-md:min-w-11 max-md:focus-visible:ring-inset',
+      menu
+        // Menu rows are flush left: nav padding 12px + heading padding 12px, then 8px past the heading's start.
+        ? 'min-h-11 w-full justify-start pr-3 pl-5'
+        : 'px-3 max-md:justify-center',
       item.current ? 'bg-white/8' : 'text-[#C3CDE8] hover:bg-white/5 hover:text-rail-foreground',
     )}
   >
