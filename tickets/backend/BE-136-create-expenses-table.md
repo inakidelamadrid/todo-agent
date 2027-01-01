@@ -1,6 +1,6 @@
 # BE-136: `expenses` table and migration
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
@@ -101,3 +101,7 @@ Should *not* be in the diff: queries, routes, changes to `payments`.
 - Creating expenses from payments → [BE-145-record-expense-when-bill-paid](BE-145-record-expense-when-bill-paid.md).
 
 ## Notes / log
+
+- Branch `idelamadrid/BE-136` from `feat/expenses-backend` (PR target per CLAUDE.md), after BE-135 merged there (PR #143).
+- Migration `7b28f757d301` chains after `382265fa31d7`; `uv run alembic heads` still reports one head.
+- Verified: `make db-test-reset` applied the migration; `downgrade -1` removed the table and `upgrade head` restored it; `\d expenses` matches the spec; `make api-test` 662 passed (schema 10, models 7).
