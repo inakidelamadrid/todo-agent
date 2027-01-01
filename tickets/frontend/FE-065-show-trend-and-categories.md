@@ -42,7 +42,9 @@ None new.
 - Clicking a category sets the filter; clicking it again clears it. "Everything else" isn't clickable.
 - While a category filter is on, this graph becomes one line: "Only Transport", with **Show all**.
 
-**Layout:** side by side on desktop, stacked on phones.
+**Comparison** under each total: "$154.20 more than December at this point". A period in progress is compared with the same number of days of the one before, a finished period with all of it. It needs one extra summary request per currency. `comparePeriods` is pure, in `model/graphs.ts`.
+
+**Layout:** side by side on desktop, trend on the left, and stacked on phones. Both sit under the day graph and above the list, as in [the design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ).
 
 ## Steps
 
@@ -56,6 +58,7 @@ None new.
 - `the 6-month trend crosses new year`
 - `categories after the seventh are grouped, and the total is unchanged`
 - `clicking a category twice clears the filter`
+- `a period in progress is compared with the same days of the one before`
 
 ## Acceptance criteria
 

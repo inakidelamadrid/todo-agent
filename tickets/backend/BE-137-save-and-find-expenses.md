@@ -1,6 +1,6 @@
 # BE-137: Expense repository
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.2
@@ -96,3 +96,7 @@ Should *not* be in the diff: totals, routes.
 - Totals → [BE-139-total-expenses-by-period](BE-139-total-expenses-by-period.md).
 
 ## Notes / log
+
+- Branch `idelamadrid/BE-137` from `feat/expenses-backend`, after BE-136 merged (PR #145).
+- `get_expense` is `session.get`; the rest follow `bills/repository.py` one-to-one, including `update_expense` refresh to reload `updated_at`.
+- Repository functions never commit; tests commit explicitly and assert before committing (expire-on-commit would otherwise trigger a lazy refresh outside the greenlet).

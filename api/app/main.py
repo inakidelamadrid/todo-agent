@@ -17,6 +17,7 @@ from fastapi import Depends, FastAPI
 
 from app.bills.router import bills_router, payments_router
 from app.db import build_engine, dispose_engine
+from app.expenses.router import expenses_router
 from app.focus.router import focus_router
 from app.http_cache import no_store
 from app.inbox.dev_parser import dev_split_parser
@@ -147,6 +148,7 @@ def create_app() -> FastAPI:
     app.include_router(now_router, dependencies=[Depends(require_principal)])
     app.include_router(focus_router, dependencies=[Depends(require_principal)])
     app.include_router(inbox_router, dependencies=[Depends(require_principal)])
+    app.include_router(expenses_router, dependencies=[Depends(require_principal)])
     # A person, not a script: machines get 403 here (BE-064).
     app.include_router(me.router, dependencies=[Depends(require_user)])
     # Admin-only debugger playground, 404 when the switch is off (BE-068).

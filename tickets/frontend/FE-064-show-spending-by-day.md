@@ -34,7 +34,7 @@ None new.
 
 - `api/client.ts`: `getSummary({ from, to, bucket, currency, category?, paymentType? })`.
 - `model/graphs.ts` (new, pure): `toDayBars(summary)` and `describeDays(summary)`, which writes the text version, such as "MXN 1,240.00 this week. Highest: Thursday, MXN 450.00."
-- `components/SpendingByDay.tsx` (new): a panel between the total and the list.
+- `components/SpendingByDay.tsx` (new): a full-width panel between the totals and the list, as in [the design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ). Only the highest bar carries its value.
 - The store loads the summary with the list, and with the same filters. The two succeed or fail separately: if the graph fails, its panel offers **Try again** and the list still works.
 - Clicking a day scrolls to that day in the list.
 - Reload the summary after an expense is added, changed or deleted. While a delete waits in its toast, subtract it, so that the graph and the total agree.

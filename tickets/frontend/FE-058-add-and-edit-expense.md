@@ -21,7 +21,8 @@ Hand entry covers cash and everything the parser never saw. The fields are their
 ## Read first
 
 - `web/src/features/bills/components/BillFormSheet.tsx`: draft, validation and server field errors.
-- `web/src/features/inbox/components/EditItemSheet.tsx`: bottom sheet on phones, 44px targets.
+- `web/src/features/inbox/components/EditItemSheet.tsx`: 44px targets on phones.
+- [The design](https://claude.ai/artifact/TbZ1AKfK3QCDVqW5X277jJ), page "New expense drawer". Nacho chose drawer A on 2027-01-01: the same right-hand sheet as a bill, full width on phones, with Currency beside Amount and Paid with beside Date.
 
 ## Design
 
