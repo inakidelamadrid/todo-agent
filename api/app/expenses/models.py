@@ -40,7 +40,8 @@ class Expense(Base):
     spent_on: Mapped[date]
     note: Mapped[str] = mapped_column(String(200), default="")
     inbox_item_id: Mapped[UUID | None] = mapped_column(
-        ForeignKey("inbox_items.id", ondelete="SET NULL"), nullable=True
+        ForeignKey("inbox_items.id", name="fk_expenses_inbox_item", ondelete="SET NULL"),
+        nullable=True,
     )
     bill_id: Mapped[UUID | None] = mapped_column(nullable=True)
     bill_period: Mapped[str | None] = mapped_column(String(7), nullable=True)

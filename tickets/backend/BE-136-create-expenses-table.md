@@ -74,6 +74,8 @@ Deleting a bill deletes its payments, which clears the link and **keeps** the ex
 - `test_half_a_bill_link_is_refused`
 - `test_deleting_a_bill_keeps_its_expense_and_clears_both_columns`
 - `test_unknown_category_is_refused`
+- `test_amount_out_of_range_is_refused` (0 and `MAX_CENTS + 1`)
+- `test_unknown_currency_is_refused`
 
 ## Acceptance criteria
 
@@ -105,3 +107,4 @@ Should *not* be in the diff: queries, routes, changes to `payments`.
 - Branch `idelamadrid/BE-136` from `feat/expenses-backend` (PR target per CLAUDE.md), after BE-135 merged there (PR #143).
 - Migration `7b28f757d301` chains after `382265fa31d7`; `uv run alembic heads` still reports one head.
 - Verified: `make db-test-reset` applied the migration; `downgrade -1` removed the table and `upgrade head` restored it; `\d expenses` matches the spec; `make api-test` 662 passed (schema 10, models 7).
+- Review round 1: inbox FK named `fk_expenses_inbox_item` (matches `fk_expenses_bill_payment`); added refusal tests for amount 0 / over `MAX_CENTS` and unknown currency. Timestamps confirm: `DateTime without timezone` + `server_default now()` + ORM `onupdate` — exactly like `bills` (container TZ is UTC); no code change, both tables would drift together if that ever changes.

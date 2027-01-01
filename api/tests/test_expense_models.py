@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from app.bills.schemas import MAX_CENTS
 from app.settings import Settings
 
 
@@ -185,6 +186,25 @@ def test_unknown_category_is_refused(migrated_test_db: str):
     async def scenario(session: AsyncSession):
         with pytest.raises(IntegrityError):
             await session.execute(_EXPENSE_SQL, _expense_values(category="luxury"))
+            await session.commit()
+
+    asyncio.run(_with_session(migrated_test_db, scenario))
+
+
+@pytest.mark.parametrize("cents", [0, MAX_CENTS + 1])
+def test_amount_out_of_range_is_refused(migrated_test_db: str, cents: int):
+    async def scenario(session: AsyncSession):
+        with pytest.raises(IntegrityError):
+            await session.execute(_EXPENSE_SQL, _expense_values(amount_cents=cents))
+            await session.commit()
+
+    asyncio.run(_with_session(migrated_test_db, scenario))
+
+
+def test_unknown_currency_is_refused(migrated_test_db: str):
+    async def scenario(session: AsyncSession):
+        with pytest.raises(IntegrityError):
+            await session.execute(_EXPENSE_SQL, _expense_values(currency="EUR"))
             await session.commit()
 
     asyncio.run(_with_session(migrated_test_db, scenario))

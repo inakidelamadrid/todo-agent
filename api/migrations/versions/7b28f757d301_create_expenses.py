@@ -39,7 +39,7 @@ def upgrade() -> None:
     sa.CheckConstraint('char_length(description) BETWEEN 1 AND 120', name='ck_expenses_description_len'),
     sa.CheckConstraint('char_length(note) <= 200', name='ck_expenses_note_len'),
     sa.ForeignKeyConstraint(['bill_id', 'bill_period'], ['payments.bill_id', 'payments.period'], name='fk_expenses_bill_payment', ondelete='SET NULL'),
-    sa.ForeignKeyConstraint(['inbox_item_id'], ['inbox_items.id'], ondelete='SET NULL'),
+    sa.ForeignKeyConstraint(['inbox_item_id'], ['inbox_items.id'], ondelete='SET NULL', name='fk_expenses_inbox_item'),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('bill_id', 'bill_period', name='uq_expenses_bill_payment'),
     sa.UniqueConstraint('inbox_item_id', name='uq_expenses_inbox_item')
