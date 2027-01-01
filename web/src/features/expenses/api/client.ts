@@ -9,7 +9,11 @@ import type { Expense, ExpenseCategory, ExpenseInput } from '../model/types'
 
 export { ApiError, isApiError, toFieldErrors, type FieldErrors } from '@/lib/api'
 
-/** Fields the server accepts when changing an expense; absent keys mean "leave it". */
+/** Fields the server accepts when changing an expense; absent keys mean "leave it".
+ *  A bill-linked expense (`billId` set) accepts only `note` — anything else answers 409 —
+ *  while a standalone expense takes any field. Only `paymentType` may be `null`;
+ *  another field sent as `null` answers 422. The later editor UI hides or disables
+ *  every field but `note` for bill-linked rows. */
 export type ExpensePatch = Partial<ExpenseInput>
 
 export interface ExpenseFilters {
@@ -60,8 +64,8 @@ export const createExpensesApi = (fetchImpl: Fetch = (...args) => fetch(...args)
       (await request<readonly ExpenseDto[]>('GET', queryOf(filters))).map(toExpense),
     createExpense: async (input: ExpenseInput): Promise<Expense> => toExpense(await request<ExpenseDto>('POST', '/expenses', input)),
     updateExpense: async (id: string, patch: ExpensePatch): Promise<Expense> =>
-      toExpense(await request<ExpenseDto>('PATCH', `/expenses/${id}`, patch)),
-    deleteExpense: (id: string): Promise<void> => request<void>('DELETE', `/expenses/${id}`),
+      toExpense(await request<ExpenseDto>('PATCH', `/expenses/${encodeURIComponent(id)}`, patch)),
+    deleteExpense: (id: string): Promise<void> => request<void>('DELETE', `/expenses/${encodeURIComponent(id)}`),
   }
 }
 

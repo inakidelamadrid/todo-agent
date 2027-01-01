@@ -39,17 +39,17 @@ export const createBillsApi = (fetchImpl: Fetch = (...args) => fetch(...args), b
     listBills: async (): Promise<readonly Bill[]> => (await request<readonly BillDto[]>('GET', '/bills')).map(toBill),
     createBill: async (input: BillInput): Promise<Bill> => toBill(await request<BillDto>('POST', '/bills', input)),
     updateBill: async (id: string, patch: Partial<BillInput>): Promise<Bill> =>
-      toBill(await request<BillDto>('PATCH', `/bills/${id}`, patch)),
-    deleteBill: (id: string): Promise<void> => request<void>('DELETE', `/bills/${id}`),
+      toBill(await request<BillDto>('PATCH', `/bills/${encodeURIComponent(id)}`, patch)),
+    deleteBill: (id: string): Promise<void> => request<void>('DELETE', `/bills/${encodeURIComponent(id)}`),
     listPayments: (month: MonthKey): Promise<readonly Payment[]> =>
       request<readonly Payment[]>('GET', `/payments?month=${encodeURIComponent(month)}`),
     putPayment: (payment: Payment): Promise<Payment> =>
-      request<Payment>('PUT', `/bills/${payment.billId}/payments/${payment.period}`, {
+      request<Payment>('PUT', `/bills/${encodeURIComponent(payment.billId)}/payments/${encodeURIComponent(payment.period)}`, {
         actualCents: payment.actualCents,
         paidAt: payment.paidAt,
       }),
     deletePayment: (billId: string, period: MonthKey): Promise<void> =>
-      request<void>('DELETE', `/bills/${billId}/payments/${period}`),
+      request<void>('DELETE', `/bills/${encodeURIComponent(billId)}/payments/${encodeURIComponent(period)}`),
   }
 }
 
