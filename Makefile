@@ -8,36 +8,26 @@ TEST_DB_NAME = $(if $(filter test,$(db)),$(or $(POSTGRES_DB),$(shell awk -F= '$$
 POSTGRES_DB_ENV = $(if $(filter test,$(db)),POSTGRES_DB="$(TEST_DB_NAME)")
 DUMP_PARSER_ENV = $(if $(filter test,$(db)),DUMP_PARSER="$(or $(DUMP_PARSER),off)")
 
-.PHONY: help check-env db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check health-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-prod web-test web-build
+.PHONY: help check-env check-director db-up db-down db-restart db-status db-logs db-psql db-redis-cli db-backup db-reset db-test-create db-test-reset check-db-option api-migrate api-revision api-test deployreqs-list deployreqs-add infra-test release-check health-check hooks-install make-schemas api-dev telegram-check telegram-webhook telegram-info telegram-bot-cleanup clerk-key-check clerk-key-fix web-dev web-prod web-test web-build
 
 help: ## List available targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*?## ' $(MAKEFILE_LIST) | \
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-14s\033[0m %s\n", $$1, $$2}'
 
-check-env: # Internal guard: .env.db must exist and have real passwords
-	@test -f $(ENV_FILE) || { \
-		echo "✗ $(ENV_FILE) not found."; \
-		echo "  Run: cp .env.db.example .env.db  — then set both passwords (no 'change-me')."; \
-		exit 1; }
-	@! grep -qE '^POSTGRES_PASSWORD=change-me[[:space:]]*$$' $(ENV_FILE) || { \
-		echo "✗ POSTGRES_PASSWORD in $(ENV_FILE) is still 'change-me'. Choose a real password."; \
-		exit 1; }
-	@! grep -qE '^REDIS_PASSWORD=change-me[[:space:]]*$$' $(ENV_FILE) || { \
-		echo "✗ REDIS_PASSWORD in $(ENV_FILE) is still 'change-me'. Choose a real password."; \
-		exit 1; }
-	@! grep -qE '^POSTGRES_PASSWORD=[[:space:]]*$$' $(ENV_FILE) || { \
-		echo "✗ POSTGRES_PASSWORD in $(ENV_FILE) is empty."; exit 1; }
-	@! grep -qE '^REDIS_PASSWORD=[[:space:]]*$$' $(ENV_FILE) || { \
-		echo "✗ REDIS_PASSWORD in $(ENV_FILE) is empty."; exit 1; }
+check-env: # Internal guard: .env.db must hold every setting, with real passwords
+	@scripts/db-guard.sh env $(ENV_FILE)
 
-db-up: check-env ## Start Postgres and Redis, wait until healthy
+check-director: # Internal guard: only the director's clone changes the database setup
+	@scripts/db-guard.sh director
+
+db-up: check-director check-env ## Director only: start Postgres and Redis, wait until healthy
 	@$(COMPOSE) up -d --wait
 	@echo "✓ Databases are up and healthy. Try: make db-status"
 
-db-down: ## Stop and remove the containers (data is kept)
+db-down: check-director ## Director only: stop and remove the containers (data is kept)
 	@$(COMPOSE) down
 
-db-restart: db-down db-up ## Stop, then start both databases again
+db-restart: check-director check-env db-down db-up ## Director only: stop, then start both databases again
 
 db-status: check-env ## Show containers and health
 	@$(COMPOSE) ps
@@ -57,7 +47,7 @@ db-backup: check-db-option check-env ## Dump Postgres to backups/<timestamp>.sql
 		> backups/$(if $(filter test,$(db)),test-,)$$(date +%Y%m%d-%H%M%S).sql
 	@echo "✓ Backup written to backups/ (latest: $$(ls -t backups | head -1))"
 
-db-reset: check-db-option check-env ## Destructive: remove containers AND volumes (asks for confirmation)
+db-reset: check-director check-db-option check-env ## Director only, destructive: remove containers AND volumes (asks for confirmation)
 	@base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
 	read -p "Type 'reset' to delete BOTH dev ($$base_db) and test ($${base_db}_test) databases: " answer; \
 	if [ "$$answer" = "reset" ]; then \
@@ -69,7 +59,7 @@ db-reset: check-db-option check-env ## Destructive: remove containers AND volume
 
 check-db-running: check-env # Internal: Postgres must be up
 	@$(COMPOSE) ps --status running --services 2>/dev/null | grep -q '^postgres$$' || { \
-		echo "✗ Postgres is not running — run: make db-up"; exit 1; }
+		echo "✗ Postgres is not running — the director runs: make db-up (in todo-agent)"; exit 1; }
 
 db-psql db-backup api-migrate api-dev: DB_TEST_ALLOWED := 1
 db-reset api-revision: DB_TEST_ALLOWED := 0
@@ -83,7 +73,7 @@ check-db-option: # Internal: validate db=test and require the persistent test DB
 	fi
 	@if [ "$(db)" = "test" ] && [ "$(DB_TEST_ALLOWED)" = "1" ]; then \
 		$(COMPOSE) ps --status running --services 2>/dev/null | grep -q '^postgres$$' || { \
-			echo "✗ Postgres is not running — run: make db-up"; exit 1; }; \
+			echo "✗ Postgres is not running — the director runs: make db-up (in todo-agent)"; exit 1; }; \
 		if ! $(COMPOSE) exec -T postgres sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "SELECT datname FROM pg_database"' < /dev/null \
 			| grep -qx "$(TEST_DB_NAME)"; then \
 			echo "✗ Test database $(TEST_DB_NAME) not found. Run: make db-test-create"; exit 1; \

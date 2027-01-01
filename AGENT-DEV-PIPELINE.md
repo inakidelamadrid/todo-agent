@@ -29,9 +29,11 @@ flowchart LR
 |---|---|---|---|---|---|
 | **Dispatcher** | You. Assigns tickets, approves every commit, push, PR and merge, sets priority | — | anywhere | everything | — |
 | **Mapmaker** | Planner. Writes epics and unfolds them into tickets | Claude Code | `todo-agent` (main workspace) | `Epics/`, `tickets/`, docs | application code |
-| **Platform** | Frontend builder. What the passenger sees | Gemini CLI | `todo-agent-frontend` | `web/`, its own `FE-` ticket | `api/`, `BE-` tickets |
-| **Engine** | Backend builder. What moves the train | pi coding agent + Ollama (`kimi-k3:cloud` so far) | `todo-agent-backend` | `api/`, `Makefile`, Docker, its own `BE-` ticket | `web/`, `FE-` tickets |
-| **Signal** *(proposed)* | Reviewer. Reads what was merged, reports, keeps `CLAUDE.md` true | Claude Code | `todo-agent-reviewer` (new clone) | `reviews/`, `CLAUDE.md`, ticket `Status` | application code |
+| **Platform** | Frontend builder. What the passenger sees | Gemini CLI | `todo-agent-frontend` | `web/`, its own `FE-` ticket | `api/`, `BE-` tickets, the database setup |
+| **Engine** | Backend builder. What moves the train | pi coding agent + Ollama (`kimi-k3:cloud` so far) | `todo-agent-backend` | `api/`, `Makefile`, its own `BE-` ticket | `web/`, `FE-` tickets, the database setup |
+| **Signal** *(proposed)* | Reviewer. Reads what was merged, reports, keeps `CLAUDE.md` true | Claude Code | `todo-agent-reviewer` (new clone) | `reviews/`, `CLAUDE.md`, ticket `Status` | application code, the database setup |
+
+**The database setup belongs to the director**, who works in `todo-agent`: the containers, `.env.db` and `docker-compose.yml`. No builder or reviewer changes it; see "Database setup: director only" in `CLAUDE.md`.
 
 Why three builders' worth of separation: each clone has its own working tree and branch, so two agents never edit the same files at the same time, and each diff you review comes from one agent doing one ticket.
 
