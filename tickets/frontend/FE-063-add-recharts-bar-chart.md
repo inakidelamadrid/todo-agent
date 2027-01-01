@@ -21,6 +21,7 @@ A chart library brings its own look. This ticket settles style, themes, size and
 ## Read first
 
 - `DESIGN.md`: The Two Inks Rule, The Line Ink Rule, The Flat Plate Rule, Motion.
+- The design: [notes](../../Epics/assets/EPIC-002-design/README.md), [dark](../../Epics/assets/EPIC-002-design/dashboard-dark.png), [light](../../Epics/assets/EPIC-002-design/dashboard-light.png) and [phone](../../Epics/assets/EPIC-002-design/dashboard-phone.png). All three graphs on it use this one component.
 - `web/src/index.css`: `--color-chart-1` is mapped in the theme, but `--chart-1` has no value yet.
 - The Recharts docs for `BarChart`, `ResponsiveContainer` and `accessibilityLayer`: https://recharts.org/. Check the current names; don't write them from memory.
 
@@ -41,20 +42,24 @@ It needs `react-is` as a peer; install the version that matches our React.
 **`web/src/components/chart/BarChart.tsx`** (new), presentational:
 
 ```ts
-interface BarDatum { readonly key: string; readonly label: string; readonly value: number }
+interface BarDatum { readonly key: string; readonly label: string; readonly value: number; readonly note?: string } // note: "so far"
 interface BarChartProps {
   readonly data: readonly BarDatum[]
   readonly layout?: 'columns' | 'rows'      // rows = ranked, horizontal
   readonly format: (value: number) => string
   readonly summary: string                  // the text for screen readers
-  readonly highlightedKey?: string
+  readonly highlightedKey?: string          // the others use --chart-rest; without it, all use --chart-1
+  readonly valueLabels?: 'none' | 'highest' | 'all'
+  readonly showScale?: boolean              // the value scale and its grid
   readonly onSelect?: (key: string) => void
 }
 ```
 
-- **Colour:** define `--chart-1` as a light and dark pair in `index.css`, in all three theme blocks. It must differ from the four line inks and the state colours, with at least 3:1 contrast against the card. Record it in `DESIGN.md` as the chart ink. The design uses teal, `#2FB5C9` in dark and `#0B7F92` in light, and `#4A5D94` / `#AEB9D0` for bars that aren't highlighted (`--chart-rest`).
+- **Colour:** define `--chart-1` as a light and dark pair in `index.css`, in all three theme blocks. It must differ from the four line inks and the state colours, with at least 3:1 contrast against the card. Record it in `DESIGN.md` as the chart ink. Use the values of `--chart-1` and `--chart-rest` in the design notes: both pass 3:1. If FE-057 already added `--chart-1`, keep it.
 - **Style:** flat bars with 4px outer corners, hairline horizontal grid, no vertical grid, muted tabular tick labels, no legend, gradient or shadow.
 - **Tooltip:** our popover style, with the label and the formatted value.
+- **Keyboard:** the chart is one tab stop. The arrow keys move between bars and show the tooltip, and Enter selects. A month must never add 31 tab stops.
+- **Touch:** at 390px a day's bar is about 9px wide, too narrow to hit. A tap anywhere in the plot picks the nearest bar above zero.
 - **Accessibility:** `summary` is always in the page, visually hidden, together with a table of the values.
 - **Motion:** bars grow over 300 ms, and not at all under `prefers-reduced-motion`.
 - **All zeros:** a flat baseline, never a broken scale.
@@ -83,6 +88,7 @@ interface BarChartProps {
 - [ ] `recharts` is in its own build file and isn't loaded on `#bills`
 - [ ] Only `web/src/components/chart/` imports `recharts`
 - [ ] The values can be read without seeing the chart
+- [ ] The chart is one tab stop, and a tap between two bars picks the nearest
 - [ ] No gradient, glow or line ink
 - [ ] Tests pass (`make web-test`) and the build passes (`make web-build`)
 - [ ] The pull request says that the change was not checked in a browser, unless Nacho asked for it
