@@ -1,12 +1,13 @@
+import type { DateKey } from '@/features/bills/model/types'
+
+export type { DateKey }
+
 /**
  * Week and month periods, pure. Every function works on the `YYYY-MM-DD`
  * parts and does its arithmetic with `Date.UTC`, never `new Date('2026-12-21')`
  * (parsed as UTC midnight, rendered in the local zone) and never the current
  * time: callers pass `today` when it matters.
  */
-
-/** Calendar date, `YYYY-MM-DD`. */
-export type DateKey = string
 
 export type PeriodKind = 'week' | 'month'
 
@@ -49,12 +50,13 @@ const addDays = (day: DateKey, by: number): DateKey => {
   return format({ year: shifted.getUTCFullYear(), month: shifted.getUTCMonth() + 1, day: shifted.getUTCDate() })
 }
 
-const addMonths = (day: DateKey, by: number): DateKey => {
-  const { year, month, day: dayOfMonth } = parse(day)
+/** A month start comes from `periodOf`, always on the 1st; shifting moves it whole. */
+const addMonths = (monthStart: DateKey, by: number): DateKey => {
+  const { year, month } = parse(monthStart)
   const total = (month - 1) + by
   const year2 = year + Math.floor(total / 12)
   const month2 = (((total % 12) + 12) % 12) + 1
-  return format({ year: year2, month: month2, day: Math.min(dayOfMonth, daysInMonth(year2, month2)) })
+  return format({ year: year2, month: month2, day: 1 })
 }
 
 /** The period a day falls in. Weeks start on Monday, also for a Sunday. */
@@ -71,12 +73,13 @@ export const periodOf = (kind: PeriodKind, day: DateKey): Period => {
 }
 
 /** First and last day of the period, both included. */
-export const periodRange = (period: Period): { from: DateKey; to: DateKey } =>
-  period.kind === 'week'
-    ? { from: period.start, to: addDays(period.start, 6) }
-    : (({ year, month }) => ({ from: period.start, to: format({ year, month, day: daysInMonth(year, month) }) }))(parse(period.start))
+export const periodRange = (period: Period): { from: DateKey; to: DateKey } => {
+  if (period.kind === 'week') return { from: period.start, to: addDays(period.start, 6) }
+  const { year, month } = parse(period.start)
+  return { from: period.start, to: format({ year, month, day: daysInMonth(year, month) }) }
+}
 
-/** Move by whole weeks or months; "January 31" shifted keeps month starts on the 1st. */
+/** Move by whole weeks or months; month starts stay on the 1st. */
 export const shiftPeriod = (period: Period, by: number): Period => ({
   kind: period.kind,
   start: period.kind === 'week' ? addDays(period.start, by * 7) : addMonths(period.start, by),
