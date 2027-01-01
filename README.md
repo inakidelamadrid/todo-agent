@@ -28,6 +28,7 @@ cp .env.db.example .env.db            # change BOTH passwords, genius
 cp api/.env.example api/.env          # fill in the keys
 cp web/.env.example web/.env.local    # publishable key only, NEVER the secret one
 
+git config --local todo-agent.release true   # main clone ONLY; it owns the databases
 make db-up                            # Postgres and Redis
 make api-migrate                      # build the tables
 make api-dev                          # API on 127.0.0.1:8000
