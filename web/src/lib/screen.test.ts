@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { resolveScreen, type ScreenDef, visibleNav } from './screen'
+import { groupNav, resolveScreen, type ScreenDef, visibleNav } from './screen'
 
-const def = (id: string, extra: Partial<ScreenDef> = {}): ScreenDef => ({ id, label: id, icon: null, render: () => null, ...extra })
+const def = (id: string, extra: Partial<ScreenDef> = {}): ScreenDef => ({ id, label: id, icon: null, group: 'plan', render: () => null, ...extra })
 
-const defs: readonly ScreenDef[] = [def('bills'), def('playground', { adminOnly: true }), def('dev-x', { devOnly: true })]
+const defs: readonly ScreenDef[] = [def('bills', { group: 'money' }), def('playground', { group: 'other', adminOnly: true }), def('dev-x', { devOnly: true })]
 
 const admin = { isAdmin: true, isDev: false }
 const member = { isAdmin: false, isDev: false }
@@ -34,5 +34,27 @@ describe('resolveScreen', () => {
 describe('visibleNav', () => {
   it('marks the current screen', () => {
     expect(visibleNav(defs, admin, 'playground').map((n) => n.current)).toEqual([false, true])
+  })
+})
+
+describe('groupNav', () => {
+  it('keeps group order and the order of screens within each group', () => {
+    const items = visibleNav([def('now'), def('bills', { group: 'money' }), def('inbox'), def('playground', { group: 'other' })], admin, 'bills')
+    expect(groupNav(items).map((group) => [group.label, group.items.map((item) => item.label)])).toEqual([
+      ['Money', ['bills']],
+      ['Plan', ['now', 'inbox']],
+      ['Other', ['playground']],
+    ])
+  })
+
+  it('leaves out an empty group', () => {
+    expect(groupNav(visibleNav(defs, member, 'bills')).map((group) => group.label)).toEqual(['Money'])
+  })
+
+  it('puts every visible screen in exactly one group', () => {
+    for (const ctx of [admin, member]) {
+      const items = visibleNav(defs, ctx, 'bills')
+      expect(groupNav(items).flatMap((group) => group.items).map((item) => item.href).sort()).toEqual(items.map((item) => item.href).sort())
+    }
   })
 })

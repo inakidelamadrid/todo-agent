@@ -24,8 +24,8 @@ export const AccountControl = () => {
   }
 
   return (
-    <div className="flex items-center md:flex-col md:items-stretch md:gap-2.5 md:border-t md:border-white/15 md:pt-5">
-      <p title={label} className="hidden truncate text-xs text-[#C3CDE8] md:block">
+    <div className="flex w-full flex-col items-stretch gap-2 md:gap-2.5 md:border-t md:border-white/15 md:pt-5">
+      <p title={label} className="truncate text-xs text-[#C3CDE8]">
         {label}
       </p>
       <button
@@ -34,10 +34,10 @@ export const AccountControl = () => {
         aria-label={actionLabel}
         title={label}
         onClick={handleSignOut}
-        className="inline-flex size-8 items-center justify-center gap-2 rounded-lg border border-white/25 bg-transparent font-heading text-sm font-semibold uppercase tracking-[0.06em] text-rail-foreground transition-colors outline-none select-none hover:border-white/60 hover:bg-white/8 focus-visible:border-[#6E95FF] focus-visible:ring-3 focus-visible:ring-[#6E95FF]/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 md:h-8 md:w-full md:justify-start md:px-2.5"
+        className="inline-flex h-11 w-full items-center justify-start gap-2 rounded-lg border border-white/25 bg-transparent px-3 font-heading text-sm font-semibold uppercase tracking-[0.06em] text-rail-foreground transition-colors outline-none select-none hover:border-white/60 hover:bg-white/8 focus-visible:border-[#6E95FF] focus-visible:ring-3 focus-visible:ring-[#6E95FF]/50 active:translate-y-px disabled:pointer-events-none disabled:opacity-50 md:h-8 md:px-2.5"
       >
         <LogOut className="size-4 shrink-0" aria-hidden="true" />
-        <span className="hidden md:inline">{actionLabel}</span>
+        <span>{actionLabel}</span>
       </button>
     </div>
   )
