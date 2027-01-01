@@ -21,6 +21,7 @@ If Undo created a new expense, it would lose its link to the inbox item. [FE-071
 ## Read first
 
 - `web/src/lib/deferredDelete.ts` ([FE-071-undo-bill-delete-without-copies](FE-071-undo-bill-delete-without-copies.md)) and how bills use it.
+- The design: [edit](../../Epics/assets/EPIC-002-design/drawer-edit.png).
 
 ## Design
 
@@ -33,7 +34,7 @@ None new.
 ## Details
 
 - `useExpensesStore.ts`: `hide(id)`, `show(id)` and `remove(id)`. Hidden expenses leave the list and the total, also after a reload.
-- `ExpenseFormSheet.tsx`: a quiet **Delete expense** button when editing. It isn't shown for a bill's expense.
+- `ExpenseFormSheet.tsx`: a quiet **Delete expense** button when editing: ghost, `text-destructive`, full width, under Cancel and Save changes. One press deletes, with no second confirmation as bills have, because Undo covers a mistake. It isn't shown for a bill's expense.
 - Toast: "Coffee deleted" with **Undo**.
 - If the API refuses, the row returns with "Couldn't delete Coffee."
 

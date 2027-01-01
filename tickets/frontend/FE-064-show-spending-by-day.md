@@ -21,6 +21,7 @@ It is the first graph with real numbers, and it sets how graphs load beside the 
 ## Read first
 
 - `web/src/components/chart/BarChart.tsx` and `web/src/features/expenses/store/useExpensesStore.ts`.
+- The design: [dark](../../Epics/assets/EPIC-002-design/dashboard-dark.png) and [phone](../../Epics/assets/EPIC-002-design/dashboard-phone.png), the panel "MXN by day".
 
 ## Design
 
@@ -34,9 +35,9 @@ None new.
 
 - `api/client.ts`: `getSummary({ from, to, bucket, currency, category?, paymentType? })`.
 - `model/graphs.ts` (new, pure): `toDayBars(summary)` and `describeDays(summary)`, which writes the text version, such as "MXN 1,240.00 this week. Highest: Thursday, MXN 450.00."
-- `components/SpendingByDay.tsx` (new): a panel between the total and the list.
+- `components/SpendingByDay.tsx` (new): a full-width panel between the totals and the list, titled "MXN by day" (or USD). The summary sits at the right of the title, and below it on phones. The plot is about 210px tall, with the value scale on the left. All bars use `--chart-1`, and only the highest carries its value. Today's label is in full ink.
 - The store loads the summary with the list, and with the same filters. The two succeed or fail separately: if the graph fails, its panel offers **Try again** and the list still works.
-- Clicking a day scrolls to that day in the list.
+- Selecting a day scrolls to that day in the list and highlights it briefly, without smooth scrolling under reduced motion.
 - Reload the summary after an expense is added, changed or deleted. While a delete waits in its toast, subtract it, so that the graph and the total agree.
 - Days that haven't come yet show no bar.
 

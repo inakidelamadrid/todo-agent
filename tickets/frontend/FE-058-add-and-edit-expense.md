@@ -21,7 +21,8 @@ Hand entry covers cash and everything the parser never saw. The fields are their
 ## Read first
 
 - `web/src/features/bills/components/BillFormSheet.tsx`: draft, validation and server field errors.
-- `web/src/features/inbox/components/EditItemSheet.tsx`: bottom sheet on phones, 44px targets.
+- `web/src/features/inbox/components/EditItemSheet.tsx`: 44px targets on phones.
+- The design: [add](../../Epics/assets/EPIC-002-design/drawer-add.png), [edit](../../Epics/assets/EPIC-002-design/drawer-edit.png), [from a bill](../../Epics/assets/EPIC-002-design/drawer-from-bill.png) and [phone](../../Epics/assets/EPIC-002-design/drawer-phone.png).
 
 ## Design
 
@@ -47,7 +48,24 @@ None new.
 | Date | today; `max` is today |
 | Note (optional) | empty |
 
-- **A bill's expense:** only the note is editable. The rest is read-only, with "This comes from a bill. Change or undo the payment in Bills." and a link to `#bills`.
+**Layout**, the same sheet as `BillFormSheet`: on the right, `sm:max-w-md`, full width on phones.
+
+- Fields go in the order of the table, with Currency (7rem) before Amount in one row, and Paid with beside Date in another.
+- The footer stays visible: **Cancel** (outline) and the submit button (scarlet), side by side.
+
+| | Title | Line below it | Submit |
+|---|---|---|---|
+| Add | Add an expense | It counts on the day you spent it. | Add expense |
+| Edit | Edit Running shoes | Changes show up in the list and the graphs. | Save changes |
+| From a bill | Electricity | A bill you paid | Save note |
+
+| Error | Message under the field |
+|---|---|
+| No description | Say what it was, like “Coffee”. |
+| No amount, or zero | Enter an amount above zero, like 65.00. |
+| A future date | Pick today or an earlier day. |
+
+- **A bill's expense:** only the note is editable. The amount, category, payment type and date are a read-only list, under "This comes from a bill. Change or undo the payment in Bills." and a link to `#bills`.
 - After saving, the list reloads. If the date is outside the period shown, the toast says so: "Saved in November."
 - Server errors appear on their field; anything else is a toast, and the form keeps its values.
 
@@ -67,6 +85,7 @@ None new.
 
 ## Acceptance criteria
 
+- [ ] The three forms match the pictures, without **Delete expense**, which is FE-059
 - [ ] Adding needs only a description and an amount
 - [ ] A failed save never loses what was typed
 - [ ] A bill's expense can't be changed here, except its note

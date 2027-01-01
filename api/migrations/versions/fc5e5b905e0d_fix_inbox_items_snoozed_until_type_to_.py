@@ -6,8 +6,8 @@ Create Date: 2026-11-28 10:15:36.320144
 """
 from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision: str = 'fc5e5b905e0d'
