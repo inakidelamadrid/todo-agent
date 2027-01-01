@@ -68,7 +68,9 @@ export const ExpensesScreen = () => {
     const saved = sheet.expense
       ? await expensesApi.updateExpense(sheet.expense.id, input)
       : await expensesApi.createExpense(input as ExpenseInput)
-    await load()
+    // The reload reports its own failures on the store (status 'error', never a throw), so
+    // a failed list refresh can never present a successful save as a failure.
+    await load().catch(() => undefined)
     const { from, to } = periodRange(period)
     const month = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${saved.spentOn}T00:00:00Z`))
     toast.success(saved.spentOn < from || saved.spentOn > to ? `Saved in ${month}.` : sheet.expense ? 'Expense updated' : 'Expense added')

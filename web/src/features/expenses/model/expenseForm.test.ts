@@ -36,6 +36,15 @@ describe('expense form', () => {
     expect(patchFromDraft(draft, before)).toEqual({ amountCents: 200_000 })
   })
 
+  it('an edit that changes nothing sends an empty patch', () => {
+    expect(patchFromDraft(toDraft(original(), 'MXN', TODAY), original())).toEqual({})
+  })
+
+  it('a bill-linked expense whose note is unchanged also sends an empty patch', () => {
+    const before = original({ billId: 'b1', billPeriod: '2027-01' })
+    expect(patchFromDraft(toDraft(before, 'MXN', TODAY), before)).toEqual({})
+  })
+
   it("a bill's expense sends only its note", () => {
     const before = original({ billId: 'b1', billPeriod: '2027-01' })
     const draft = { ...toDraft(before, 'MXN', TODAY), description: 'Changed elsewhere', amount: '1', note: 'Account 1234' }

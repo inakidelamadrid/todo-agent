@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -25,10 +25,15 @@ const SERVER_FIELD: Readonly<Record<string, keyof ExpenseDraft>> = {
 const toFormErrors = (errors: Readonly<Record<string, string>>): ExpenseFormErrors =>
   Object.fromEntries(Object.entries(errors).filter(([key]) => key in SERVER_FIELD).map(([key, message]) => [SERVER_FIELD[key], message]))
 
-const FormBody = ({ expense, currency, today, onSave, onCancel }: Omit<Props, 'open' | 'onOpenChange'> & { readonly onCancel: () => void }) => {
+interface BodyProps extends Omit<Props, 'open' | 'onOpenChange'> {
+  readonly saving: boolean
+  readonly onSavingChange: (saving: boolean) => void
+  readonly onCancel: () => void
+}
+
+const FormBody = ({ expense, currency, today, saving, onSave, onSavingChange, onCancel }: BodyProps) => {
   const [draft, setDraft] = useState(() => toDraft(expense, currency, today))
   const [touched, setTouched] = useState(false)
-  const [saving, setSaving] = useState(false)
   const [serverErrors, setServerErrors] = useState<ExpenseFormErrors>({})
   const errors = { ...serverErrors, ...(touched ? validateExpense(draft, today) : {}) }
   const set = <K extends keyof ExpenseDraft>(key: K, value: ExpenseDraft[K]) => {
@@ -41,9 +46,13 @@ const FormBody = ({ expense, currency, today, onSave, onCancel }: Omit<Props, 'o
       event.preventDefault()
       setTouched(true)
       if (saving || Object.keys(validateExpense(draft, today)).length > 0) return
-      setSaving(true)
+      const input = expense ? patchFromDraft(draft, expense) : fromDraft(draft)
+      // Nothing changed: closing is the whole edit, and an empty PATCH is a request the API may refuse.
+      if (expense && Object.keys(input).length === 0) return onCancel()
+      onSavingChange(true)
       try {
-        await onSave(expense ? patchFromDraft(draft, expense) : fromDraft(draft))
+        await onSave(input)
+        onSavingChange(false)
         onCancel()
       } catch (error) {
         const fields = isApiError(error) ? toFormErrors(error.fieldErrors) : {}
@@ -55,7 +64,7 @@ const FormBody = ({ expense, currency, today, onSave, onCancel }: Omit<Props, 'o
           })
         }
       } finally {
-        setSaving(false)
+        onSavingChange(false)
       }
     }}>
       <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
@@ -63,7 +72,7 @@ const FormBody = ({ expense, currency, today, onSave, onCancel }: Omit<Props, 'o
       </div>
       <SheetFooter className="border-t">
         <div className="flex gap-2">
-          <Button type="button" variant="outline" className="flex-1 max-md:h-11" onClick={onCancel}>Cancel</Button>
+          <Button type="button" variant="outline" className="flex-1 max-md:h-11" disabled={saving} onClick={onCancel}>Cancel</Button>
           <Button type="submit" className="flex-1 max-md:h-11" disabled={saving}>
             {saving ? 'Saving…' : expense?.billId ? 'Save note' : expense ? 'Save changes' : 'Add expense'}
           </Button>
@@ -73,14 +82,40 @@ const FormBody = ({ expense, currency, today, onSave, onCancel }: Omit<Props, 'o
   )
 }
 
-export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange, onSave }: Props) => (
-  <Sheet open={open} onOpenChange={onOpenChange}>
+export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange, onSave }: Props) => {
+  const [saving, setSavingState] = useState(false)
+  // The sheet must not close while a save is in flight: the ref reads the value synchronously,
+  // before the state re-render reaches onOpenChange.
+  const savingRef = useRef(false)
+  const handleSaving = (saving: boolean) => {
+    savingRef.current = saving
+    setSavingState(saving)
+  }
+  const handleOpenChange = (next: boolean) => {
+    if (!next && savingRef.current) return
+    onOpenChange(next)
+  }
+
+  return (
+    <Sheet open={open} onOpenChange={handleOpenChange}>
     <SheetContent className="w-full gap-0 sm:max-w-md">
       <SheetHeader className="border-b">
         <SheetTitle className="font-heading text-2xl font-semibold">{expense?.billId ? expense.description : expense ? `Edit ${expense.description}` : 'Add an expense'}</SheetTitle>
         <SheetDescription>{expense?.billId ? 'A bill you paid' : expense ? 'Changes show up in the list and the graphs.' : 'It counts on the day you spent it.'}</SheetDescription>
       </SheetHeader>
-      {open && <FormBody key={expense?.id ?? 'new'} expense={expense} currency={currency} today={today} onSave={onSave} onCancel={() => onOpenChange(false)} />}
+      {open && (
+        <FormBody
+          key={expense?.id ?? 'new'}
+          expense={expense}
+          currency={currency}
+          today={today}
+          saving={saving}
+          onSavingChange={handleSaving}
+          onSave={onSave}
+          onCancel={() => handleOpenChange(false)}
+        />
+      )}
     </SheetContent>
-  </Sheet>
-)
+    </Sheet>
+  )
+}

@@ -53,9 +53,9 @@ export const fromDraft = (draft: ExpenseDraft): ExpenseInput => ({
 
 const FIELDS = ['description', 'amountCents', 'currency', 'category', 'paymentType', 'spentOn', 'note'] as const
 
-/** Standalone edits send only changes; bill-linked expenses accept only their note. */
+/** Standalone edits send only changes: an empty patch when nothing changed; bill-linked expenses accept only their note. */
 export const patchFromDraft = (draft: ExpenseDraft, original: Expense): Partial<ExpenseInput> => {
   const next = fromDraft(draft)
-  if (original.billId) return { note: next.note }
+  if (original.billId) return next.note === original.note ? {} : { note: next.note }
   return Object.fromEntries(FIELDS.filter((key) => next[key] !== original[key]).map((key) => [key, next[key]]))
 }

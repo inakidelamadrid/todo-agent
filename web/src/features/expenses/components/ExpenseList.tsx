@@ -83,7 +83,7 @@ export const ExpenseList = ({ status, error, groups, currency, filtered, emptyTi
           <ul className="border-t">
             {group.items.map((item) => (
               <li key={item.id} className="border-t first:border-t-0">
-                <button type="button" aria-label={`Edit ${item.description}`} onClick={() => onEdit(item)} className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[minmax(0,1fr)_10rem_9rem_8rem] md:gap-4 md:px-6">
+                <button type="button" onClick={() => onEdit(item)} className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[minmax(0,1fr)_10rem_9rem_8rem] md:gap-4 md:px-6">
                   <div>
                     <Description item={item} />
                     <p className="mt-0.5 text-sm text-muted-foreground md:hidden">{CATEGORY_LABEL[item.category]} · {paymentTypeLabel(item.paymentType)}</p>
