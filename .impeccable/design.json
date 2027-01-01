@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-14T22:02:04+00:00",
+  "generatedAt": "2027-01-01T19:00:19+00:00",
   "title": "Design System: todo-agent",
   "extensions": {
     "colorMeta": {
@@ -564,7 +564,7 @@
       {
         "name": "sheet",
         "value": "0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1)",
-        "purpose": "Side sheet over a 10% black, lightly blurred backdrop."
+        "purpose": "Bill form side sheet and top phone-navigation sheet, over a 10% black, lightly blurred backdrop."
       }
     ],
     "motion": [
@@ -598,7 +598,7 @@
       {
         "name": "md",
         "value": "768px",
-        "purpose": "Rail becomes sidebar; table replaces stacked list; summary goes two-up."
+        "purpose": "Rail becomes sidebar with group headings; below it, the icon strip and 44px Menu button open the grouped navigation sheet. Table replaces stacked list; summary goes two-up."
       }
     ]
   },
@@ -639,9 +639,9 @@
       "name": "Rail Navigation",
       "kind": "nav",
       "refersTo": "rail",
-      "description": "Midnight rail in both themes: brand mark, current item with scarlet underline, status at the foot.",
-      "html": "<aside class=\"ds-rail\"><div class=\"ds-brand\"><svg viewBox=\"0 0 32 32\" width=\"32\" height=\"32\" aria-hidden=\"true\"><path d=\"M2 10h11l6 6h11\" stroke=\"var(--line-streaming)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 16h28\" stroke=\"var(--line-telecom)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 22h11l6-6\" stroke=\"var(--line-utilities)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"16\" r=\"5.5\" fill=\"var(--rail)\" stroke=\"var(--rail-foreground)\" stroke-width=\"2.5\"/></svg><span>todo-agent</span></div><a class=\"ds-nav-item\" href=\"#\" aria-current=\"page\">Bills<span class=\"ds-nav-bar\"></span></a><p class=\"ds-rail-status\"><span class=\"ds-dot\"></span>1 overdue</p></aside>",
-      "css": ".ds-rail{display:flex;flex-direction:column;gap:32px;width:240px;padding:28px 20px;background:var(--rail);color:var(--rail-foreground);font-family:'Barlow',sans-serif;}.ds-brand{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:0.06em;}.ds-nav-item{position:relative;display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:6.4px;font-size:14px;font-weight:500;color:inherit;text-decoration:none;background:rgb(255 255 255 / 0.08);outline:none;}.ds-nav-item:focus-visible{box-shadow:0 0 0 2px var(--ring);}.ds-nav-bar{position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--line-streaming);}.ds-rail-status{display:flex;align-items:center;gap:8px;margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;}.ds-dot{width:8px;height:8px;border-radius:50%;background:var(--overdue);}"
+      "description": "Midnight rail in both themes: Money, Plan and Other headings, current item with scarlet underline, status and account at the foot. Below 768px, an icon strip and 44px Menu button open a grouped sheet with account actions.",
+      "html": "<aside class=\"ds-rail\"><div class=\"ds-brand\"><svg viewBox=\"0 0 32 32\" width=\"32\" height=\"32\" aria-hidden=\"true\"><path d=\"M2 10h11l6 6h11\" stroke=\"var(--line-streaming)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 16h28\" stroke=\"var(--line-telecom)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M2 22h11l6-6\" stroke=\"var(--line-utilities)\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"16\" cy=\"16\" r=\"5.5\" fill=\"var(--rail)\" stroke=\"var(--rail-foreground)\" stroke-width=\"2.5\"/></svg><span>todo-agent</span></div><nav class=\"ds-nav-groups\" aria-label=\"Main\"><section class=\"ds-nav-group\"><h2>Money</h2><a class=\"ds-nav-item\" href=\"#bills\" aria-current=\"page\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M6 2h12v20l-3-2-3 2-3-2-3 2V2Z\"/><path d=\"M9 7h6M9 11h6\"/></svg>Bills<span class=\"ds-nav-bar\"></span></a></section><section class=\"ds-nav-group\"><h2>Plan</h2><a class=\"ds-nav-item\" href=\"#inbox\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" aria-hidden=\"true\"><path d=\"M4 4h16v13H4zM4 13h4l2 4h4l2-4h4\"/></svg>Inbox</a></section><section class=\"ds-nav-group\"><h2>Other</h2><a class=\"ds-nav-item\" href=\"#playground\">Playground</a></section></nav><p class=\"ds-rail-status\"><span class=\"ds-dot\"></span>1 overdue</p><div class=\"ds-account\"><p>Owner</p><button type=\"button\">Sign out</button></div></aside>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:32px;width:240px;min-height:100vh;padding:28px 20px;background:var(--rail);color:var(--rail-foreground);font-family:'Barlow',sans-serif;}.ds-brand{display:flex;align-items:center;gap:10px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:18px;text-transform:uppercase;letter-spacing:0.06em;}.ds-nav-groups{display:flex;flex:1;flex-direction:column;gap:20px;}.ds-nav-group{display:flex;flex-direction:column;gap:4px;}.ds-nav-group h2{margin:0;padding:0 12px 4px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted-foreground);}.ds-nav-item{position:relative;display:flex;align-items:center;gap:12px;min-height:36px;padding:8px 12px;border-radius:6.4px;font-size:14px;font-weight:500;color:#C3CDE8;text-decoration:none;outline:none;transition:background-color .2s,color .2s;}.ds-nav-item:hover{background:rgb(255 255 255 / 0.05);color:var(--rail-foreground);}.ds-nav-item[aria-current=page]{background:rgb(255 255 255 / 0.08);color:var(--rail-foreground);}.ds-nav-item:focus-visible{box-shadow:0 0 0 2px var(--ring);}.ds-nav-bar{position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px;background:var(--line-streaming);}.ds-rail-status{display:flex;align-items:center;gap:8px;margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:0.08em;}.ds-dot{width:8px;height:8px;border-radius:50%;background:var(--overdue);}.ds-account{display:flex;flex-direction:column;gap:10px;padding-top:20px;border-top:1px solid rgb(255 255 255 / 0.15);}.ds-account p{margin:0;overflow:hidden;text-overflow:ellipsis;font-size:12px;color:#C3CDE8;white-space:nowrap;}.ds-account button{display:flex;align-items:center;justify-content:flex-start;height:32px;padding:0 10px;border:1px solid rgb(255 255 255 / 0.25);border-radius:8px;background:transparent;color:var(--rail-foreground);font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;outline:none;transition:background-color .2s,border-color .2s;}.ds-account button:hover{border-color:rgb(255 255 255 / 0.6);background:rgb(255 255 255 / 0.08);}.ds-account button:focus-visible{border-color:var(--ring);box-shadow:0 0 0 3px color-mix(in srgb,var(--ring) 50%,transparent);}.ds-account button:active{transform:translateY(1px);}"
     },
     {
       "name": "Line Legend Chip",
@@ -734,5 +734,10 @@
       "Don't set sentences in condensed uppercase.",
       "Don't convert or merge currencies in a total; each currency gets its own figure."
     ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "ef6c7bdde2ed5c86a901cd0ccd3dc3984f073d83b490dc015e8674ff34878411"
   }
 }
