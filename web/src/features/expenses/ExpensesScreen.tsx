@@ -1,14 +1,17 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { formatDay, formatMoney, toDateKey } from '@/features/bills/model/schedule'
 import { CURRENCIES, type Currency } from '@/features/bills/model/types'
 import { PAYMENT_TYPES, paymentTypeLabel, type PaymentType } from '@/lib/paymentType'
+import { expensesApi, type ExpensePatch } from './api/client'
+import { ExpenseFormSheet } from './components/ExpenseFormSheet'
 import { ExpenseList } from './components/ExpenseList'
 import { expenseTotals, groupExpensesByDay } from './model/list'
-import { formatPeriod, isCurrentPeriod, periodOf, shiftPeriod, type PeriodKind } from './model/period'
-import { CATEGORIES, CATEGORY_LABEL, type ExpenseCategory } from './model/types'
+import { formatPeriod, isCurrentPeriod, periodOf, periodRange, shiftPeriod, type PeriodKind } from './model/period'
+import { CATEGORIES, CATEGORY_LABEL, type Expense, type ExpenseCategory, type ExpenseInput } from './model/types'
 import { useExpensesStore } from './store/useExpensesStore'
 
 interface Option { readonly value: string; readonly label: string }
@@ -48,6 +51,7 @@ export const ExpensesScreen = () => {
   }, [load])
 
   const [today] = useState(() => toDateKey(new Date()))
+  const [sheet, setSheet] = useState<{ readonly open: boolean; readonly expense: Expense | null }>({ open: false, expense: null })
   const current = isCurrentPeriod(period, today)
   const groups = groupExpensesByDay(items, currency)
   const totals = expenseTotals(items)
@@ -60,11 +64,24 @@ export const ExpensesScreen = () => {
       : `${count} ${count === 1 ? 'expense' : 'expenses'}${current ? ` · so far, to ${formatDay(today)}` : ''}`
   const emptyTitle = current ? `Nothing spent this ${period.kind}.` : `Nothing spent in ${formatPeriod(period)}.`
 
+  const save = async (input: ExpenseInput | ExpensePatch) => {
+    const saved = sheet.expense
+      ? await expensesApi.updateExpense(sheet.expense.id, input)
+      : await expensesApi.createExpense(input as ExpenseInput)
+    await load()
+    const { from, to } = periodRange(period)
+    const month = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${saved.spentOn}T00:00:00Z`))
+    toast.success(saved.spentOn < from || saved.spentOn > to ? `Saved in ${month}.` : sheet.expense ? 'Expense updated' : 'Expense added')
+  }
+
   return (
     <div className="mx-auto flex max-w-[90rem] flex-col gap-5 px-4 py-6 md:px-8 md:py-8 [&>*]:min-w-0">
-      <header>
-        <h1 className="font-heading text-4xl font-semibold tracking-tight tabular md:text-5xl">{formatPeriod(period)}</h1>
-        <p className="mt-1 text-muted-foreground tabular" aria-live="polite">{summary}</p>
+      <header className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-4xl font-semibold tracking-tight tabular md:text-5xl">{formatPeriod(period)}</h1>
+          <p className="mt-1 text-muted-foreground tabular" aria-live="polite">{summary}</p>
+        </div>
+        <Button className="max-md:h-11" onClick={() => setSheet({ open: true, expense: null })}><Plus aria-hidden="true" />Add expense</Button>
       </header>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -99,7 +116,8 @@ export const ExpensesScreen = () => {
         ))}
       </div>
 
-      <ExpenseList status={status} error={error} groups={groups} currency={currency} filtered={filtered} emptyTitle={emptyTitle} onRetry={() => void load()} onClearFilters={() => void clearFilters()} />
+      <ExpenseList status={status} error={error} groups={groups} currency={currency} filtered={filtered} emptyTitle={emptyTitle} onRetry={() => void load()} onClearFilters={() => void clearFilters()} onEdit={(expense) => setSheet({ open: true, expense })} />
+      <ExpenseFormSheet open={sheet.open} expense={sheet.expense} currency={currency} today={today} onOpenChange={(open) => setSheet((currentSheet) => ({ ...currentSheet, open }))} onSave={save} />
     </div>
   )
 }

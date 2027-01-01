@@ -17,6 +17,7 @@ interface Props {
   readonly emptyTitle: string
   readonly onRetry: () => void
   readonly onClearFilters: () => void
+  readonly onEdit: (item: Expense) => void
 }
 
 const Skeleton = () => (
@@ -43,7 +44,7 @@ const Description = ({ item }: { readonly item: Expense }) => (
   </div>
 )
 
-export const ExpenseList = ({ status, error, groups, currency, filtered, emptyTitle, onRetry, onClearFilters }: Props) => {
+export const ExpenseList = ({ status, error, groups, currency, filtered, emptyTitle, onRetry, onClearFilters, onEdit }: Props) => {
   const loading = status === 'idle' || status === 'loading'
   if (status === 'error') {
     return (
@@ -81,14 +82,16 @@ export const ExpenseList = ({ status, error, groups, currency, filtered, emptyTi
           </div>
           <ul className="border-t">
             {group.items.map((item) => (
-              <li key={item.id} tabIndex={0} className="grid min-h-11 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 border-t px-4 py-3 outline-none transition-colors first:border-t-0 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[minmax(0,1fr)_10rem_9rem_8rem] md:gap-4 md:px-6">
-                <div>
-                  <Description item={item} />
-                  <p className="mt-0.5 text-sm text-muted-foreground md:hidden">{CATEGORY_LABEL[item.category]} · {paymentTypeLabel(item.paymentType)}</p>
-                </div>
-                <span className="hidden text-sm md:block">{CATEGORY_LABEL[item.category]}</span>
-                <span className="hidden text-sm md:block">{paymentTypeLabel(item.paymentType)}</span>
-                <span className="text-right font-semibold tabular">{formatMoney(item.amountCents, currency)}</span>
+              <li key={item.id} className="border-t first:border-t-0">
+                <button type="button" aria-label={`Edit ${item.description}`} onClick={() => onEdit(item)} className="grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 text-left outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[minmax(0,1fr)_10rem_9rem_8rem] md:gap-4 md:px-6">
+                  <div>
+                    <Description item={item} />
+                    <p className="mt-0.5 text-sm text-muted-foreground md:hidden">{CATEGORY_LABEL[item.category]} · {paymentTypeLabel(item.paymentType)}</p>
+                  </div>
+                  <span className="hidden text-sm md:block">{CATEGORY_LABEL[item.category]}</span>
+                  <span className="hidden text-sm md:block">{paymentTypeLabel(item.paymentType)}</span>
+                  <span className="text-right font-semibold tabular">{formatMoney(item.amountCents, currency)}</span>
+                </button>
               </li>
             ))}
           </ul>
