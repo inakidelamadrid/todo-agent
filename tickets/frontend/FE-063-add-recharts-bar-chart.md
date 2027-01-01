@@ -52,7 +52,7 @@ interface BarChartProps {
 }
 ```
 
-- **Colour:** define `--chart-1` as a light and dark pair in `index.css`, in all three theme blocks. It must differ from the four line inks and the state colours, with at least 3:1 contrast against the card. Record it in `DESIGN.md` as the chart ink.
+- **Colour:** define `--chart-1` as a light and dark pair in `index.css`, in all three theme blocks. It must differ from the four line inks and the state colours, with at least 3:1 contrast against the card. Record it in `DESIGN.md` as the chart ink. The design uses teal, `#2FB5C9` in dark and `#0B7F92` in light, and `#4A5D94` / `#AEB9D0` for bars that aren't highlighted (`--chart-rest`).
 - **Style:** flat bars with 4px outer corners, hairline horizontal grid, no vertical grid, muted tabular tick labels, no legend, gradient or shadow.
 - **Tooltip:** our popover style, with the label and the formatted value.
 - **Accessibility:** `summary` is always in the page, visually hidden, together with a table of the values.

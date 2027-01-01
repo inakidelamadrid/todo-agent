@@ -4,7 +4,6 @@ One middleware in ``create_app`` adds the header unless a route set its
 own value. Nothing here touches the database except ``db_client``.
 """
 
-import uuid
 
 from fastapi import FastAPI, Response
 from fastapi.testclient import TestClient
