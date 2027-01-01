@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [FE-064-show-spending-by-day](FE-064-show-spending-by-day.md)
 - **Can run in parallel with:** FE-058 to FE-062
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~110 lines, 5 files plus tests, ~12 min
 
 ## Goal

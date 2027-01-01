@@ -35,7 +35,7 @@ flowchart LR
 
 Why three builders' worth of separation: each clone has its own working tree and branch, so two agents never edit the same files at the same time, and each diff you review comes from one agent doing one ticket.
 
-All workspaces are clones of the same GitHub repository (`origin`). Work meets only on `main`, through pull requests.
+All workspaces are clones of the same GitHub repository (`origin`). Work meets on `main`, through pull requests. A ticket with a `PR target:` line meets on that branch first (EPIC-002 uses `feat/expenses-backend` and `feat/expenses-frontend`); start it from that branch, not from `main`.
 
 ### Can the agents really carry these names?
 

@@ -8,6 +8,7 @@
 - **Depends on:** [BE-141-store-parsed-expense-details](BE-141-store-parsed-expense-details.md)
 - **Can run in parallel with:** BE-143, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~110 lines, 8 files (three generated), ~15 min
 
 ## Goal
@@ -70,7 +71,7 @@ None new.
 
 **Human steps** (the agent prepares, you do)
 
-1. Run the API from this branch **before** changing the scenario. The code on `main` rejects unknown fields, so until this merges, other workspaces get one unsplit item per dump.
+1. Run the API from this branch **before** changing the scenario. The code on `main` rejects unknown fields, so until this reaches `main` through `feat/expenses-backend`, workspaces on `main` get one unsplit item per dump.
 2. Paste the new prompt and `parse_dump.model.schema.json` into `parse_dump_dev`.
 3. Export the blueprint to `integrations/make/blueprints/parse_dump.json`.
 

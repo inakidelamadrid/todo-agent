@@ -8,6 +8,7 @@
 - **Depends on:** [BE-137-save-and-find-expenses](BE-137-save-and-find-expenses.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
+- **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~130 lines, 3 files plus tests, ~15 min
 
 ## Goal
@@ -56,6 +57,7 @@ None new.
 - `spentOn` after today in Mexico City answers `422`, with `spentOn` in the error's `loc` so the form can show it. An unchanged date is never re-checked.
 - `409` body: `{"detail": "This expense comes from a bill. Change or undo the payment in Bills."}`
 - Get the current time through one small function in the router, so tests can pin it.
+- **`ExpenseUpdate` uses pydantic's `MISSING` sentinel** (BE-135): fields the caller did not send hold `MISSING`, never `None`; only `paymentType: null` is a real change to null. Read changes with `model_dump(exclude_unset=True)` — today a plain dump happens to match it (MISSING fields never serialize), but `exclude_unset` is the explicit contract the repository relies on.
 
 ## Steps
 

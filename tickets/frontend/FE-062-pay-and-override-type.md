@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-145-record-expense-when-bill-paid](../backend/BE-145-record-expense-when-bill-paid.md), [FE-061-set-bill-payment-type](FE-061-set-bill-payment-type.md)
 - **Can run in parallel with:** FE-058, FE-059, FE-060, FE-064
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~90 lines, 4 files plus tests, ~12 min
 
 ## Goal

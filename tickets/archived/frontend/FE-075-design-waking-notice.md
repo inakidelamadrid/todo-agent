@@ -1,9 +1,9 @@
 # FE-075: Design the waking notice
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
+- **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.4
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** [FE-072-reject-non-json-answers](FE-072-reject-non-json-answers.md), [FE-073-build-api-wake-gate](FE-073-build-api-wake-gate.md), [FE-074-wake-api-before-requests](FE-074-wake-api-before-requests.md)
@@ -92,3 +92,4 @@ Should *not* be in the diff: a store, `fetch` or a timer.
 
 - 2026-12-30: Both phases are presentational; `#waking-notice` stacks their previews without adding preview props to the component.
 - 2026-12-30: On phones the notice sits below the 68px navigation rail; from `md` it returns to 16px from the top.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

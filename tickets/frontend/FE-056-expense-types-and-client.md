@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-138-expense-crud-routes](../backend/BE-138-expense-crud-routes.md)
 - **Can run in parallel with:** FE-063, FE-071
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~140 lines, 4 files plus tests, ~12 min
 
 ## Goal

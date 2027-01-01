@@ -1,9 +1,9 @@
 # BUG-006: Production accepts direct pushes
 
-- **Status:** review
-- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 5 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-014: Deploy the backend to Render](../../Epics/EPIC-014-deploy-backend-render.md) §5.3
+- **Epic:** [EPIC-014: Deploy the backend to Render](../../../Epics/EPIC-014-deploy-backend-render.md) §5.3
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** [BUG-005-release-gate-limits-are-hardcoded](BUG-005-release-gate-limits-are-hardcoded.md), but both change `scripts/push-gate.sh`: the second one merged rebases
@@ -67,3 +67,4 @@ Plain bash in `scripts/tests/`, no new framework:
 - 2026-12-30: Nacho turned on the ruleset `protect production`: a pull request is required, and force-pushes and deletion are blocked. Read back through the API. It still allows squash and rebase merges.
 - 2026-12-30: steps 1 and 5 done: the hook refuses every push to `production`, and the documents describe the pull request.
 - 2026-12-30: Nacho dropped the GitHub check that compared the record with the released commit: one person releases, and `--match-head-commit` already refuses if `main` moved after the test. Nothing catches a forgotten `make release-check`.
+- 2026-12-31: Reviewed in the sweep up to a06557e (PR #142). Its hand or live checks were not verified: the hourly/scheduled runs (BE-133), the curl -i answer (BE-161), check 10 skipped on Nacho's decision in the ticket log (BE-162), the real-key hand check kept for BE-168 (BE-163, BE-165), and BE-167's guide read on the docs alone.

@@ -7,6 +7,7 @@
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-144-add-payment-type-to-bills](../backend/BE-144-add-payment-type-to-bills.md), [FE-056-expense-types-and-client](FE-056-expense-types-and-client.md)
 - **Can run in parallel with:** FE-057, FE-063, FE-071
+- **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~50 lines, 4 files plus tests, ~8 min
 
 ## Goal

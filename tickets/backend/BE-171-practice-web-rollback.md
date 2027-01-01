@@ -22,7 +22,7 @@ Undoing is one click, but the next release silently brings the bad version back 
 
 ## Read first
 
-- "Undoing a deploy" in the guide from [BE-167-write-netlify-run-book](BE-167-write-netlify-run-book.md).
+- "Undoing a deploy" in the guide from [BE-167-write-netlify-run-book](../archived/backend/BE-167-write-netlify-run-book.md).
 
 ## Design
 

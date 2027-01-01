@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-016: Deploy the frontend to Netlify](../../Epics/EPIC-016-deploy-frontend-netlify.md) §5.8
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md), [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md)
+- **Depends on:** [BE-133-check-production-every-hour](../archived/backend/BE-133-check-production-every-hour.md), [BE-168-launch-web-app-on-netlify](BE-168-launch-web-app-on-netlify.md)
 - **Can run in parallel with:** [BE-169-enforce-content-policy](BE-169-enforce-content-policy.md), [BE-171-practice-web-rollback](BE-171-practice-web-rollback.md)
 - **Public endpoint?** no (no endpoints)
 - **Review size:** ~50 lines, 1 script, 1 workflow and a test, ~10 min
@@ -16,11 +16,11 @@ The hourly check also emails me when the site is down or stops forwarding to the
 
 ## Why this ticket exists
 
-[BE-133-check-production-every-hour](BE-133-check-production-every-hour.md) checks the API directly. The API can be fine while the site is paused, or while its forwarding rule points at an old address.
+[BE-133-check-production-every-hour](../archived/backend/BE-133-check-production-every-hour.md) checks the API directly. The API can be fine while the site is paused, or while its forwarding rule points at an old address.
 
 ## Read first
 
-- `scripts/check-health.sh`, `.github/workflows/production-health.yml` and their test, from [BE-133-check-production-every-hour](BE-133-check-production-every-hour.md).
+- `scripts/check-health.sh`, `.github/workflows/production-health.yml` and their test, from [BE-133-check-production-every-hour](../archived/backend/BE-133-check-production-every-hour.md).
 
 ## Design
 
