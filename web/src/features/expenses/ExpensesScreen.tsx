@@ -11,6 +11,7 @@ import { ExpenseFormSheet } from './components/ExpenseFormSheet'
 import { ExpenseList } from './components/ExpenseList'
 import { expenseTotals, groupExpensesByDay } from './model/list'
 import { formatPeriod, isCurrentPeriod, periodOf, periodRange, shiftPeriod, type PeriodKind } from './model/period'
+import { savedToast } from './model/savedToast'
 import { CATEGORIES, CATEGORY_LABEL, type Expense, type ExpenseCategory, type ExpenseInput } from './model/types'
 import { useExpensesStore } from './store/useExpensesStore'
 
@@ -64,16 +65,21 @@ export const ExpensesScreen = () => {
       : `${count} ${count === 1 ? 'expense' : 'expenses'}${current ? ` · so far, to ${formatDay(today)}` : ''}`
   const emptyTitle = current ? `Nothing spent this ${period.kind}.` : `Nothing spent in ${formatPeriod(period)}.`
 
-  const save = async (input: ExpenseInput | ExpensePatch) => {
-    const saved = sheet.expense
-      ? await expensesApi.updateExpense(sheet.expense.id, input)
-      : await expensesApi.createExpense(input as ExpenseInput)
-    // The reload reports its own failures on the store (status 'error', never a throw), so
-    // a failed list refresh can never present a successful save as a failure.
+  // The reload reports its own failures on the store (status 'error', never a throw), so
+  // a failed list refresh can never present a successful save as a failure.
+  const afterSave = async (saved: Expense, edited: boolean) => {
     await load().catch(() => undefined)
     const { from, to } = periodRange(period)
-    const month = new Intl.DateTimeFormat('en-US', { month: 'long', timeZone: 'UTC' }).format(new Date(`${saved.spentOn}T00:00:00Z`))
-    toast.success(saved.spentOn < from || saved.spentOn > to ? `Saved in ${month}.` : sheet.expense ? 'Expense updated' : 'Expense added')
+    const message = savedToast(saved, { currency, category, paymentType, from, to, edited })
+    toast.success(message.title, message.description ? { description: message.description } : undefined)
+  }
+
+  const createExpense = async (input: ExpenseInput) => {
+    await afterSave(await expensesApi.createExpense(input), false)
+  }
+
+  const updateExpense = async (id: string, patch: ExpensePatch) => {
+    await afterSave(await expensesApi.updateExpense(id, patch), true)
   }
 
   return (
@@ -119,7 +125,7 @@ export const ExpensesScreen = () => {
       </div>
 
       <ExpenseList status={status} error={error} groups={groups} currency={currency} filtered={filtered} emptyTitle={emptyTitle} onRetry={() => void load()} onClearFilters={() => void clearFilters()} onEdit={(expense) => setSheet({ open: true, expense })} />
-      <ExpenseFormSheet open={sheet.open} expense={sheet.expense} currency={currency} today={today} onOpenChange={(open) => setSheet((currentSheet) => ({ ...currentSheet, open }))} onSave={save} />
+      <ExpenseFormSheet open={sheet.open} expense={sheet.expense} currency={currency} today={today} onOpenChange={(open) => setSheet((currentSheet) => ({ ...currentSheet, open }))} onCreate={createExpense} onUpdate={updateExpense} />
     </div>
   )
 }

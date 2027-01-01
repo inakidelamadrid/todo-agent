@@ -3,8 +3,16 @@ import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import type { Currency, DateKey } from '@/features/bills/model/types'
-import { isApiError, type ExpensePatch } from '../api/client'
-import { fromDraft, patchFromDraft, toDraft, validateExpense, type ExpenseDraft, type ExpenseFormErrors } from '../model/expenseForm'
+import type { ExpensePatch } from '../api/client'
+import {
+  ignoresClose,
+  saveFailure,
+  submitPlan,
+  toDraft,
+  validateExpense,
+  type ExpenseDraft,
+  type ExpenseFormErrors,
+} from '../model/expenseForm'
 import type { Expense, ExpenseInput } from '../model/types'
 import { ExpenseFields } from './ExpenseFields'
 
@@ -14,16 +22,9 @@ interface Props {
   readonly currency: Currency
   readonly today: DateKey
   readonly onOpenChange: (open: boolean) => void
-  readonly onSave: (input: ExpenseInput | ExpensePatch) => Promise<void>
+  readonly onCreate: (input: ExpenseInput) => Promise<void>
+  readonly onUpdate: (id: string, patch: ExpensePatch) => Promise<void>
 }
-
-const SERVER_FIELD: Readonly<Record<string, keyof ExpenseDraft>> = {
-  description: 'description', amountCents: 'amount', currency: 'currency', category: 'category',
-  paymentType: 'paymentType', spentOn: 'spentOn', note: 'note',
-}
-
-const toFormErrors = (errors: Readonly<Record<string, string>>): ExpenseFormErrors =>
-  Object.fromEntries(Object.entries(errors).filter(([key]) => key in SERVER_FIELD).map(([key, message]) => [SERVER_FIELD[key], message]))
 
 interface BodyProps extends Omit<Props, 'open' | 'onOpenChange'> {
   readonly saving: boolean
@@ -31,7 +32,7 @@ interface BodyProps extends Omit<Props, 'open' | 'onOpenChange'> {
   readonly onCancel: () => void
 }
 
-const FormBody = ({ expense, currency, today, saving, onSave, onSavingChange, onCancel }: BodyProps) => {
+const FormBody = ({ expense, onCreate, onUpdate, currency, today, saving, onSavingChange, onCancel }: BodyProps) => {
   const [draft, setDraft] = useState(() => toDraft(expense, currency, today))
   const [touched, setTouched] = useState(false)
   const [serverErrors, setServerErrors] = useState<ExpenseFormErrors>({})
@@ -46,23 +47,20 @@ const FormBody = ({ expense, currency, today, saving, onSave, onSavingChange, on
       event.preventDefault()
       setTouched(true)
       if (saving || Object.keys(validateExpense(draft, today)).length > 0) return
-      const input = expense ? patchFromDraft(draft, expense) : fromDraft(draft)
+      const plan = submitPlan(draft, expense)
       // Nothing changed: closing is the whole edit, and an empty PATCH is a request the API may refuse.
-      if (expense && Object.keys(input).length === 0) return onCancel()
+      if (plan.action === 'close') return onCancel()
       onSavingChange(true)
       try {
-        await onSave(input)
+        const { request } = plan
+        if (request.expenseId === null) await onCreate(request.input)
+        else await onUpdate(request.expenseId, request.input)
         onSavingChange(false)
         onCancel()
       } catch (error) {
-        const fields = isApiError(error) ? toFormErrors(error.fieldErrors) : {}
-        setServerErrors(fields)
-        if (Object.keys(fields).length === 0) {
-          const maybeAdded = !expense && isApiError(error) && error.maybeSaved
-          toast.error(maybeAdded ? 'The expense may have been added' : expense ? 'Changes didn’t save' : 'Expense wasn’t added', {
-            description: maybeAdded ? 'Check your expenses before adding it again.' : isApiError(error) ? error.message : 'Something went wrong. Try again.',
-          })
-        }
+        const failure = saveFailure(error, expense)
+        setServerErrors(failure.fields)
+        if (failure.toast) toast.error(failure.toast.title, { description: failure.toast.description })
       } finally {
         onSavingChange(false)
       }
@@ -82,7 +80,7 @@ const FormBody = ({ expense, currency, today, saving, onSave, onSavingChange, on
   )
 }
 
-export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange, onSave }: Props) => {
+export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange, onCreate, onUpdate }: Props) => {
   const [saving, setSavingState] = useState(false)
   // The sheet must not close while a save is in flight: the ref reads the value synchronously,
   // before the state re-render reaches onOpenChange.
@@ -92,7 +90,7 @@ export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange,
     setSavingState(saving)
   }
   const handleOpenChange = (next: boolean) => {
-    if (!next && savingRef.current) return
+    if (ignoresClose(next, savingRef.current)) return
     onOpenChange(next)
   }
 
@@ -111,7 +109,8 @@ export const ExpenseFormSheet = ({ open, expense, currency, today, onOpenChange,
           today={today}
           saving={saving}
           onSavingChange={handleSaving}
-          onSave={onSave}
+          onCreate={onCreate}
+          onUpdate={onUpdate}
           onCancel={() => handleOpenChange(false)}
         />
       )}

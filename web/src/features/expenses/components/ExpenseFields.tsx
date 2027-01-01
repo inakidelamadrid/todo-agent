@@ -22,7 +22,7 @@ const Field = ({ id, label, error, children }: { readonly id: string; readonly l
   <div className="flex flex-col gap-1.5">
     <Label htmlFor={id}>{label}</Label>
     {children}
-    {error && <p id={`${id}-error`} className="text-sm text-destructive">{error}</p>}
+    {error && <p id={`${id}-error`} role="alert" className="text-sm text-destructive">{error}</p>}
   </div>
 )
 
