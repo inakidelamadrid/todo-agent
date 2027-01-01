@@ -1,6 +1,6 @@
 # BE-138: `/expenses` CRUD routes
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** backend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.2, §5.5
@@ -105,3 +105,10 @@ Should *not* be in the diff: totals, inbox or bill changes.
 - `GET /expenses/summary` → [BE-140-expense-summary-route](BE-140-expense-summary-route.md).
 
 ## Notes / log
+
+- Branch `idelamadrid/BE-138` from `feat/expenses-backend`, after BE-137 merged (PR #148).
+- The clock is pinned through `router._now_utc` (the one small function); `_now_utc` → `today_in` keeps the Mexico City math real, so DST changes in the zoneinfo data stay correct.
+- Bill-link expenses are seeded straight into the database in tests: creating them over the API is BE-145's job.
+- Mexico City has no DST since 2022 (fixed UTC-6); the "UTC is already tomorrow" test pins 05:00Z → 23:00 the previous day.
+- Range check: "at most 366 days" counts distinct days, so Jan 1 → Jan 1 next year passes, Jan 2 next year fails.
+- Review round 1: `_bill_conflict()` is now the same kind of factory as `_not_found`/`_future_error` (no shared exception instance); the PATCH guard passes `is_bill_expense(expense)` into `bill_edit_refused` instead of a literal `True`; `_future_error`'s detail item now carries `"type": "value_error"` like Pydantic's body; added the mixed `note + amountCents` PATCH case and an empty `{}` PATCH on a plain expense. The `= MISSING` defaults stay unannotated for type checkers: this repo runs ruff only.
