@@ -22,6 +22,7 @@ It closes the loop from a dump to a recorded expense. The API side is [BE-143-ac
 
 - `web/src/features/inbox/model/types.ts`, `model/itemView.ts`, `api/client.ts`, `InboxScreen.tsx`.
 - `web/src/features/expenses/components/ExpenseFields.tsx`.
+- The fields in the sheet look like [the Add an expense drawer](../../Epics/assets/EPIC-002-design/drawer-add.png). The card itself has no picture: follow the current inbox cards.
 
 ## Design
 
