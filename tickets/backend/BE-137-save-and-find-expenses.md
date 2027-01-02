@@ -5,7 +5,7 @@
 - **Workspace:** backend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.2
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-136-create-expenses-table](BE-136-create-expenses-table.md)
+- **Depends on:** [BE-136-create-expenses-table](../archived/backend/BE-136-create-expenses-table.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
 - **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
@@ -100,3 +100,4 @@ Should *not* be in the diff: totals, routes.
 - Branch `idelamadrid/BE-137` from `feat/expenses-backend`, after BE-136 merged (PR #145).
 - `get_expense` is `session.get`; the rest follow `bills/repository.py` one-to-one, including `update_expense` refresh to reload `updated_at`.
 - Repository functions never commit; tests commit explicitly and assert before committing (expire-on-commit would otherwise trigger a lazy refresh outside the greenlet).
+- 2027-01-01: Read in the sweep up to 501f4a3 with no fault in the code. Not archived: the API tests could not run in the reviewer's clone (see `reviews/2027-01-01-501f4a3.md`, finding 2).

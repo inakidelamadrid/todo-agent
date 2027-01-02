@@ -88,6 +88,25 @@ One model, shared by frontend and backend. Change both sides together.
 | `actualCents` | int; what was actually paid. It replaces the estimate in totals |
 | `paidAt` | `YYYY-MM-DD` |
 
+**Expense** (EPIC-002). Backend in `api/app/expenses/` (BE-135 to BE-138); web in `web/src/features/expenses/` (FE-056 to FE-058), with `model/types.ts` mirroring `schemas.py`. `PaymentType` on the web is in `web/src/lib/paymentType.ts`.
+
+| Field | Type / rules |
+|---|---|
+| `id` | UUID, server-generated |
+| `description` | 1–120 characters, trimmed |
+| `amountCents` | int, 1–1 000 000 000 (never 0) |
+| `currency` | `MXN` \| `USD` |
+| `category` | `ExpenseCategory`, default `other`. It includes every bill `line`; a new `Line` needs a category too |
+| `paymentType` | `credit` \| `debit` \| `cash` \| `transfer` \| `other`, or null when unknown, never guessed. `PaymentType` lives in `api/app/bills/schemas.py` |
+| `spentOn` | `YYYY-MM-DD` |
+| `note` | 0–200 characters, trimmed, default `""` |
+| `inboxItemId` | UUID or null; unique |
+| `billId` + `billPeriod` | both set or both null; unique together, → Payment |
+| `createdAt` / `updatedAt` | server-managed, UTC |
+
+- Deleting an inbox item, a payment or a bill clears the link and keeps the expense (`ON DELETE SET NULL`).
+- In `ExpenseUpdate`, a field that wasn't sent holds pydantic's `MISSING`, and only `paymentType` accepts `null`. Read changes with `model_dump(exclude_unset=True)`.
+
 **Rules**
 - **Due rule:** a bill is due in month `m` when `m >= startMonth` and `(m − startMonth)` in months is divisible by 1 / 2 / 12. This is `isDueInMonth` in the frontend and `is_due_in_month` in the backend.
 - **Status** (frontend only): `paid` if a payment exists; otherwise `overdue` (past its due date), `due-soon` (due within 3 days), or `upcoming`.
@@ -96,8 +115,13 @@ One model, shared by frontend and backend. Change both sides together.
   - `GET`/`PATCH`/`DELETE /bills/{id}`
   - `PUT`/`DELETE /bills/{id}/payments/{period}`: mark paid as an idempotent upsert, and undo
   - `GET /payments?month=YYYY-MM`
+  - `GET`/`POST /expenses` and `GET`/`PATCH`/`DELETE /expenses/{id}` (BE-138). `GET` takes `from` and `to` together (both included, at most 366 days; the current month in Mexico City without them), plus `category`, `paymentType` and `currency`. A `spentOn` after today in Mexico City is `422`. An expense with a `billId` accepts only a `note` change; any other change, or a delete, is `409`
   - `POST /now` and `POST /now/{suggestionId}/action` (see What now?)
   - `POST /focus-sessions` and `PATCH /focus-sessions/{id}` (see Focus sessions)
+
+## Web screens and navigation
+
+Screens are declared once, in `web/src/screens.tsx`. Each needs a `group` (`money`, `plan` or `other`), and the rail, the phone strip and the phone menu all read the same `groupNav` (FE-078).
 
 ## Backend: secure first
 

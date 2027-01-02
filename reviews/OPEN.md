@@ -2,9 +2,17 @@
 
 | Since | Report | Severity | Item |
 |---|---|---|---|
+| 2027-01-01 | 2027-01-01-501f4a3 | **stop** | FE-057: after a failed load, the totals show another month's money, or $0.00, under the new title (finding 1) |
+| 2027-01-01 | 2027-01-01-501f4a3 | medium | The database guard (PR #156) stops `throwaway.sh`, so a sweep can't run the API tests. BE-137 and BE-138 wait for a run (finding 2) |
+| 2027-01-01 | 2027-01-01-501f4a3 | medium | `#expenses` left open past midnight refuses the new day's date (finding 3) |
+| 2027-01-01 | 2027-01-01-501f4a3 | low | "Nothing spent in …" shows when only the other currency has expenses (finding 4) |
+| 2027-01-01 | 2027-01-01-501f4a3 | low | Screen readers never hear the two expense totals (finding 5) |
+| 2027-01-01 | 2027-01-01-501f4a3 | low | No API test would notice the expenses currency filter being removed, and none sends a filter over HTTP (finding 6) |
+| 2027-01-01 | 2027-01-01-e0c5a9d | medium | EPIC-002 §8 says FE-071 must be on `main` before `feat/expenses-backend`, but its own migration steps merge that branch first, and PR #146 did; the real limit is BE-145 (finding 1) |
+| 2027-01-01 | 2027-01-01-e0c5a9d | low | The `INFRA-` category isn't in `tickets/README.md`, though PR #149 says it is, and `archive_tickets.py` refuses `INFRA-` tickets (finding 2) |
+| 2027-01-01 | 2027-01-01-e0c5a9d | low | No test covers deleting an inbox item that has an expense; the behaviour is right today (finding 3) |
 | 2026-12-31 | 2026-12-31-a06557e | medium | The 60 s release budget is tight beside parallel work (BE-125's last criterion; finding 1) |
 | 2026-12-31 | 2026-12-31-a06557e | low | `check-health.sh` accepts a trailing slash in the URL, then misses every route (`//ping` → 404) (finding 2) |
-| 2026-12-31 | 2026-12-31-a06557e | low | Unused `import uuid` in `api/tests/test_http_cache.py`: `ruff check .` is at 10 findings (finding 3) |
 | 2026-12-31 | 2026-12-31-a06557e | low | `netlify-build.sh` leaves `web/.headers-partial` behind after a local hand-run (finding 4) |
 | 2026-12-30 | 2026-12-30-8a21761 | medium | Nothing notices when the production make.com blueprint has an old prompt or schema |
 | 2026-12-30 | 2026-12-30-8a21761 | medium | BE-133's box and EPIC-014 §5.3 and §7 still say 30 seconds (BUG-005's half resolved: PR #124 merged at 60) |
@@ -14,7 +22,7 @@
 | 2026-12-30 | 2026-12-30-8a21761 | low | EPIC-014 §5.4 says `API_URL` instead of `make web-prod`; the deployment guide's A1 loop ends in `Done` |
 | 2026-12-30 | 2026-12-30-8a21761 | question | For Nacho, with the next releases: does Render skip a web-only release, and does it build one whose API change isn't in the last commit? (BE-132, checks 10 and 11) |
 | 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-151, BE-152 and BE-158 test "every route" by walking `app.routes`, which lists none of the API's routes |
-| 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-136, BE-141, BE-144, BE-148 and BE-153 can run in parallel but each adds a migration: two merged together break `main` |
+| 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-148 and BE-153 each add a migration but lack the one-at-a-time rule that PR #144 gave EPIC-002's tickets: merged beside another migration, they break `main` |
 | 2026-12-29 | 2026-12-29-b7a92a8 | medium | BE-027 and BE-056 mount with `require_api_key`, so the web app would get `401` |
 | 2026-12-29 | 2026-12-29-b7a92a8 | low | BE-158 deletes `telegram/repository.py`, where EPIC-010 puts the outbox functions |
 | 2026-12-29 | 2026-12-29-b7a92a8 | low | BE-156 doesn't say what happens to an edited Telegram message |
@@ -28,7 +36,6 @@
 | 2026-12-27 | 2026-12-27-7368104 | medium | Once every candidate has been rerolled, Another shows the same top task again |
 | 2026-12-27 | 2026-12-27-7368104 | low | Rail status stays "Connecting" when the app is opened on a screen other than Bills |
 | 2026-12-26 | 2026-12-26-d959129 | low | `POST /now` without a body gives `422` |
-| 2026-12-26 | 2026-12-26-0b5f20d | low | Ruff reports 9 import-order findings in `api/migrations` |
 | 2026-12-26 | 2026-12-26-0b5f20d | question | A past-due task can rank below one due tomorrow |
 | 2026-12-26 | 2026-12-26-0b5f20d | low | An exported `DUMP_PARSER` wins over the `db=test` default |
 | 2026-12-25 | 2026-12-25-ade4bb0 | low | The 20-item limit is only in the prompt |

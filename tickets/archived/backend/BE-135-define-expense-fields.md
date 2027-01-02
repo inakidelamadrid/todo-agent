@@ -1,9 +1,9 @@
 # BE-135: Expense schemas, categories and payment types
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
+- **Epic:** [EPIC-002: Expenses](../../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** BE-147, BE-153, BE-155, FE-063, FE-070, FE-071
@@ -63,7 +63,7 @@ class PaymentType(StrEnum):
 - `ExpenseUpdate`: the same fields, all optional. Only `payment_type` accepts an explicit `null`; `null` for any other field answers `422`. Absent fields hold pydantic's `MISSING` sentinel — handlers read `model_dump(exclude_unset=True)` (see BE-138).
 - `ExpenseOut`: `ExpenseCreate`'s fields plus `id`, `inbox_item_id`, `bill_id`, `bill_period` (all three may be null), `created_at`, `updated_at`; `from_attributes=True`.
 - All use `extra="forbid"` except `ExpenseOut`, camelCase on the wire, and are frozen.
-- "Not in the future" is not checked here, because it needs a clock. [BE-138-expense-crud-routes](BE-138-expense-crud-routes.md) does it.
+- "Not in the future" is not checked here, because it needs a clock. [BE-138-expense-crud-routes](../../backend/BE-138-expense-crud-routes.md) does it.
 
 ## Steps
 
@@ -107,6 +107,7 @@ Should *not* be in the diff: a table, a route, a payment type on bills.
 ## Out of scope
 
 - The table → [BE-136-create-expenses-table](BE-136-create-expenses-table.md).
-- Payment type on bills → [BE-144-add-payment-type-to-bills](BE-144-add-payment-type-to-bills.md).
+- Payment type on bills → [BE-144-add-payment-type-to-bills](../../backend/BE-144-add-payment-type-to-bills.md).
 
 ## Notes / log
+- 2027-01-01: Reviewed in the sweep up to e0c5a9d (PR #143, in `main` through PR #146).

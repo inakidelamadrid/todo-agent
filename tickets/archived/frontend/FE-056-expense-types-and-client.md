@@ -1,11 +1,11 @@
 # FE-056: Expense types, period rules and API client
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1, §5.2
+- **Epic:** [EPIC-002: Expenses](../../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1, §5.2
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-138-expense-crud-routes](../backend/BE-138-expense-crud-routes.md)
+- **Depends on:** [BE-138-expense-crud-routes](../../backend/BE-138-expense-crud-routes.md)
 - **Can run in parallel with:** FE-063, FE-071
 - **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~140 lines, 4 files plus tests, ~12 min
@@ -84,6 +84,7 @@ Should *not* be in the diff: components, a store.
 
 ## Out of scope
 
-- The screen → [FE-057-expenses-list-screen](FE-057-expenses-list-screen.md).
+- The screen → [FE-057-expenses-list-screen](../../frontend/FE-057-expenses-list-screen.md).
 
 ## Notes / log
+- 2027-01-01: Reviewed in the sweep up to 501f4a3 (in `main` through PR #159). Checked by code and tests only; the boxes that need a browser were not checked.

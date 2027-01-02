@@ -1,15 +1,15 @@
 # BE-136: `expenses` table and migration
 
-- **Status:** review
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** backend
-- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
+- **Epic:** [EPIC-002: Expenses](../../../Epics/EPIC-002-expense-tracking-telegram.md) §5.1
 - **Assigned agent / harness / model:**
 - **Depends on:** [BE-135-define-expense-fields](BE-135-define-expense-fields.md)
 - **Can run in parallel with:** BE-139, BE-141, BE-144
 - **Public endpoint?** no
 - **PR target:** `feat/expenses-backend`. Branch from it and open the pull request against it, never against `main`
-- **Adds a migration:** one at a time. Before merging, the previous migration of this epic must be live in production, and `uv run alembic heads` must print one head after updating from `feat/expenses-backend`. Steps: [EPIC-002 §8](../../Epics/EPIC-002-expense-tracking-telegram.md#8-ticket-breakdown)
+- **Adds a migration:** one at a time. Before merging, the previous migration of this epic must be live in production, and `uv run alembic heads` must print one head after updating from `feat/expenses-backend`. Steps: [EPIC-002 §8](../../../Epics/EPIC-002-expense-tracking-telegram.md#8-ticket-breakdown)
 - **Review size:** ~80 lines, 2 files plus migration and tests, ~10 min
 
 ## Goal
@@ -99,8 +99,8 @@ Should *not* be in the diff: queries, routes, changes to `payments`.
 
 ## Out of scope
 
-- Reading and writing → [BE-137-save-and-find-expenses](BE-137-save-and-find-expenses.md).
-- Creating expenses from payments → [BE-145-record-expense-when-bill-paid](BE-145-record-expense-when-bill-paid.md).
+- Reading and writing → [BE-137-save-and-find-expenses](../../backend/BE-137-save-and-find-expenses.md).
+- Creating expenses from payments → [BE-145-record-expense-when-bill-paid](../../backend/BE-145-record-expense-when-bill-paid.md).
 
 ## Notes / log
 
@@ -108,3 +108,4 @@ Should *not* be in the diff: queries, routes, changes to `payments`.
 - Migration `7b28f757d301` chains after `382265fa31d7`; `uv run alembic heads` still reports one head.
 - Verified: `make db-test-reset` applied the migration; `downgrade -1` removed the table and `upgrade head` restored it; `\d expenses` matches the spec; `make api-test` 662 passed (schema 10, models 7).
 - Review round 1: inbox FK named `fk_expenses_inbox_item` (matches `fk_expenses_bill_payment`); added refusal tests for amount 0 / over `MAX_CENTS` and unknown currency. Timestamps confirm: `DateTime without timezone` + `server_default now()` + ORM `onupdate` — exactly like `bills` (container TZ is UTC); no code change, both tables would drift together if that ever changes.
+- 2027-01-01: Reviewed in the sweep up to e0c5a9d (PR #145, in `main` through PR #146). `api-migrate`, the downgrade and the single head were checked in a throwaway database.

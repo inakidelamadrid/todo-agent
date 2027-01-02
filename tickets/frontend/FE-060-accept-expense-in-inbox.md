@@ -5,7 +5,7 @@
 - **Workspace:** frontend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.3
 - **Assigned agent / harness / model:**
-- **Depends on:** [BE-143-accept-expense-from-inbox](../backend/BE-143-accept-expense-from-inbox.md), [FE-058-add-and-edit-expense](FE-058-add-and-edit-expense.md)
+- **Depends on:** [BE-143-accept-expense-from-inbox](../backend/BE-143-accept-expense-from-inbox.md), [FE-058-add-and-edit-expense](../archived/frontend/FE-058-add-and-edit-expense.md)
 - **Can run in parallel with:** FE-059, FE-062, FE-064
 - **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~140 lines, 6 files plus tests, ~15 min

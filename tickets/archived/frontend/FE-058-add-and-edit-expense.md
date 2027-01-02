@@ -1,11 +1,11 @@
 # FE-058: Add and edit an expense
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
+- **Epic:** [EPIC-002: Expenses](../../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
 - **Assigned agent / harness / model:**
-- **Depends on:** [FE-057-expenses-list-screen](FE-057-expenses-list-screen.md)
+- **Depends on:** [FE-057-expenses-list-screen](../../frontend/FE-057-expenses-list-screen.md)
 - **Can run in parallel with:** FE-059, FE-063, FE-064
 - **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~150 lines, 4 files plus tests, ~15 min
@@ -16,13 +16,13 @@ An expense can be added or corrected from a sheet.
 
 ## Why this ticket exists
 
-Hand entry covers cash and everything the parser never saw. The fields are their own component because the inbox reuses them ([FE-060-accept-expense-in-inbox](FE-060-accept-expense-in-inbox.md)).
+Hand entry covers cash and everything the parser never saw. The fields are their own component because the inbox reuses them ([FE-060-accept-expense-in-inbox](../../frontend/FE-060-accept-expense-in-inbox.md)).
 
 ## Read first
 
 - `web/src/features/bills/components/BillFormSheet.tsx`: draft, validation and server field errors.
 - `web/src/features/inbox/components/EditItemSheet.tsx`: 44px targets on phones.
-- The design: [add](../../Epics/assets/EPIC-002-design/drawer-add.png), [edit](../../Epics/assets/EPIC-002-design/drawer-edit.png), [from a bill](../../Epics/assets/EPIC-002-design/drawer-from-bill.png) and [phone](../../Epics/assets/EPIC-002-design/drawer-phone.png).
+- The design: [add](../../../Epics/assets/EPIC-002-design/drawer-add.png), [edit](../../../Epics/assets/EPIC-002-design/drawer-edit.png), [from a bill](../../../Epics/assets/EPIC-002-design/drawer-from-bill.png) and [phone](../../../Epics/assets/EPIC-002-design/drawer-phone.png).
 
 ## Design
 
@@ -106,6 +106,7 @@ Should *not* be in the diff: delete, inbox changes.
 
 ## Out of scope
 
-- Delete → [FE-059-delete-expense-with-undo](FE-059-delete-expense-with-undo.md).
+- Delete → [FE-059-delete-expense-with-undo](../../frontend/FE-059-delete-expense-with-undo.md).
 
 ## Notes / log
+- 2027-01-01: Reviewed in the sweep up to 501f4a3 (in `main` through PR #159). Checked by code and tests only; the boxes that need a browser were not checked.
