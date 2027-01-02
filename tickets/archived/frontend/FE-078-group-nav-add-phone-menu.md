@@ -1,9 +1,9 @@
 # FE-078: Group the navigation and add a phone menu
 
-- **Status:** todo
-- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
+- **Status:** done
+- **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../../README.md#priority))
 - **Workspace:** frontend
-- **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
+- **Epic:** [EPIC-002: Expenses](../../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
 - **Assigned agent / harness / model:**
 - **Depends on:** none
 - **Can run in parallel with:** FE-056, FE-063, FE-071
@@ -33,7 +33,7 @@ A wider phone can be worse, because the product name appears from 420px and take
 - `web/src/components/AppShell.tsx`, `web/src/lib/screen.ts` and `web/src/screens.tsx`.
 - `web/src/features/auth/AccountControl.tsx` and `web/src/components/ui/sheet.tsx` (Base UI dialog: focus, Esc and scroll lock).
 - `DESIGN.md`: Navigation.
-- The design: [rail](../../Epics/assets/EPIC-002-design/nav-rail.png), [phone strip at 320px](../../Epics/assets/EPIC-002-design/nav-phone-320.png) and [phone menu](../../Epics/assets/EPIC-002-design/nav-phone-menu.png). They also show Expenses, which FE-057 adds.
+- The design: [rail](../../../Epics/assets/EPIC-002-design/nav-rail.png), [phone strip at 320px](../../../Epics/assets/EPIC-002-design/nav-phone-320.png) and [phone menu](../../../Epics/assets/EPIC-002-design/nav-phone-menu.png). They also show Expenses, which FE-057 adds.
 
 ## Design
 
@@ -53,7 +53,7 @@ None new.
 
 | Group | Screens |
 |---|---|
-| Money | Bills, later Expenses ([FE-057-expenses-list-screen](FE-057-expenses-list-screen.md)) |
+| Money | Bills, later Expenses ([FE-057-expenses-list-screen](../../frontend/FE-057-expenses-list-screen.md)) |
 | Plan | Inbox, Tasks, What now? |
 | Other | Playground (admin only) |
 
@@ -120,9 +120,10 @@ Should *not* be in the diff: the Expenses screen.
 
 ## Out of scope
 
-- The Expenses entry → [FE-057-expenses-list-screen](FE-057-expenses-list-screen.md).
-- The Visor logo → [FE-055-visor-logo](FE-055-visor-logo.md).
+- The Expenses entry → [FE-057-expenses-list-screen](../../frontend/FE-057-expenses-list-screen.md).
+- The Visor logo → [FE-055-visor-logo](../../frontend/FE-055-visor-logo.md).
 
 ## Notes / log
 
 - 2027-01-01: Nacho chose the grouped navigation and asked that no item can go missing on phones.
+- 2027-01-01: Reviewed in the sweep up to 501f4a3 (in `main` through PR #159). Checked by code and tests only; the boxes that need a browser were not checked.

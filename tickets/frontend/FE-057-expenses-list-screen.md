@@ -1,11 +1,11 @@
 # FE-057: The Expenses screen and its list
 
-- **Status:** todo
+- **Status:** review
 - **Priority:** 3 (5 = very important … 1 = can hold; see [../README.md](../README.md#priority))
 - **Workspace:** frontend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
 - **Assigned agent / harness / model:**
-- **Depends on:** [FE-056-expense-types-and-client](FE-056-expense-types-and-client.md), [FE-078-group-nav-add-phone-menu](FE-078-group-nav-add-phone-menu.md)
+- **Depends on:** [FE-056-expense-types-and-client](../archived/frontend/FE-056-expense-types-and-client.md), [FE-078-group-nav-add-phone-menu](../archived/frontend/FE-078-group-nav-add-phone-menu.md)
 - **Can run in parallel with:** FE-063, FE-071
 - **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~180 lines, 5 files plus tests, ~15 min. Slightly over the limit, because a list without its period controls can't be checked
@@ -95,6 +95,7 @@ Should *not* be in the diff: a form, delete, graphs.
 
 ## Out of scope
 
-- Add and edit → [FE-058-add-and-edit-expense](FE-058-add-and-edit-expense.md). Delete → [FE-059-delete-expense-with-undo](FE-059-delete-expense-with-undo.md). Graphs → [FE-064-show-spending-by-day](FE-064-show-spending-by-day.md).
+- Add and edit → [FE-058-add-and-edit-expense](../archived/frontend/FE-058-add-and-edit-expense.md). Delete → [FE-059-delete-expense-with-undo](FE-059-delete-expense-with-undo.md). Graphs → [FE-064-show-spending-by-day](FE-064-show-spending-by-day.md).
 
 ## Notes / log
+- 2027-01-01: Merged, but not archived: after a failed load the totals don't match the rows shown (see `reviews/2027-01-01-501f4a3.md`, finding 1).

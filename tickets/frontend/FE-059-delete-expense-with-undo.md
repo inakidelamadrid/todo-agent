@@ -5,7 +5,7 @@
 - **Workspace:** frontend
 - **Epic:** [EPIC-002: Expenses](../../Epics/EPIC-002-expense-tracking-telegram.md) §5.6
 - **Assigned agent / harness / model:**
-- **Depends on:** [FE-058-add-and-edit-expense](FE-058-add-and-edit-expense.md), [FE-071-undo-bill-delete-without-copies](FE-071-undo-bill-delete-without-copies.md)
+- **Depends on:** [FE-058-add-and-edit-expense](../archived/frontend/FE-058-add-and-edit-expense.md), [FE-071-undo-bill-delete-without-copies](FE-071-undo-bill-delete-without-copies.md)
 - **Can run in parallel with:** FE-060, FE-064
 - **PR target:** `feat/expenses-frontend`. Branch from it and open the pull request against it, never against `main`
 - **Review size:** ~50 lines, 3 files plus tests, ~8 min

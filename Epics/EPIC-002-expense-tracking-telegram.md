@@ -206,12 +206,12 @@ Built with [Recharts](https://recharts.org/) directly, styled with our own token
 
 ## 8. Ticket breakdown
 
-Unfolded on 2026-12-27.
+Unfolded on 2026-12-27. **Progress (2027-01-01):** 5 of 24 reviewed and done on `main`: BE-135, BE-136, FE-056, FE-058 and FE-078. BE-137, BE-138 and FE-057 are merged and stay in review.
 
 | # | Ticket | What it does | Depends on |
 |---|---|---|---|
-| 1 | [BE-135-define-expense-fields](../tickets/backend/BE-135-define-expense-fields.md) | Schemas, categories and payment types | none |
-| 2 | [BE-136-create-expenses-table](../tickets/backend/BE-136-create-expenses-table.md) | The table, with unique links to inbox items and bill payments | BE-135 |
+| 1 | [BE-135-define-expense-fields](../tickets/archived/backend/BE-135-define-expense-fields.md) | Schemas, categories and payment types | none |
+| 2 | [BE-136-create-expenses-table](../tickets/archived/backend/BE-136-create-expenses-table.md) | The table, with unique links to inbox items and bill payments | BE-135 |
 | 3 | [BE-137-save-and-find-expenses](../tickets/backend/BE-137-save-and-find-expenses.md) | The functions that read and write expenses | BE-136 |
 | 4 | [BE-138-expense-crud-routes](../tickets/backend/BE-138-expense-crud-routes.md) | The CRUD routes | BE-137 |
 | 5 | [BE-139-total-expenses-by-period](../tickets/backend/BE-139-total-expenses-by-period.md) | Day, week and month totals (pure) | BE-135 |
@@ -222,9 +222,9 @@ Unfolded on 2026-12-27.
 | 10 | [BE-144-add-payment-type-to-bills](../tickets/backend/BE-144-add-payment-type-to-bills.md) | The field on bills and payments | BE-135 |
 | 11 | [BE-145-record-expense-when-bill-paid](../tickets/backend/BE-145-record-expense-when-bill-paid.md) | Create, update and undo the expense with the payment | BE-138, BE-144, FE-071 |
 | 12 | [BE-146-add-expenses-for-paid-bills](../tickets/backend/BE-146-add-expenses-for-paid-bills.md) | One-time migration for past payments | BE-145 |
-| 13 | [FE-056-expense-types-and-client](../tickets/frontend/FE-056-expense-types-and-client.md) | Types, period rules and API client | BE-138 |
+| 13 | [FE-056-expense-types-and-client](../tickets/archived/frontend/FE-056-expense-types-and-client.md) | Types, period rules and API client | BE-138 |
 | 14 | [FE-057-expenses-list-screen](../tickets/frontend/FE-057-expenses-list-screen.md) | `#expenses`, the period controls and the list | FE-056, FE-078 |
-| 15 | [FE-058-add-and-edit-expense](../tickets/frontend/FE-058-add-and-edit-expense.md) | The form sheet | FE-057 |
+| 15 | [FE-058-add-and-edit-expense](../tickets/archived/frontend/FE-058-add-and-edit-expense.md) | The form sheet | FE-057 |
 | 16 | [FE-059-delete-expense-with-undo](../tickets/frontend/FE-059-delete-expense-with-undo.md) | Delete and restore | FE-058, FE-071 |
 | 17 | [FE-060-accept-expense-in-inbox](../tickets/frontend/FE-060-accept-expense-in-inbox.md) | Edit and accept in the inbox | BE-143, FE-058 |
 | 18 | [FE-061-set-bill-payment-type](../tickets/frontend/FE-061-set-bill-payment-type.md) | The field in the bill form | BE-144, FE-056 |
@@ -233,7 +233,7 @@ Unfolded on 2026-12-27.
 | 21 | [FE-064-show-spending-by-day](../tickets/frontend/FE-064-show-spending-by-day.md) | The first real graph | BE-140, FE-057, FE-063 |
 | 22 | [FE-065-show-trend-and-categories](../tickets/frontend/FE-065-show-trend-and-categories.md) | The other two graphs | FE-064 |
 | 23 | [FE-071-undo-bill-delete-without-copies](../tickets/frontend/FE-071-undo-bill-delete-without-copies.md) | Delete only when the Undo toast closes (needed before BE-145) | none |
-| 24 | [FE-078-group-nav-add-phone-menu](../tickets/frontend/FE-078-group-nav-add-phone-menu.md) | Money, Plan and Other, and a phone menu that lists every screen | none |
+| 24 | [FE-078-group-nav-add-phone-menu](../tickets/archived/frontend/FE-078-group-nav-add-phone-menu.md) | Money, Plan and Other, and a phone menu that lists every screen | none |
 
 - **Can start now, in parallel:** BE-135, FE-063, FE-071 and FE-078.
 - **First useful result:** BE-135 to BE-138, then FE-056 to FE-058: expenses by hand, without graphs or the parser.
