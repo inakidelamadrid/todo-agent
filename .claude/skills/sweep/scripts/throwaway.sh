@@ -3,6 +3,7 @@
 # Usage: throwaway.sh [--demo-env] <ref> <command> [args...]
 # The clone, containers and volumes are removed on exit. The clone has no
 # api/.env, so no real keys are used and the dev database is never touched.
+# Every db-* target works inside it: see scripts/db-guard.sh.
 set -euo pipefail
 
 demo_env=0
@@ -28,6 +29,7 @@ trap cleanup EXIT
 git clone -q "$repo" "$work/repo"
 cd "$work/repo"
 git checkout -q "$sha"
+git config --local todo-agent.disposable true
 
 # Settings from the caller's shell must not leak into the throwaway stack.
 unset POSTGRES_USER POSTGRES_PASSWORD POSTGRES_DB POSTGRES_HOST POSTGRES_PORT \
@@ -39,7 +41,8 @@ printf 'POSTGRES_USER=sweep\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=todo_agent\nPOSTG
   "$password" "$(free_port)" "$password" "$(free_port)" >.env.db
 
 export COMPOSE_PROJECT_NAME=$project
-make db-up >/dev/null
+# Not `make db-up`: an older ref may have a guard that doesn't know this clone.
+docker compose --env-file .env.db up -d --wait >/dev/null
 
 # For hand checks against the app. Not for `make api-test`, which sets its own.
 if [ "$demo_env" = 1 ]; then

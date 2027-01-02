@@ -5,7 +5,7 @@
 - **Backend:** Python + FastAPI.
 - **Frontend:** React (TypeScript) + shadcn/ui for components, styled with Tailwind CSS. Built and bundled with **Vite**.
 - **Backend tests:** pytest, run in parallel with pytest-xdist (`pytest -n auto`) for speed. Use FastAPI's `TestClient` for endpoint tests, and cover the API-key protection on every protected route.
-- **Test database for manual checks:** `make db-test-create` builds an empty `<dev-db>_test`; `make db-test-reset` rebuilds only that one. `db=test` works on `api-dev`, `api-migrate`, `db-psql` and `db-backup`, and `api-dev db=test` sets `DUMP_PARSER=off` unless you pass another value (BE-121, BE-122). `api-test` keeps its own throwaway databases.
+- **Test database for manual checks:** the director's `make db-test-create` builds an empty `<dev-db>_test`; `make db-test-reset` rebuilds only that one. `db=test` works on `api-dev`, `api-migrate`, `db-psql` and `db-backup`, and `api-dev db=test` sets `DUMP_PARSER=off` unless you pass another value (BE-121, BE-122). `api-test` keeps its own throwaway databases.
 
 ## Node version
 
@@ -26,12 +26,19 @@ make web-test && make web-build
 
 ## Database setup: director only
 
-Every clone shares the same Postgres and Redis containers. Only the **director**, working in the `todo-agent` clone, may change their setup. The backend, frontend and reviewer roles never do, even to fix a broken database: stop and ask the director.
+Every clone shares the same Postgres and Redis containers. Only the **director**, working in the `todo-agent` clone, may change their setup or open them. The backend, frontend and reviewer roles never do, even to fix a broken database: stop and ask the director.
 
-- **Director only:** `make db-up`, `db-down`, `db-restart` and `db-reset`; any `docker` command that creates, stops or removes these containers or their volumes; and edits to `.env.db` (in any clone), `.env.db.example`, `docker-compose.yml` and `scripts/db-guard.sh`.
-- **Any role:** `db-status`, `db-logs`, `db-psql`, `db-backup`, `db-test-create`, `db-test-reset`, `api-migrate`, `api-dev` and `api-test`. Migrations in `api/migrations/` stay backend work.
-- `scripts/db-guard.sh` refuses the four `make` targets unless the clone has the local git setting `todo-agent.release=true`, the push gate's mark. Never set it in another clone.
-- It also refuses a `.env.db` with a missing or empty setting. It can't see direct `docker` commands or file edits, so the rule itself covers those.
+| Role | May run |
+|---|---|
+| Director (`todo-agent`) | everything. Only the director runs `web-prod`, which changes real data |
+| Reviewer | every `db-*` and `api-*` target, but only on a disposable stack: `.claude/skills/sweep/scripts/throwaway.sh <ref> <command>`. Never on the shared containers |
+| Backend | `api-migrate` and `api-dev`, plus `api-revision` and `api-test` to write and test its tickets. No `db-*` target |
+| Frontend | `web-dev`, plus `web-test` and `web-build` to check its tickets. No `db-*` or `api-*` target |
+
+- **Director only, on the shared containers:** every `make db-*` target; any `docker` command that creates, stops or removes these containers or their volumes; and edits to `.env.db` (in any clone), `.env.db.example`, `docker-compose.yml` and `scripts/db-guard.sh`.
+- Migrations in `api/migrations/` stay backend work.
+- `scripts/db-guard.sh` refuses every `db-*` target unless the clone has the local git setting `todo-agent.release=true`, the push gate's mark, or is a disposable clone: `todo-agent.disposable=true` and a `COMPOSE_PROJECT_NAME` starting with `sweep-`, both set by `throwaway.sh`. Never set either by hand in another clone.
+- It also refuses a `.env.db` with a missing or empty setting. It can't see direct `docker` commands, file edits, or who runs an `api-*` or `web-*` target, so the rule itself covers those.
 
 ## Code style: functional programming
 

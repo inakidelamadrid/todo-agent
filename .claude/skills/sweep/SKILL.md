@@ -38,7 +38,7 @@ Verdicts: **clear**, **note** (worth knowing), **stop** (the code fails an accep
 
 ## 3. Run the automated checks
 
-Everything that needs a database runs through `scripts/throwaway.sh`, which builds a disposable clone and stack and removes both afterwards. Never use the development database.
+Everything that needs a database runs through `scripts/throwaway.sh`, which builds a disposable clone and stack and removes both afterwards. Never use the development database. Every `make db-*` target works inside the disposable clone and is refused outside it.
 
 ```bash
 S=.claude/skills/sweep/scripts/throwaway.sh

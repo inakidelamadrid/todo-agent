@@ -6,6 +6,7 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
 ## Prerequisites
 
 - Databases running: `make db-status` shows Postgres `healthy`. If not: `make db-up`.
+  Every `db-*` target runs only in `todo-agent` (the director); see `CLAUDE.md`, "Database setup".
 - `api/` dependencies synced (`uv sync`, done once after clone/pull).
 
 ## Concepts
@@ -25,8 +26,8 @@ managed with **Alembic** in `api/migrations/`, driven by root `make` targets.
 ### Use the persistent test database
 
 Add `db=test` to `api-dev`, `api-migrate`, `db-psql` or `db-backup`. The
-command prints the test database name and stops with `Run: make db-test-create`
-if it is missing. Test backups are named `backups/test-<timestamp>.sql`.
+command prints the test database name and stops with `The director runs: make
+db-test-create` if it is missing. Test backups are named `backups/test-<timestamp>.sql`.
 Without `db=test`, commands use dev as before.
 
 `make api-dev db=test` sets `DUMP_PARSER=off`, regardless of `api/.env`.
