@@ -12,7 +12,7 @@ cp "$root/scripts/db-guard.sh" "$tmp/repo/scripts/"
 printf '#!/bin/sh\necho "$@" >> "%s/docker-ran"\n' "$tmp" > "$tmp/bin/docker"
 chmod +x "$tmp/bin/docker"
 export PATH="$tmp/bin:$PATH" HOME="$tmp/home"
-unset GIT_DIR GIT_WORK_TREE
+unset GIT_DIR GIT_WORK_TREE COMPOSE_PROJECT_NAME
 cd "$tmp/repo" && git init -q . || exit 1
 failures=0
 
@@ -59,14 +59,32 @@ check_make() {
 }
 
 printf '%s\n' "$good" > .env.db
-for target in db-up db-down db-restart db-reset; do
+guarded="db-up db-down db-restart db-reset db-status db-logs db-psql db-redis-cli db-backup db-test-create db-test-reset"
+for target in $guarded; do
   check_make "refused outside the director's clone" refused "$target"
 done
 git config --global todo-agent.release true
 check_make "a global setting is not enough" refused db-up
-check_make "any clone may still look" ran db-status
+git config --global --unset todo-agent.release
+
+# A disposable clone needs its mark and its own Compose project, never one alone.
+COMPOSE_PROJECT_NAME=sweep-1-abc check_make "a sweep project name alone is not enough" refused db-up
+git config --global todo-agent.disposable true
+COMPOSE_PROJECT_NAME=sweep-1-abc check_make "a global disposable mark is not enough" refused db-up
+git config --global --unset todo-agent.disposable
+git config --local todo-agent.disposable true
+check_make "the disposable mark alone is not enough" refused db-up
+for project in todo-agent sweep- other; do
+  COMPOSE_PROJECT_NAME=$project check_make "refused for the project '$project'" refused db-down
+done
+for target in $guarded; do
+  [ "$target" = db-reset ] ||  # answering "no" never reaches docker
+    COMPOSE_PROJECT_NAME=sweep-1-abc check_make "runs in a disposable clone" ran "$target"
+done
+git config --local --unset todo-agent.disposable
+
 git config --local todo-agent.release true
-for target in db-up db-down db-restart; do
+for target in db-up db-down db-restart db-status db-psql; do
   check_make "runs for the director" ran "$target"
 done
 : > .env.db

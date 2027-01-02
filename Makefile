@@ -17,7 +17,7 @@ help: ## List available targets
 check-env: # Internal guard: .env.db must hold every setting, with real passwords
 	@scripts/db-guard.sh env $(ENV_FILE)
 
-check-director: # Internal guard: only the director's clone changes the database setup
+check-director: # Internal guard: db-* runs in the director's clone or a disposable one
 	@scripts/db-guard.sh director
 
 db-up: check-director check-env ## Director only: start Postgres and Redis, wait until healthy
@@ -29,19 +29,19 @@ db-down: check-director ## Director only: stop and remove the containers (data i
 
 db-restart: check-director check-env db-down db-up ## Director only: stop, then start both databases again
 
-db-status: check-env ## Show containers and health
+db-status: check-director check-env ## Director only: show containers and health
 	@$(COMPOSE) ps
 
-db-logs: check-env ## Follow logs for both services, or one with s=postgres / s=redis
+db-logs: check-director check-env ## Director only: follow logs for both services, or one with s=postgres / s=redis
 	@$(COMPOSE) logs -f $(s)
 
-db-psql: check-db-option check-env ## Open a psql shell; db=test uses the test database
+db-psql: check-director check-db-option check-env ## Director only: open a psql shell; db=test uses the test database
 	@$(COMPOSE) exec postgres sh -c 'psql -U "$$POSTGRES_USER" $(if $(filter test,$(db)),-d "$(TEST_DB_NAME)",-d "$$POSTGRES_DB")'
 
-db-redis-cli: check-env ## Open an authenticated redis-cli in the Redis container
+db-redis-cli: check-director check-env ## Director only: open an authenticated redis-cli in the Redis container
 	@$(COMPOSE) exec redis sh -c 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli'
 
-db-backup: check-db-option check-env ## Dump Postgres to backups/<timestamp>.sql; db=test prefixes test-
+db-backup: check-director check-db-option check-env ## Director only: dump Postgres to backups/<timestamp>.sql; db=test prefixes test-
 	@mkdir -p backups
 	@$(COMPOSE) exec -T postgres sh -c 'pg_dump -U "$$POSTGRES_USER" $(if $(filter test,$(db)),"$(TEST_DB_NAME)","$$POSTGRES_DB")' \
 		> backups/$(if $(filter test,$(db)),test-,)$$(date +%Y%m%d-%H%M%S).sql
@@ -76,12 +76,12 @@ check-db-option: # Internal: validate db=test and require the persistent test DB
 			echo "✗ Postgres is not running — the director runs: make db-up (in todo-agent)"; exit 1; }; \
 		if ! $(COMPOSE) exec -T postgres sh -c 'psql -U "$$POSTGRES_USER" -d postgres -tAc "SELECT datname FROM pg_database"' < /dev/null \
 			| grep -qx "$(TEST_DB_NAME)"; then \
-			echo "✗ Test database $(TEST_DB_NAME) not found. Run: make db-test-create"; exit 1; \
+			echo "✗ Test database $(TEST_DB_NAME) not found. The director runs: make db-test-create"; exit 1; \
 		fi; \
 		echo "Test database: $(TEST_DB_NAME)"; \
 	fi
 
-db-test-create: check-db-running ## Create and migrate the persistent test database
+db-test-create: check-director check-db-running ## Director only: create and migrate the persistent test database
 	@set -e; \
 	base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
 	case "$$base_db" in ""|*[!a-z0-9_]*) \
@@ -96,7 +96,7 @@ db-test-create: check-db-running ## Create and migrate the persistent test datab
 		fi'; \
 	cd api && POSTGRES_DB="$$db_name" uv run alembic upgrade head
 
-db-test-reset: check-db-running ## Destructive: rebuild only the test database (asks for confirmation)
+db-test-reset: check-director check-db-running ## Director only, destructive: rebuild only the test database (asks for confirmation)
 	@set -e; \
 	base_db="$${POSTGRES_DB:-$$(awk -F= '$$1 == "POSTGRES_DB" { print $$2 }' $(ENV_FILE))}"; \
 	case "$$base_db" in ""|*[!a-z0-9_]*) \

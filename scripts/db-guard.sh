@@ -2,12 +2,17 @@
 # Guards for the shared Postgres and Redis containers.
 #
 #   db-guard.sh env <file>   the env file holds every required setting
-#   db-guard.sh director     this clone may change the database setup
+#   db-guard.sh director     this clone may run the db-* targets
 #
 # Every clone shares the same containers, so one clone with a bad .env.db
-# breaks the others. Only the director's clone (todo-agent) may create, stop
-# or delete them. It is the clone with the local git setting
-# todo-agent.release=true, the same mark the push gate uses.
+# breaks the others. The db-* targets run in two places only:
+#
+#   - the director's clone (todo-agent): the one with the local git setting
+#     todo-agent.release=true, the same mark the push gate uses
+#   - a disposable clone made by the sweep's throwaway.sh, on its own
+#     containers: local git setting todo-agent.disposable=true AND a
+#     COMPOSE_PROJECT_NAME starting with "sweep-". The name keeps Compose away
+#     from the shared project, todo-agent.
 #
 # Fails closed, and never prints a value.
 set -u
@@ -40,11 +45,24 @@ check_env() {
   return "$status"
 }
 
-# --local: a global setting can never turn this on.
+# --local: a global setting can never turn these on.
+has_mark() {
+  [ "$(git config --local --type=bool --get "todo-agent.$1" 2>/dev/null)" = true ]
+}
+
+is_disposable() {
+  case "${COMPOSE_PROJECT_NAME:-}" in
+    sweep-?*) has_mark disposable ;;
+    *) return 1 ;;
+  esac
+}
+
 check_director() {
-  [ "$(git config --local --type=bool --get todo-agent.release 2>/dev/null)" = true ] && return 0
-  echo "✗ Only the director (the todo-agent clone) may change the database setup." >&2
-  echo "  The backend, frontend and reviewer clones share its containers. Ask the director." >&2
+  has_mark release && return 0
+  is_disposable && return 0
+  echo "✗ Only the director (the todo-agent clone) may run the db-* commands." >&2
+  echo "  The other clones share its containers. Ask the director." >&2
+  echo "  Reviewer: run it through .claude/skills/sweep/scripts/throwaway.sh." >&2
   return 1
 }
 
